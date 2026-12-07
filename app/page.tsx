@@ -168,7 +168,7 @@ export default function Home() {
 
         <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
           <div><p className="text-sm text-slate-400">Here&apos;s what&apos;s happening with your money.</p><p className="mt-1 text-xs text-slate-600">{ready ? "Live totals from your saved transactions" : "Loading your transactions…"}</p></div>
-          <Link href="/transactions" className="flex items-center gap-2 rounded-xl bg-[#52e0b5] px-4 py-2.5 text-sm font-bold text-[#07151a] shadow-lg shadow-[#52e0b5]/10"><Plus size={17} /> Add transaction</Link>
+          <div className="flex flex-wrap gap-2"><Link href="/budgets" className="flex items-center gap-2 rounded-xl border border-white/10 px-3 py-2.5 text-sm font-semibold text-[#72edc5]"><Target size={16} /> Budgets</Link><Link href="/transactions" className="flex items-center gap-2 rounded-xl bg-[#52e0b5] px-4 py-2.5 text-sm font-bold text-[#07151a] shadow-lg shadow-[#52e0b5]/10"><Plus size={17} /> Add transaction</Link></div>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-4">
@@ -199,7 +199,7 @@ export default function Home() {
           <div className="finora-card rounded-2xl p-5 sm:p-6">
             <div className="flex items-center justify-between"><div><h2 className="font-semibold">This month&apos;s expenses</h2><p className="mt-1 text-xs text-slate-500">Based on recorded transactions</p></div><span className="text-xs text-slate-500">{new Date().toLocaleDateString("en", { month: "long" })}</span></div>
             <div className="my-7 text-center"><strong className="text-3xl font-semibold">{ready ? money(currentMonthExpense) : "—"}</strong><p className="mt-2 text-xs text-slate-500">Total expenses recorded this month</p></div>
-            <div className="rounded-xl border border-[#52e0b5]/15 bg-[#52e0b5]/[0.05] p-4"><div className="flex items-center gap-2 text-sm font-semibold text-[#72edc5]"><ShieldCheck size={16} /> No budget set yet</div><p className="mt-2 text-xs leading-5 text-slate-400">Set a monthly spending limit in the Budget Planner when that feature is ready.</p></div>
+            <div className="rounded-xl border border-[#52e0b5]/15 bg-[#52e0b5]/[0.05] p-4"><div className="flex items-center gap-2 text-sm font-semibold text-[#72edc5]"><ShieldCheck size={16} /> No budget set yet</div><p className="mt-2 text-xs leading-5 text-slate-400">Create monthly category limits and compare them with your recorded expenses.</p><Link href="/budgets" className="mt-3 inline-flex text-xs font-semibold text-[#72edc5]">Open Budget Planner →</Link></div>
           </div>
         </div>
 
