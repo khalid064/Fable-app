@@ -1,3 +1,4 @@
+import Link from "next/link";
 import {
   ArrowDownLeft,
   ArrowUpRight,
@@ -49,9 +50,9 @@ export default function Home() {
         <p className="mb-3 px-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500">Workspace</p>
         <nav className="space-y-1">
           {navItems.map(({ label, icon: Icon, active }) => (
-            <div key={label} className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm ${active ? "bg-[#52e0b5]/10 font-semibold text-[#72edc5]" : "text-slate-400"}`}>
+            <Link key={label} href={label === "Transactions" ? "/transactions" : "/"} className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm ${active ? "bg-[#52e0b5]/10 font-semibold text-[#72edc5]" : "text-slate-400 hover:bg-white/[0.04]"}`}>
               <Icon size={18} />{label}
-            </div>
+            </Link>
           ))}
         </nav>
         <div className="mt-9 rounded-2xl border border-[#52e0b5]/15 bg-[#52e0b5]/[0.06] p-4">
@@ -88,7 +89,7 @@ export default function Home() {
 
         <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
           <div><p className="text-sm text-slate-400">Here&apos;s what&apos;s happening with your money.</p><p className="mt-1 text-xs text-slate-600">Sample figures · Not connected to a real account</p></div>
-          <button className="flex items-center gap-2 rounded-xl bg-[#52e0b5] px-4 py-2.5 text-sm font-bold text-[#07151a] shadow-lg shadow-[#52e0b5]/10"><Plus size={17} /> Add transaction</button>
+          <Link href="/transactions" className="flex items-center gap-2 rounded-xl bg-[#52e0b5] px-4 py-2.5 text-sm font-bold text-[#07151a] shadow-lg shadow-[#52e0b5]/10"><Plus size={17} /> Add transaction</Link>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-4">
