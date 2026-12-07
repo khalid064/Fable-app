@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
+import { getSupabase } from "@/lib/supabase";
 import {
   ArrowDownLeft, ArrowUpRight, Bell, ChartNoAxesCombined, ChevronDown,
   CircleHelp, CreditCard, LayoutDashboard, Plus, Search, Settings2,
@@ -33,21 +35,51 @@ const navItems = [
 ];
 
 export default function Home() {
+  const router = useRouter();
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) setTransactions(parsed);
+    const supabase = getSupabase();
+    let active = true;
+    async function loadTransactions() {
+      const { data: auth, error: authError } = await supabase.auth.getUser();
+      if (authError || !auth.user) { router.replace("/login"); return; }
+      const { data: rows, error } = await supabase
+        .from("transactions")
+        .select("id,category_id,type,amount,description,transaction_date")
+        .order("transaction_date", { ascending: false });
+      if (error) {
+        console.error("FINORA transaction load failed:", error.message);
+        if (active) setReady(true);
+        return;
       }
-    } catch {
-      setTransactions([]);
+      const { data: categories } = await supabase.from("categories").select("id,name");
+      const categoryNames = new Map((categories ?? []).map((category: any) => [category.id, category.name]));
+      if (!active) return;
+      setTransactions((rows ?? []).map((row: any) => ({
+        id: row.id,
+        title: row.description || "Transaction",
+        amount: Number(row.amount),
+        kind: row.type,
+        category: categoryNames.get(row.category_id) ?? "Uncategorized",
+        date: row.transaction_date,
+        note: "",
+      })));
+      setReady(true);
     }
-    setReady(true);
-  }, []);
+    loadTransactions().catch((error) => {
+      console.error("FINORA failed to load:", error);
+      if (active) setReady(true);
+    });
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!session) router.replace("/login");
+    });
+    return () => {
+      active = false;
+      listener.subscription.unsubscribe();
+    };
+  }, [router]);
 
   const totals = useMemo(() => {
     const income = transactions.filter((item) => item.kind === "income").reduce((sum, item) => sum + item.amount, 0);
@@ -113,7 +145,7 @@ export default function Home() {
           <div className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-400"><CircleHelp size={18} /> Help &amp; support</div>
           <div className="mt-5 flex items-center gap-3 border-t border-white/[0.07] px-2 pt-5">
             <div className="grid h-9 w-9 place-items-center rounded-full bg-indigo-400/20 text-sm font-bold text-indigo-200">F</div>
-            <div><div className="text-sm font-medium">Personal workspace</div><div className="text-xs text-slate-500">Browser data</div></div>
+            <div><div className="text-sm font-medium">Personal workspace</div><div className="text-xs text-slate-500">Supabase account</div></div>
           </div>
         </div>
       </aside>
@@ -188,7 +220,7 @@ export default function Home() {
             <div className="mt-5 rounded-xl border border-[#52e0b5]/15 bg-[#52e0b5]/[0.05] p-4"><div className="flex items-center gap-2 text-sm font-semibold text-[#72edc5]"><Sparkles size={16} /> Build your plan</div><p className="mt-2 text-xs leading-5 text-slate-400">Budget Planner and Savings Goals are planned for the next development phase.</p></div>
           </div>
         </div>
-        <footer className="py-8 text-center text-[11px] text-slate-600">FINORA · Smart money, clearer decisions · Your browser data</footer>
+        <footer className="py-8 text-center text-[11px] text-slate-600">FINORA · Smart money, clearer decisions · Your private account data</footer>
       </section>
     </main>
   );
