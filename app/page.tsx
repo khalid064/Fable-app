@@ -129,7 +129,7 @@ export default function Home() {
         <p className="mb-3 px-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500">Workspace</p>
         <nav className="space-y-1">
           {navItems.map(({ label, icon: Icon, active }) => (
-            <Link key={label} href={label === "Transactions" ? "/transactions" : "/"} className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm ${active ? "bg-[#52e0b5]/10 font-semibold text-[#72edc5]" : "text-slate-400 hover:bg-white/[0.04]"}`}>
+            <Link key={label} href={label === "Transactions" ? "/transactions" : label === "Budgets" ? "/budgets" : "/"} className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm ${active ? "bg-[#52e0b5]/10 font-semibold text-[#72edc5]" : "text-slate-400 hover:bg-white/[0.04]"}`}>
               <Icon size={18} />{label}
             </Link>
           ))}
