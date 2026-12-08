@@ -211,7 +211,7 @@ export default function Home() {
             <p className="mt-3 text-[10px] text-slate-500">AI insights — coming soon</p>
           </div>
           <div className="mt-auto space-y-1 border-t border-white/[0.07] pt-5">
-            <div className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-500"><Settings2 size={18}/> Settings · Coming soon</div>
+            <Link onClick={()=>setSidebarOpen(false)} href="/settings" className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-300 hover:bg-white/[0.05]"><Settings2 size={18}/> Settings</Link>
             <div className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-500"><CircleHelp size={18}/> Help &amp; support</div>
             <button onClick={async()=>{setSidebarOpen(false);await getSupabase().auth.signOut();router.replace("/login");}} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm text-red-300 hover:bg-red-400/10"><LogOut size={18}/> Sign out</button>
             <div className="flex items-center gap-3 px-3 pt-3"><div className="grid h-9 w-9 place-items-center rounded-full bg-indigo-400/20 text-sm font-bold text-indigo-200">F</div><div><div className="text-sm font-medium">{accountUsername}</div><div className="text-xs text-slate-500">Finora Account</div></div></div>
