@@ -58,11 +58,16 @@ export default function SettingsPage() {
     if (!userId || !fullName.trim()) return;
     setBusy(true); setError(""); setMessage("");
     const supabase = getSupabase();
-    const { error: profileError } = await supabase.from("profiles").upsert({
-      id: userId, full_name: fullName.trim(), currency,
-    }, { onConflict: "id" });
-    if (profileError) {
-      setError(profileError.message);
+    // The profile row is created during signup. Update the existing row rather
+    // than upserting, because profiles intentionally has no client INSERT policy.
+    const { data: updatedProfile, error: profileError } = await supabase
+      .from("profiles")
+      .update({ full_name: fullName.trim(), currency })
+      .eq("id", userId)
+      .select("id")
+      .maybeSingle();
+    if (profileError || !updatedProfile) {
+      setError(profileError?.message || "Your profile record was not found. Please sign out and sign in again, then retry.");
       setBusy(false);
       return;
     }
