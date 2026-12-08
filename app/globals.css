@@ -55,3 +55,78 @@ button, input { font: inherit; }
 @keyframes finoraProgress { 0% { transform:translateX(-110%); } 100% { transform:translateX(260%); } }
 @keyframes finoraFadeIn { from { opacity:0; } to { opacity:1; } }
 @media (prefers-reduced-motion:reduce) { .finora-loading-screen,.finora-loader-orbit,.finora-loader-core,.finora-skeleton::after,.finora-loader-progress { animation:none!important; } }
+
+/* FINORA desktop refinement */
+@media (min-width: 1024px) {
+  body {
+    background:
+      radial-gradient(ellipse at 76% -8%, rgba(82, 224, 181, .095), transparent 34rem),
+      radial-gradient(ellipse at 12% 42%, rgba(108, 140, 255, .065), transparent 30rem),
+      #090e1b;
+  }
+
+  main.min-h-screen.lg\\:flex > aside {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    min-height: 720px;
+    border-right-color: rgba(148, 163, 184, .11);
+    background: linear-gradient(180deg, rgba(13, 22, 40, .98), rgba(9, 15, 29, .98));
+    box-shadow: 12px 0 40px rgba(0, 0, 0, .12);
+  }
+
+  main.min-h-screen.lg\\:flex > section {
+    padding-left: clamp(2rem, 3.2vw, 3.75rem);
+    padding-right: clamp(2rem, 3.2vw, 3.75rem);
+  }
+
+  main.min-h-screen.lg\\:flex > section > * {
+    width: 100%;
+    max-width: 1600px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .finora-card {
+    border-color: rgba(148, 163, 184, .13);
+    background: linear-gradient(145deg, rgba(21, 33, 56, .96), rgba(13, 22, 40, .97));
+    box-shadow: 0 16px 42px rgba(0, 0, 0, .17), inset 0 1px 0 rgba(255, 255, 255, .025);
+    transition: border-color .22s ease, transform .22s ease, box-shadow .22s ease;
+  }
+
+  .finora-card:hover {
+    border-color: rgba(82, 224, 181, .23);
+    box-shadow: 0 20px 48px rgba(0, 0, 0, .22), 0 0 0 1px rgba(82, 224, 181, .025);
+  }
+
+  main.min-h-screen.lg\\:flex > aside nav a {
+    min-height: 46px;
+    transition: color .18s ease, background .18s ease, transform .18s ease;
+  }
+
+  main.min-h-screen.lg\\:flex > aside nav a:hover {
+    transform: translateX(3px);
+    color: #e8fff7;
+  }
+
+  main.min-h-screen.lg\\:flex > section header {
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid rgba(148, 163, 184, .09);
+  }
+}
+
+button, a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible, a:focus-visible, input:focus-visible {
+  outline: 2px solid rgba(82, 224, 181, .75);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .finora-card, main.min-h-screen.lg\\:flex > aside nav a {
+    transition: none !important;
+  }
+}
+
