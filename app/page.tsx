@@ -39,6 +39,9 @@ const navItems = [
 export default function Home() {
   const router = useRouter();
   const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [savingsGoals, setSavingsGoals] = useState<SavingsGoal[]>([]);
+  const [savingsEntries, setSavingsEntries] = useState<SavingsEntry[]>([]);
+  const [savingsReady, setSavingsReady] = useState(false);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -49,7 +52,8 @@ export default function Home() {
       if (authError || !auth.user) { router.replace("/login"); return; }
       const { data: rows, error } = await supabase
         .from("transactions")
-        .select("id,category_id,type,amount,description,transaction_date")
+        .select("id,category_id,type,amount,description,transaction_date,deleted_at")
+        .is("deleted_at", null)
         .order("transaction_date", { ascending: false });
       if (error) {
         console.error("FINORA transaction load failed:", error.message);
