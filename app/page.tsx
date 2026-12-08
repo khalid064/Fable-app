@@ -129,7 +129,7 @@ export default function Home() {
         <p className="mb-3 px-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500">Workspace</p>
         <nav className="space-y-1">
           {navItems.map(({ label, icon: Icon, active }) => (
-            <Link key={label} href={label === "Transactions" ? "/transactions" : label === "Budgets" ? "/budgets" : "/"} className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm ${active ? "bg-[#52e0b5]/10 font-semibold text-[#72edc5]" : "text-slate-400 hover:bg-white/[0.04]"}`}>
+            <Link key={label} href={label === "Transactions" ? "/transactions" : label === "Budgets" ? "/budgets" : label === "Savings goals" ? "/savings" : "/"} className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm ${active ? "bg-[#52e0b5]/10 font-semibold text-[#72edc5]" : "text-slate-400 hover:bg-white/[0.04]"}`}>
               <Icon size={18} />{label}
             </Link>
           ))}
@@ -216,8 +216,7 @@ export default function Home() {
           </div>
           <div className="finora-card rounded-2xl p-5 sm:p-6">
             <div className="mb-5 flex items-center justify-between"><div><h2 className="font-semibold">Savings goals</h2><p className="mt-1 text-xs text-slate-500">Plan for what matters</p></div><Target className="text-[#52e0b5]" size={19} /></div>
-            <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-5 text-center"><Target className="mx-auto text-slate-500" size={25} /><p className="mt-3 text-sm font-medium">No savings goal created</p><p className="mt-2 text-xs leading-5 text-slate-500">Your savings targets will appear here after you create them.</p></div>
-            <div className="mt-5 rounded-xl border border-[#52e0b5]/15 bg-[#52e0b5]/[0.05] p-4"><div className="flex items-center gap-2 text-sm font-semibold text-[#72edc5]"><Sparkles size={16} /> Build your plan</div><p className="mt-2 text-xs leading-5 text-slate-400">Budget Planner and Savings Goals are planned for the next development phase.</p></div>
+            <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-5"><Target className="text-[#52e0b5]" size={25} /><p className="mt-3 text-sm font-medium">Track your savings separately</p><p className="mt-2 text-xs leading-5 text-slate-500">Create goals, record deposits and withdrawals, and monitor progress without changing your income or expense totals.</p><Link href="/savings" className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#52e0b5] px-4 py-2.5 text-sm font-bold text-[#07151a]">Open Savings Goals <ArrowUpRight size={15}/></Link></div>
           </div>
         </div>
         <footer className="py-8 text-center text-[11px] text-slate-600">FINORA · Smart money, clearer decisions · Your private account data</footer>
