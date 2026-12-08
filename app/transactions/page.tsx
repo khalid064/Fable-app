@@ -80,8 +80,8 @@ export default function TransactionsPage() {
   }, [showForm]);
 
   const totals = useMemo(() => ({
-    income: items.filter(i => i.kind === "income").reduce((s, i) => s + i.amount, 0),
-    expense: items.filter(i => i.kind === "expense").reduce((s, i) => s + i.amount, 0),
+    income: items.filter(i => !i.deleted_at && i.kind === "income").reduce((s, i) => s + i.amount, 0),
+    expense: items.filter(i => !i.deleted_at && i.kind === "expense").reduce((s, i) => s + i.amount, 0),
   }), [items]);
   const visible = useMemo(() => items.filter(i =>
     (kindFilter === "all" || i.kind === kindFilter) &&
