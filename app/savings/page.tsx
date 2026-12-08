@@ -28,7 +28,6 @@ export default function SavingsPage() {
   const [entryAmount, setEntryAmount] = useState("");
   const [entryNote, setEntryNote] = useState("");
   const [entryDate, setEntryDate] = useState(today());
-  const [showTrash, setShowTrash] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<Goal | null>(null);
   const [deletePhrase, setDeletePhrase] = useState("");
   const [pendingGoalEdit, setPendingGoalEdit] = useState<{id:string;payload:{user_id:string;name:string;target_amount:number;notes:string|null};before:Goal}|null>(null);
@@ -40,12 +39,12 @@ export default function SavingsPage() {
     if (authError || !auth.user) { router.replace("/login"); return; }
     setUserId(auth.user.id);
     const [goalResult, entryResult] = await Promise.all([
-      supabase.from("savings_goals").select("id,name,target_amount,notes,created_at,deleted_at").order("created_at", { ascending: false }),
+      supabase.from("savings_goals").select("id,name,target_amount,notes,created_at,deleted_at").is("deleted_at",null).order("created_at", { ascending: false }),
       supabase.from("savings_entries").select("id,goal_id,entry_type,amount,note,entry_date,created_at").order("entry_date", { ascending: false }).order("created_at", { ascending: false }),
     ]);
     if (goalResult.error) throw goalResult.error;
     if (entryResult.error) throw entryResult.error;
-    setGoals((goalResult.data ?? []).filter((g:any)=>showTrash ? !!g.deleted_at : !g.deleted_at).map((g:any) => ({ ...g, target_amount: Number(g.target_amount) })));
+    setGoals((goalResult.data ?? []).map((g:any) => ({ ...g, target_amount: Number(g.target_amount) })));
     setEntries((entryResult.data ?? []).map((e:any) => ({ ...e, amount: Number(e.amount) })));
     setReady(true);
   }
@@ -55,7 +54,7 @@ export default function SavingsPage() {
     const supabase = getSupabase();
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => { if (!session) router.replace("/login"); });
     return () => listener.subscription.unsubscribe();
-  }, [router, showTrash]);
+  }, [router]);
 
   const summaries = useMemo(() => goals.map(goal => {
     const related = entries.filter(entry => entry.goal_id === goal.id);
@@ -128,7 +127,7 @@ export default function SavingsPage() {
     <main className="min-h-screen px-4 py-5 sm:px-7 lg:px-10 lg:py-8">{!ready && <PageLoader />}<div className="mx-auto max-w-6xl">
       <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
         <div><Link href="/" className="mb-4 inline-flex items-center gap-2 text-sm text-slate-400 hover:text-[#72edc5]"><ArrowLeft size={16}/> Dashboard</Link><div className="flex items-center gap-3"><div className="grid h-11 w-11 place-items-center rounded-xl bg-[#52e0b5] text-[#07151a]"><PiggyBank size={22}/></div><div><p className="text-xs font-semibold tracking-[0.2em] text-[#72edc5]">FINORA</p><h1 className="text-2xl font-semibold sm:text-3xl">Savings Goals</h1></div></div><p className="mt-3 text-sm text-slate-400">Build your savings with clear goals and a secure activity ledger.</p></div>
-        <div className="flex gap-2"><button onClick={()=>setShowTrash(v=>!v)} className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-3 py-3 text-sm text-slate-300">{showTrash?"Back to savings":"View trash"}</button><button onClick={signOut} className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-3 py-3 text-sm text-slate-300"><LogOut size={16}/> Sign out</button>{!showTrash&&<button onClick={openNewGoal} className="inline-flex items-center gap-2 rounded-xl bg-[#52e0b5] px-4 py-3 text-sm font-bold text-[#07151a]"><CirclePlus size={18}/> Create goal</button>}</div>
+        <div className="flex gap-2"><button onClick={signOut} className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-3 py-3 text-sm text-slate-300"><LogOut size={16}/> Sign out</button><button onClick={openNewGoal} className="inline-flex items-center gap-2 rounded-xl bg-[#52e0b5] px-4 py-3 text-sm font-bold text-[#07151a]"><CirclePlus size={18}/> Create goal</button></div>
       </header>
 
       <div className="mb-6 grid gap-4 sm:grid-cols-3">
@@ -138,13 +137,13 @@ export default function SavingsPage() {
       </div>
 
       {error && <p role="alert" className="mb-5 rounded-xl border border-red-400/20 bg-red-400/10 p-3 text-sm text-red-200">{error}</p>}
-      {!ready ? <div className="finora-card rounded-2xl p-12 text-center text-sm text-slate-400">Loading your savings…</div> : summaries.length === 0 ? <div className="finora-card rounded-2xl px-5 py-16 text-center"><Target className="mx-auto text-slate-500" size={32}/><h2 className="mt-4 font-semibold">{showTrash?"Your savings trash is empty":"Start your first savings goal"}</h2><p className="mt-2 text-sm text-slate-500">{showTrash?"Savings goals moved to Trash will appear here.":"Choose something meaningful, set a target, and track each deposit."}</p>{!showTrash&&<button onClick={openNewGoal} className="mt-5 rounded-xl bg-[#52e0b5] px-4 py-2.5 text-sm font-bold text-[#07151a]">Create your first goal</button>}</div> : <section className="grid gap-4 lg:grid-cols-2">
+      {!ready ? <div className="finora-card rounded-2xl p-12 text-center text-sm text-slate-400">Loading your savings…</div> : summaries.length === 0 ? <div className="finora-card rounded-2xl px-5 py-16 text-center"><Target className="mx-auto text-slate-500" size={32}/><h2 className="mt-4 font-semibold">Start your first savings goal</h2><p className="mt-2 text-sm text-slate-500">Choose something meaningful, set a target, and track each deposit.</p><button onClick={openNewGoal} className="mt-5 rounded-xl bg-[#52e0b5] px-4 py-2.5 text-sm font-bold text-[#07151a]">Create your first goal</button></div> : <section className="grid gap-4 lg:grid-cols-2">
         {summaries.map(goal => <article key={goal.id} className="finora-card rounded-2xl p-5 sm:p-6">
-          <div className="flex items-start justify-between gap-3"><div className="min-w-0"><h2 className="truncate text-lg font-semibold">{goal.name}</h2>{goal.notes && <p className="mt-1 text-xs text-slate-500">{goal.notes}</p>}</div><div className="flex shrink-0 gap-1">{!showTrash&&<button onClick={() => openEditGoal(goal)} aria-label="Edit goal" className="rounded-lg p-2 text-slate-400 hover:text-[#72edc5]"><Pencil size={16}/></button>} {showTrash?<button onClick={()=>restoreGoal(goal.id)} className="rounded-lg border border-[#52e0b5]/20 px-3 py-2 text-xs font-semibold text-[#72edc5]">Restore</button>:<button onClick={()=>{setDeleteTarget(goal);setDeletePhrase("");}} aria-label="Move goal to trash" className="rounded-lg p-2 text-slate-400 hover:text-red-300"><Trash2 size={16}/></button>}</div></div>
+          <div className="flex items-start justify-between gap-3"><div className="min-w-0"><h2 className="truncate text-lg font-semibold">{goal.name}</h2>{goal.notes && <p className="mt-1 text-xs text-slate-500">{goal.notes}</p>}</div><div className="flex shrink-0 gap-1"><button onClick={() => openEditGoal(goal)} aria-label="Edit goal" className="rounded-lg p-2 text-slate-400 hover:text-[#72edc5]"><Pencil size={16}/></button><button onClick={()=>{setDeleteTarget(goal);setDeletePhrase("");}} aria-label="Move goal to trash" className="rounded-lg p-2 text-slate-400 hover:text-red-300"><Trash2 size={16}/></button></div></div>
           <div className="mt-6 flex items-end justify-between gap-3"><div><p className="text-xs text-slate-500">Saved so far</p><p className="mt-1 text-2xl font-semibold text-[#72edc5]">{money(goal.saved)}</p></div><div className="text-right"><p className="text-xs text-slate-500">Target</p><p className="mt-1 font-semibold">{money(goal.target_amount)}</p></div></div>
           <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-[#52e0b5] transition-all" style={{width: goal.percent + "%"}}/></div>
           <div className="mt-2 flex justify-between text-xs text-slate-500"><span>{Math.round(goal.percent)}% completed</span><span>{money(goal.remaining)} to go</span></div>
-          {!showTrash&&<div className="mt-5 flex gap-2"><button onClick={() => openEntry(goal, "deposit")} className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#52e0b5] px-3 py-2.5 text-sm font-bold text-[#07151a]"><ArrowDownLeft size={16}/> Add savings</button><button onClick={() => openEntry(goal, "withdrawal")} disabled={goal.saved <= 0} className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-white/10 px-3 py-2.5 text-sm font-semibold text-slate-300 disabled:opacity-40"><ArrowUpRight size={16}/> Withdraw</button></div>}
+          <div className="mt-5 flex gap-2"><button onClick={() => openEntry(goal, "deposit")} className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#52e0b5] px-3 py-2.5 text-sm font-bold text-[#07151a]"><ArrowDownLeft size={16}/> Add savings</button><button onClick={() => openEntry(goal, "withdrawal")} disabled={goal.saved <= 0} className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-white/10 px-3 py-2.5 text-sm font-semibold text-slate-300 disabled:opacity-40"><ArrowUpRight size={16}/> Withdraw</button></div>
           {goal.history.length > 0 && <div className="mt-5 border-t border-white/[0.07] pt-4"><p className="mb-2 text-xs font-semibold text-slate-400">Recent activity</p><div className="space-y-2">{goal.history.slice(0,4).map(entry => <div key={entry.id} className="flex items-center justify-between gap-3 text-xs"><span className="text-slate-400">{entry.entry_type === "deposit" ? "Deposit" : "Withdrawal"} · {new Date(entry.entry_date+"T00:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"})}{entry.note ? " · "+entry.note : ""}</span><strong className={entry.entry_type === "deposit" ? "text-[#72edc5]" : "text-orange-200"}>{entry.entry_type === "deposit" ? "+" : "−"}{money(entry.amount)}</strong></div>)}</div></div>}
         </article>)}
       </section>}
