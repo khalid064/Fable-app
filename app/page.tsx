@@ -8,7 +8,7 @@ import PageLoader from "./components/page-loader";
 import {
   ArrowDownLeft, ArrowUpRight, Bell, ChartNoAxesCombined, ChevronDown,
   CircleHelp, CreditCard, LayoutDashboard, Plus, Search, Settings2,
-  ShieldCheck, Sparkles, Target, Wallet, PiggyBank, UserRound, Trash,
+  ShieldCheck, Sparkles, Target, Wallet, PiggyBank, Menu, X, Trash2, LogOut,
 } from "lucide-react";
 
 type SavingsGoal = { id: string; name: string; target_amount: number };
@@ -44,7 +44,7 @@ export default function Home() {
   const [savingsEntries, setSavingsEntries] = useState<SavingsEntry[]>([]);
   const [savingsReady, setSavingsReady] = useState(false);
   const [ready, setReady] = useState(false);
-  const [accountOpen, setAccountOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   useEffect(() => {
     const supabase = getSupabase();
@@ -174,46 +174,42 @@ export default function Home() {
   return (
     <main className="min-h-screen lg:flex">
       {(!ready || !savingsReady) && <PageLoader />}
-      <aside className="hidden w-[250px] shrink-0 border-r border-white/[0.07] bg-[#0b1222]/90 px-5 py-7 lg:flex lg:flex-col">
-        <div className="mb-12 flex items-center gap-3 px-2">
-          <div className="grid h-10 w-10 place-items-center rounded-xl bg-[#52e0b5] text-[#07151a]"><Wallet size={21} /></div>
-          <div><div className="text-xl font-bold tracking-[0.18em]">FINORA</div><div className="text-[10px] tracking-[0.2em] text-slate-500">SMART MONEY</div></div>
-        </div>
-        <p className="mb-3 px-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500">Workspace</p>
-        <nav className="space-y-1">
-          {navItems.map(({ label, icon: Icon, active }) => (
-            <Link key={label} href={label === "Transactions" ? "/transactions" : label === "Budgets" ? "/budgets" : label === "Savings goals" ? "/savings" : "/"} className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm ${active ? "bg-[#52e0b5]/10 font-semibold text-[#72edc5]" : "text-slate-400 hover:bg-white/[0.04]"}`}>
-              <Icon size={18} />{label}
-            </Link>
-          ))}
-        </nav>
-        <div className="mt-9 rounded-2xl border border-[#52e0b5]/15 bg-[#52e0b5]/[0.06] p-4">
-          <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-[#72edc5]"><Sparkles size={16} /> FINORA AI</div>
-          <p className="text-xs leading-5 text-slate-400">Your money overview, made easier to understand.</p>
-          <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full w-2/3 rounded-full bg-[#52e0b5]" /></div>
-          <p className="mt-2 text-[10px] text-slate-500">AI insights — coming soon</p>
-        </div>
-        <div className="mt-auto space-y-1 pt-8">
-          <div className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-400"><Settings2 size={18} /> Settings</div>
-          <div className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-400"><CircleHelp size={18} /> Help &amp; support</div>
-          <div className="mt-5 flex items-center gap-3 border-t border-white/[0.07] px-2 pt-5">
-            <div className="grid h-9 w-9 place-items-center rounded-full bg-indigo-400/20 text-sm font-bold text-indigo-200">F</div>
-            <div><div className="text-sm font-medium">Personal workspace</div><div className="text-xs text-slate-500">Supabase account</div></div>
+      <div className={`fixed inset-0 z-[100] transition ${sidebarOpen ? "visible" : "invisible"}`} aria-hidden={!sidebarOpen}>
+        <button aria-label="Close navigation" onClick={()=>setSidebarOpen(false)} className={`absolute inset-0 bg-slate-950/70 backdrop-blur-sm transition-opacity ${sidebarOpen ? "opacity-100" : "opacity-0"}`} />
+        <aside className={`absolute inset-y-0 left-0 flex w-[285px] max-w-[86vw] flex-col border-r border-white/10 bg-[#0b1222] px-5 py-6 shadow-2xl transition-transform duration-300 ease-out ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}`}>
+          <div className="mb-8 flex items-center justify-between">
+            <div className="flex items-center gap-3"><div className="grid h-10 w-10 place-items-center rounded-xl bg-[#52e0b5] text-[#07151a]"><Wallet size={21}/></div><div><div className="text-xl font-bold tracking-[0.18em]">FINORA</div><div className="text-[10px] tracking-[0.2em] text-slate-500">SMART MONEY</div></div></div>
+            <button onClick={()=>setSidebarOpen(false)} aria-label="Close menu" className="grid h-9 w-9 place-items-center rounded-lg border border-white/10 text-slate-400"><X size={18}/></button>
           </div>
-        </div>
-      </aside>
+          <div className="mb-3 px-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500">Workspace</div>
+          <nav className="space-y-1">
+            <Link onClick={()=>setSidebarOpen(false)} href="/" className="flex items-center gap-3 rounded-xl bg-[#52e0b5]/10 px-3 py-3 text-sm font-semibold text-[#72edc5]"><LayoutDashboard size={18}/> Overview</Link>
+            <Link onClick={()=>setSidebarOpen(false)} href="/transactions" className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-300 hover:bg-white/[0.05]"><CreditCard size={18}/> Transactions</Link>
+            <Link onClick={()=>setSidebarOpen(false)} href="/budgets" className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-300 hover:bg-white/[0.05]"><Wallet size={18}/> Budget Planner</Link>
+            <Link onClick={()=>setSidebarOpen(false)} href="/savings" className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-300 hover:bg-white/[0.05]"><Target size={18}/> Savings Goals</Link>
+            <Link onClick={()=>setSidebarOpen(false)} href="/trash" className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-300 hover:bg-white/[0.05]"><Trash2 size={18}/> Trash <span className="ml-auto rounded-md bg-white/[0.06] px-2 py-0.5 text-[10px] text-slate-500">Recovery</span></Link>
+          </nav>
+          <div className="mt-8 rounded-2xl border border-[#52e0b5]/15 bg-[#52e0b5]/[0.06] p-4">
+            <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-[#72edc5]"><Sparkles size={16}/> FINORA AI</div>
+            <p className="text-xs leading-5 text-slate-400">Your money overview, made easier to understand.</p>
+            <p className="mt-3 text-[10px] text-slate-500">AI insights — coming soon</p>
+          </div>
+          <div className="mt-auto space-y-1 border-t border-white/[0.07] pt-5">
+            <div className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-500"><Settings2 size={18}/> Settings · Coming soon</div>
+            <div className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-500"><CircleHelp size={18}/> Help &amp; support</div>
+            <button onClick={async()=>{setSidebarOpen(false);await getSupabase().auth.signOut();router.replace("/login");}} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm text-red-300 hover:bg-red-400/10"><LogOut size={18}/> Sign out</button>
+            <div className="flex items-center gap-3 px-3 pt-3"><div className="grid h-9 w-9 place-items-center rounded-full bg-indigo-400/20 text-sm font-bold text-indigo-200">F</div><div><div className="text-sm font-medium">Personal workspace</div><div className="text-xs text-slate-500">Supabase account</div></div></div>
+          </div>
+        </aside>
+      </div>
 
       <section className="min-w-0 flex-1 px-4 py-5 sm:px-7 lg:px-10 lg:py-8">
         <header className="mb-9 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 lg:hidden">
-            <div className="grid h-9 w-9 place-items-center rounded-xl bg-[#52e0b5] text-[#07151a]"><Wallet size={19} /></div>
-            <span className="font-bold tracking-[0.16em]">FINORA</span>
-          </div>
+          <button type="button" onClick={()=>setSidebarOpen(true)} aria-label="Open FINORA navigation" aria-expanded={sidebarOpen} className="flex items-center gap-3 rounded-xl px-1 py-1 text-left hover:opacity-90"><span className="grid h-10 w-10 place-items-center rounded-xl bg-[#52e0b5] text-[#07151a] shadow-lg shadow-[#52e0b5]/10"><Wallet size={21}/></span><span><span className="block font-bold tracking-[0.16em]">FINORA</span><span className="block text-[9px] tracking-[0.2em] text-slate-500">MENU</span></span><Menu size={17} className="ml-1 text-slate-400"/></button>
           <div className="hidden sm:block"><p className="text-sm text-slate-400">{todayLabel}</p><h1 className="mt-1 text-2xl font-semibold tracking-tight">Financial overview</h1></div>
           <div className="ml-auto flex items-center gap-2 sm:gap-3">
             <button aria-label="Search" className="grid h-10 w-10 place-items-center rounded-xl border border-white/10 text-slate-300"><Search size={18} /></button>
             <button aria-label="Notifications" className="relative grid h-10 w-10 place-items-center rounded-xl border border-white/10 text-slate-300"><Bell size={18} /></button>
-            <div className="relative"><button type="button" onClick={()=>setAccountOpen(v=>!v)} aria-expanded={accountOpen} aria-label="Account menu" className="inline-flex h-10 items-center gap-2 rounded-xl border border-white/10 px-3 text-sm text-slate-200 hover:border-[#52e0b5]/40"><UserRound size={17}/><span className="hidden sm:inline">Account</span><ChevronDown size={14}/></button>{accountOpen&&<><button aria-label="Close account menu" className="fixed inset-0 z-30 cursor-default" onClick={()=>setAccountOpen(false)}/><div className="absolute right-0 top-12 z-40 w-60 rounded-2xl border border-white/10 bg-[#101a2d] p-2 shadow-2xl"><div className="border-b border-white/[0.07] px-3 py-3"><p className="text-xs text-slate-500">ACCOUNT</p><p className="mt-1 text-sm font-semibold text-white">My Account</p><p className="mt-1 text-xs text-slate-500">Personal workspace</p></div><Link href="/trash" onClick={()=>setAccountOpen(false)} className="mt-2 flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-200 hover:bg-white/[0.06]"><Trash size={17} className="text-[#72edc5]"/> Trash <span className="ml-auto text-[10px] text-slate-500">Manage deleted items</span></Link><div className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-400"><Settings2 size={17}/> Settings <span className="ml-auto text-[10px]">Soon</span></div><div className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-400"><CircleHelp size={17}/> Help &amp; support</div><button onClick={async()=>{await getSupabase().auth.signOut();router.replace("/login");}} className="mt-1 w-full rounded-xl px-3 py-3 text-left text-sm text-red-300 hover:bg-red-400/10">Sign out</button></div></>}</div>
             <span className="rounded-xl border border-white/10 px-3 py-2 text-xs text-slate-400">All time <ChevronDown className="ml-1 inline" size={15} /></span>
           </div>
         </header>
