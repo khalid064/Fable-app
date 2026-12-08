@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Trash2, RotateCcw, Wallet, PiggyBank, ArrowDownLeft, ArrowUpRight, ShieldCheck } from "lucide-react";
-import PageLoader from "../components/page-loader";
+import PageLoader from "../../components/page-loader";
 
 type TrashKind = "transaction" | "budget" | "goal";
 type TrashItem = {
