@@ -39,6 +39,7 @@ export default function Home() {
   const [savingsReady, setSavingsReady] = useState(false);
   const [ready, setReady] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [accountUsername, setAccountUsername] = useState("Your username");
 
   useEffect(() => {
     if (!sidebarOpen) return;
@@ -65,6 +66,8 @@ export default function Home() {
     async function loadTransactions() {
       const { data: auth, error: authError } = await supabase.auth.getUser();
       if (authError || !auth.user) { router.replace("/login"); return; }
+      const metadata = auth.user.user_metadata ?? {};
+      setAccountUsername(String(metadata.username || metadata.full_name || auth.user.email?.split("@")[0] || "FINORA User"));
       const { data: rows, error } = await supabase
         .from("transactions")
         .select("id,category_id,type,amount,description,transaction_date,deleted_at")
@@ -211,7 +214,7 @@ export default function Home() {
             <div className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-500"><Settings2 size={18}/> Settings · Coming soon</div>
             <div className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-500"><CircleHelp size={18}/> Help &amp; support</div>
             <button onClick={async()=>{setSidebarOpen(false);await getSupabase().auth.signOut();router.replace("/login");}} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm text-red-300 hover:bg-red-400/10"><LogOut size={18}/> Sign out</button>
-            <div className="flex items-center gap-3 px-3 pt-3"><div className="grid h-9 w-9 place-items-center rounded-full bg-indigo-400/20 text-sm font-bold text-indigo-200">F</div><div><div className="text-sm font-medium">Personal workspace</div><div className="text-xs text-slate-500">Supabase account</div></div></div>
+            <div className="flex items-center gap-3 px-3 pt-3"><div className="grid h-9 w-9 place-items-center rounded-full bg-indigo-400/20 text-sm font-bold text-indigo-200">F</div><div><div className="text-sm font-medium">{accountUsername}</div><div className="text-xs text-slate-500">Finora Account</div></div></div>
           </div>
         </aside>
       </div>
