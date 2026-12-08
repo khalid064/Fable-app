@@ -10,6 +10,7 @@ export default function LoginPage() {
   const router = useRouter();
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [name, setName] = useState("");
+  const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -29,10 +30,14 @@ export default function LoginPage() {
     try {
       const supabase = getSupabase();
       if (mode === "signup") {
+        const cleanUsername = username.trim().replace(/^@/, "");
+        if (!/^[a-zA-Z0-9_]{3,20}$/.test(cleanUsername)) {
+          throw new Error("Username must be 3–20 characters and use only letters, numbers or underscore.");
+        }
         const { data, error } = await supabase.auth.signUp({
           email: email.trim(),
           password,
-          options: { data: { full_name: name.trim() } },
+          options: { data: { full_name: name.trim(), username: cleanUsername } },
         });
         if (error) throw error;
         if (data.session) router.replace("/");
@@ -64,9 +69,15 @@ export default function LoginPage() {
 
         <form onSubmit={submit} className="mt-7 space-y-4">
           {mode === "signup" && (
-            <label className="block text-xs font-medium text-slate-400">Full name
-              <span className="relative mt-2 block"><UserRound className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" size={17} /><input required value={name} onChange={e => setName(e.target.value)} autoComplete="name" placeholder="Your name" className="w-full rounded-xl border border-white/10 bg-[#0b1222] py-3 pl-10 pr-3 text-sm text-white outline-none focus:border-[#52e0b5]/60" /></span>
-            </label>
+            <>
+              <label className="block text-xs font-medium text-slate-400">Username
+                <span className="relative mt-2 block"><UserRound className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" size={17} /><input required minLength={3} maxLength={20} pattern="[A-Za-z0-9_]{3,20}" value={username} onChange={e => setUsername(e.target.value.replace(/[^a-zA-Z0-9_]/g, ""))} autoComplete="username" placeholder="e.g. khalid_01" className="w-full rounded-xl border border-white/10 bg-[#0b1222] py-3 pl-10 pr-3 text-sm text-white outline-none focus:border-[#52e0b5]/60" /></span>
+                <span className="mt-1 block text-[10px] text-slate-500">3–20 characters · letters, numbers and underscore</span>
+              </label>
+              <label className="block text-xs font-medium text-slate-400">Full name
+                <span className="relative mt-2 block"><UserRound className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" size={17} /><input required value={name} onChange={e => setName(e.target.value)} autoComplete="name" placeholder="Your name" className="w-full rounded-xl border border-white/10 bg-[#0b1222] py-3 pl-10 pr-3 text-sm text-white outline-none focus:border-[#52e0b5]/60" /></span>
+              </label>
+            </>
           )}
           <label className="block text-xs font-medium text-slate-400">Email address
             <span className="relative mt-2 block"><Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" size={17} /><input required type="email" value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" placeholder="you@example.com" className="w-full rounded-xl border border-white/10 bg-[#0b1222] py-3 pl-10 pr-3 text-sm text-white outline-none focus:border-[#52e0b5]/60" /></span>
