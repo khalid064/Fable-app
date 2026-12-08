@@ -1,88 +1,275 @@
 "use client";
 
 import Link from "next/link";
-import { FormEvent, useEffect, useState } from "react";
-import { ArrowDownLeft, ArrowUpRight, Wallet, LayoutDashboard, CreditCard, Target, Trash2, Plus, RotateCcw, LogIn, UserPlus, X, Sparkles } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
+import PageLoader from "./components/page-loader";
+import {
+  ArrowDownLeft, ArrowUpRight, Bell, ChartNoAxesCombined, ChevronDown,
+  CircleHelp, CreditCard, LayoutDashboard, Plus, Search, Settings2,
+  ShieldCheck, Sparkles, Target, Wallet, PiggyBank, Menu, X, Trash2, LogOut,
+} from "lucide-react";
 
-type Tx = { id:string; title:string; type:"income"|"expense"; amount:number; category:string; date:string; deleted:boolean };
-type Budget = { id:string; name:string; limit:number; spent:number; deleted:boolean };
-type Goal = { id:string; name:string; target:number; saved:number; deleted:boolean };
-type Tab = "overview"|"transactions"|"budgets"|"savings"|"trash";
-const KEY="finora-demo-workspace-v1";
-const initial = {
-  tx:[
-    {id:"d1",title:"Monthly salary",type:"income" as const,amount:45000,category:"Salary",date:"2026-12-01",deleted:false},
-    {id:"d2",title:"Grocery shopping",type:"expense" as const,amount:4200,category:"Food",date:"2026-12-03",deleted:false},
-    {id:"d3",title:"Freelance project",type:"income" as const,amount:8500,category:"Freelance",date:"2026-12-04",deleted:false},
-    {id:"d4",title:"Internet bill",type:"expense" as const,amount:1200,category:"Bills",date:"2026-12-05",deleted:false},
-    {id:"d5",title:"Transport",type:"expense" as const,amount:900,category:"Transport",date:"2026-12-06",deleted:false}
-  ],
-  budgets:[
-    {id:"b1",name:"Food",limit:8000,spent:4200,deleted:false},
-    {id:"b2",name:"Transport",limit:3000,spent:900,deleted:false},
-    {id:"b3",name:"Bills",limit:4000,spent:1200,deleted:false}
-  ],
-  goals:[
-    {id:"g1",name:"Emergency fund",target:50000,saved:18500,deleted:false},
-    {id:"g2",name:"New laptop",target:80000,saved:22000,deleted:false}
-  ]
+type SavingsGoal = { id: string; name: string; target_amount: number };
+type SavingsEntry = { id: string; goal_id: string; entry_type: "deposit" | "withdrawal"; amount: number; entry_date: string; note: string | null };
+type Transaction = {
+  id: string;
+  title: string;
+  amount: number;
+  kind: "income" | "expense";
+  category: string;
+  date: string;
+  note: string;
 };
-const money=(n:number)=>new Intl.NumberFormat("en-BD",{style:"currency",currency:"BDT",maximumFractionDigits:0}).format(n);
-export default function DemoPage(){
- const [tab,setTab]=useState<Tab>("overview");
- const [sidebarOpen,setSidebarOpen]=useState(false);
- const [tx,setTx]=useState<Tx[]>(initial.tx);
- const [budgets,setBudgets]=useState<Budget[]>(initial.budgets);
- const [goals,setGoals]=useState<Goal[]>(initial.goals);
- const [ready,setReady]=useState(false);
- const [form,setForm]=useState(false);
- const [title,setTitle]=useState("");
- const [amount,setAmount]=useState("");
- const [kind,setKind]=useState<"income"|"expense">("expense");
- const [category,setCategory]=useState("Food");
- useEffect(()=>{try{const raw=localStorage.getItem(KEY);if(raw){const d=JSON.parse(raw);setTx(d.tx??initial.tx);setBudgets(d.budgets??initial.budgets);setGoals(d.goals??initial.goals);}}catch{}setReady(true);},[]);
- useEffect(()=>{if(ready)localStorage.setItem(KEY,JSON.stringify({tx,budgets,goals}));},[tx,budgets,goals,ready]);
- const activeTx=tx.filter(x=>!x.deleted);
- const income=activeTx.filter(x=>x.type==="income").reduce((s,x)=>s+x.amount,0);
- const expense=activeTx.filter(x=>x.type==="expense").reduce((s,x)=>s+x.amount,0);
- const activeBudgets=budgets.filter(x=>!x.deleted), activeGoals=goals.filter(x=>!x.deleted);
- const trashCount=tx.filter(x=>x.deleted).length+budgets.filter(x=>x.deleted).length+goals.filter(x=>x.deleted).length;
- function addTx(e:FormEvent){e.preventDefault();const n=Number(amount);if(!title.trim()||!Number.isFinite(n)||n<=0)return;setTx(v=>[{id:crypto.randomUUID(),title:title.trim(),type:kind,amount:n,category,date:new Date().toISOString().slice(0,10),deleted:false},...v]);setTitle("");setAmount("");setForm(false);}
- function removeTx(id:string){setTx(v=>v.map(x=>x.id===id?{...x,deleted:true}:x));}
- function editTx(x:Tx){const nextTitle=window.prompt("Edit transaction title",x.title);if(nextTitle===null)return;const nextAmount=window.prompt("Edit amount",String(x.amount));if(nextAmount===null)return;const n=Number(nextAmount);if(nextTitle.trim()&&Number.isFinite(n)&&n>0)setTx(v=>v.map(t=>t.id===x.id?{...t,title:nextTitle.trim(),amount:n}:t));}
- function addBudget(){const name=window.prompt("Budget category name");if(!name?.trim())return;const limit=Number(window.prompt("Monthly budget amount","5000"));if(Number.isFinite(limit)&&limit>0)setBudgets(v=>[{id:crypto.randomUUID(),name:name.trim(),limit,spent:0,deleted:false},...v]);}
- function addGoal(){const name=window.prompt("Savings goal name");if(!name?.trim())return;const target=Number(window.prompt("Savings target amount","20000"));if(Number.isFinite(target)&&target>0)setGoals(v=>[{id:crypto.randomUUID(),name:name.trim(),target,saved:0,deleted:false},...v]);}
- function restore(id:string,type:string){if(type==="tx")setTx(v=>v.map(x=>x.id===id?{...x,deleted:false}:x));if(type==="budget")setBudgets(v=>v.map(x=>x.id===id?{...x,deleted:false}:x));if(type==="goal")setGoals(v=>v.map(x=>x.id===id?{...x,deleted:false}:x));}
- function deleteBudget(id:string){setBudgets(v=>v.map(x=>x.id===id?{...x,deleted:true}:x));}
- function deleteGoal(id:string){setGoals(v=>v.map(x=>x.id===id?{...x,deleted:true}:x));}
- const nav=[["overview","Overview",LayoutDashboard],["transactions","Transactions",CreditCard],["budgets","Budget Planner",Wallet],["savings","Savings Goals",Target],["trash","Trash",Trash2]] as const;
- return <main className="min-h-screen lg:flex">
-  <div className={`fixed inset-0 z-[100] transition ${sidebarOpen ? "visible" : "invisible"}`} aria-hidden={!sidebarOpen}>
-   <button aria-label="Close navigation" onClick={()=>setSidebarOpen(false)} className={`absolute inset-0 bg-slate-950/70 backdrop-blur-sm transition-opacity ${sidebarOpen ? "opacity-100" : "opacity-0"}`}/>
-   <aside aria-label="FINORA navigation menu" className={`absolute inset-y-0 left-0 flex h-[100dvh] w-[285px] max-w-[86vw] flex-col overflow-y-auto overscroll-contain border-r border-white/10 bg-[#0b1222] px-5 py-6 pb-8 shadow-2xl transition-transform duration-300 ease-out ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}`}>
-    <div className="mb-8 flex items-center justify-between"><div className="flex items-center gap-3"><div className="grid h-10 w-10 place-items-center rounded-xl bg-[#52e0b5] text-[#07151a]"><Wallet size={21}/></div><div><div className="text-xl font-bold tracking-[0.18em]">FINORA</div><div className="text-[10px] tracking-[0.2em] text-slate-500">SMART MONEY</div></div></div><button onClick={()=>setSidebarOpen(false)} className="grid h-9 w-9 place-items-center rounded-lg border border-white/10 text-slate-400"><X size={18}/></button></div>
-    <div className="mb-3 px-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500">Workspace</div>
-    <nav className="space-y-1">{nav.map(([key,label,Icon])=><button key={key} onClick={()=>{setTab(key);setSidebarOpen(false);}} className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm ${tab===key?"bg-[#52e0b5]/10 font-semibold text-[#72edc5]":"text-slate-300 hover:bg-white/[0.05]"}`}><Icon size={18}/>{label}{key==="trash"&&trashCount>0?<span className="ml-auto rounded-md bg-white/[0.06] px-2 py-0.5 text-[10px] text-slate-500">{trashCount}</span>:null}</button>)}</nav>
-    <div className="mt-8 rounded-2xl border border-[#52e0b5]/15 bg-[#52e0b5]/[0.06] p-4"><div className="mb-2 flex items-center gap-2 text-sm font-semibold text-[#72edc5]"><Sparkles size={16}/> FINORA AI</div><p className="text-xs leading-5 text-slate-400">Your money overview, made easier to understand.</p><p className="mt-3 text-[10px] text-slate-500">AI insights — coming soon</p></div>
-    <div className="mt-auto space-y-1 border-t border-white/[0.07] pt-5"><div className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-500"><Target size={18}/> Settings · Coming soon</div><div className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-500"><Sparkles size={18}/> Help &amp; support</div><Link href="/login" className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-red-300"><LogIn size={18}/> Sign in</Link><div className="flex items-center gap-3 px-3 pt-3"><div className="grid h-9 w-9 place-items-center rounded-full bg-indigo-400/20 text-sm font-bold text-indigo-200">D</div><div><div className="text-sm font-medium">Demo User</div><div className="text-xs text-slate-500">Finora Account · Demo</div></div></div></div>
-   </aside>
-  </div>
-  <section className="min-w-0 flex-1 px-4 py-5 sm:px-7 lg:px-10 lg:py-8">
-   <header className="mb-9 flex items-center justify-between gap-4">
-    <button type="button" onClick={()=>setSidebarOpen(true)} className="flex items-center gap-3 rounded-xl px-1 py-1 text-left"><span className="grid h-10 w-10 place-items-center rounded-xl bg-[#52e0b5] text-[#07151a] shadow-lg shadow-[#52e0b5]/10"><Wallet size={21}/></span><span><span className="block font-bold tracking-[0.16em]">FINORA</span><span className="block text-[9px] tracking-[0.2em] text-slate-500">MENU</span></span></button>
-    <div className="hidden sm:block"><p className="text-sm text-slate-400">{new Date().toLocaleDateString("en",{weekday:"long",month:"long",day:"numeric",year:"numeric"})}</p><h1 className="mt-1 text-2xl font-semibold tracking-tight">Financial overview</h1></div>
-    <div className="ml-auto flex items-center gap-2 sm:gap-3"><span className="rounded-full border border-amber-300/30 bg-amber-300/10 px-3 py-2 text-[10px] font-bold tracking-[.15em] text-amber-200">DEMO MODE</span><Link href="/login" className="rounded-xl border border-white/10 px-3 py-2.5 text-sm text-slate-300">Sign in</Link></div>
-   </header>
-   <div className="mb-6 sm:hidden"><p className="text-xs text-slate-400">{new Date().toLocaleDateString("en",{weekday:"long",month:"long",day:"numeric",year:"numeric"})}</p><h1 className="mt-1 text-2xl font-semibold">Financial overview</h1></div>
-   <div className="mb-6 rounded-2xl border border-amber-300/20 bg-amber-300/[.06] p-4 text-sm text-amber-100"><div className="flex items-center gap-2 font-semibold"><Sparkles size={17}/> Explore FINORA safely</div><p className="mt-1 text-xs leading-5 text-amber-100/70">Sample workspace only. Changes stay in this browser and never reach a real account or Supabase.</p></div>
-   <div className="mb-7 flex flex-wrap items-end justify-between gap-3"><div><p className="text-sm text-slate-400">Here&apos;s what&apos;s happening with your money.</p><p className="mt-1 text-xs text-slate-600">Sample data · Demo workspace</p></div><div className="flex flex-wrap gap-2"><button onClick={()=>setTab("budgets")} className="flex items-center gap-2 rounded-xl border border-white/10 px-3 py-2.5 text-sm font-semibold text-[#72edc5]"><Target size={16}/> Budgets</button><button onClick={()=>{setTab("transactions");setForm(true);}} className="flex items-center gap-2 rounded-xl bg-[#52e0b5] px-4 py-2.5 text-sm font-bold text-[#07151a]"><Plus size={17}/> Add transaction</button></div></div>
-   {tab==="overview"&&<><div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{[{label:"Total balance",value:money(income-expense)},{label:"Total income",value:money(income)},{label:"Total expenses",value:money(expense)},{label:"Savings",value:money(activeGoals.reduce((s,g)=>s+g.saved,0))}].map(x=><div key={x.label} className="finora-card rounded-2xl p-5"><p className="text-sm text-slate-400">{x.label}</p><p className="mt-3 text-2xl font-semibold">{x.value}</p></div>)}</div><div className="grid gap-4 lg:grid-cols-2"><section className="finora-card rounded-2xl p-5"><h2 className="font-semibold">Recent transactions</h2>{activeTx.slice(0,5).map(x=><div key={x.id} className="flex justify-between gap-3 border-b border-white/[.06] py-3 text-sm"><span>{x.title}<small className="block text-xs text-slate-500">{x.category}</small></span><b className={x.type==="income"?"text-[#72edc5]":"text-slate-200"}>{x.type==="income"?"+":"−"}{money(x.amount)}</b></div>)}</section><section className="finora-card rounded-2xl p-5"><h2 className="font-semibold">Budget overview</h2>{activeBudgets.map(b=><div key={b.id} className="mt-4"><div className="flex justify-between text-sm"><span>{b.name}</span><span>{money(b.spent)} / {money(b.limit)}</span></div><div className="mt-2 h-2 rounded-full bg-white/10"><div className="h-2 rounded-full bg-[#52e0b5]" style={{width:Math.min(100,b.spent/b.limit*100)+"%"}}/></div></div>)}</section></div></>}
-   {tab==="transactions"&&<section className="finora-card rounded-2xl p-5"><div className="mb-4 flex items-center justify-between gap-3"><div><h2 className="font-semibold">Transactions</h2><p className="text-xs text-slate-500">Sample income and expenses</p></div><button onClick={()=>setForm(true)} className="inline-flex items-center gap-2 rounded-xl bg-[#52e0b5] px-3 py-2.5 text-sm font-bold text-[#07151a]"><Plus size={16}/> Add</button></div>{activeTx.map(x=><div key={x.id} className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[.06] py-3"><span className="text-sm">{x.title}<small className="block text-xs text-slate-500">{x.category} · {x.date}</small></span><div className="flex items-center gap-3"><b className={x.type==="income"?"text-[#72edc5]":"text-slate-200"}>{x.type==="income"?"+":"−"}{money(x.amount)}</b><button onClick={()=>editTx(x)} className="rounded-lg border border-white/10 px-2 py-1 text-xs text-slate-300">Edit</button><button onClick={()=>removeTx(x.id)} className="rounded-lg p-2 text-slate-400 hover:text-red-300" aria-label="Move to trash"><Trash2 size={16}/></button></div></div>)}</section>}
-   {tab==="budgets"&&<section className="finora-card rounded-2xl p-5"><div className="mb-4 flex items-center justify-between"><div><h2 className="font-semibold">Budget Planner</h2><p className="mt-1 text-xs text-slate-500">Monitor sample monthly category limits.</p></div><button onClick={addBudget} className="rounded-xl bg-[#52e0b5] px-3 py-2 text-sm font-bold text-[#07151a]"><Plus size={15} className="inline"/> Add budget</button></div>{activeBudgets.map(b=><div key={b.id} className="border-t border-white/[.06] py-4"><div className="flex justify-between text-sm"><b>{b.name}</b><span>{money(b.spent)} / {money(b.limit)}</span></div><div className="mt-2 h-2 rounded-full bg-white/10"><div className="h-2 rounded-full bg-[#52e0b5]" style={{width:Math.min(100,b.spent/b.limit*100)+"%"}}/></div><div className="mt-2 flex gap-3"><button onClick={()=>setBudgets(v=>v.map(x=>x.id===b.id?{...x,spent:Math.min(x.limit,x.spent+500)}:x))} className="text-xs text-[#72edc5]">Add ৳500 spending</button><button onClick={()=>deleteBudget(b.id)} className="text-xs text-red-300">Move to Trash</button></div></div>)}</section>}
-   {tab==="savings"&&<section className="finora-card rounded-2xl p-5"><div className="mb-4 flex items-center justify-between"><div><h2 className="font-semibold">Savings Goals</h2><p className="mt-1 text-xs text-slate-500">Sample savings progress and targets.</p></div><button onClick={addGoal} className="rounded-xl bg-[#52e0b5] px-3 py-2 text-sm font-bold text-[#07151a]"><Plus size={15} className="inline"/> Add goal</button></div>{activeGoals.map(g=><div key={g.id} className="border-t border-white/[.06] py-4"><div className="flex justify-between text-sm"><b>{g.name}</b><span>{money(g.saved)} / {money(g.target)}</span></div><div className="mt-2 h-2 rounded-full bg-white/10"><div className="h-2 rounded-full bg-[#52e0b5]" style={{width:Math.min(100,g.saved/g.target*100)+"%"}}/></div><div className="mt-3 flex gap-2"><button onClick={()=>setGoals(v=>v.map(x=>x.id===g.id?{...x,saved:x.saved+500}:x))} className="rounded-lg border border-[#52e0b5]/20 px-3 py-2 text-xs text-[#72edc5]">Add ৳500</button><button onClick={()=>deleteGoal(g.id)} className="rounded-lg border border-red-400/20 px-3 py-2 text-xs text-red-300">Move to Trash</button></div></div>)}</section>}
-   {tab==="trash"&&<section className="finora-card rounded-2xl p-5"><h2 className="mb-4 font-semibold">Trash · Demo items</h2>{[...tx.filter(x=>x.deleted).map(x=>({...x,kind:"tx"})),...budgets.filter(x=>x.deleted).map(x=>({...x,kind:"budget"})),...goals.filter(x=>x.deleted).map(x=>({...x,kind:"goal"}))].length===0?<p className="text-sm text-slate-500">Trash is empty.</p>:[...tx.filter(x=>x.deleted).map(x=>({...x,kind:"tx"})),...budgets.filter(x=>x.deleted).map(x=>({...x,kind:"budget"})),...goals.filter(x=>x.deleted).map(x=>({...x,kind:"goal"}))].map(x=><div key={x.id} className="flex items-center justify-between gap-3 border-t border-white/[.06] py-3 text-sm"><span>{"title" in x ? x.title : x.name}</span><button onClick={()=>restore(x.id,x.kind)} className="inline-flex items-center gap-1 rounded-lg border border-[#52e0b5]/20 px-3 py-2 text-xs text-[#72edc5]"><RotateCcw size={13}/> Restore</button></div>)}</section>}
-   {form&&<div className="fixed inset-0 z-50 grid place-items-center bg-slate-950/80 p-4 backdrop-blur-sm"><form onSubmit={addTx} className="finora-card w-full max-w-md rounded-2xl p-5"><div className="mb-4 flex justify-between"><h2 className="font-semibold">Add demo transaction</h2><button type="button" onClick={()=>setForm(false)}><X size={18}/></button></div><div className="mb-4 grid grid-cols-2 gap-2">{(["expense","income"] as const).map(k=><button type="button" onClick={()=>{setKind(k);setCategory(k==="income"?"Salary":"Food");}} className={`rounded-xl border py-2 text-sm ${kind===k?"border-[#52e0b5]/40 text-[#72edc5]":"border-white/10 text-slate-400"}`}>{k}</button>)}</div><label className="block text-xs text-slate-400">Title<input required value={title} onChange={e=>setTitle(e.target.value)} className="mt-2 w-full rounded-xl border border-white/10 bg-[#0b1222] p-3 text-sm text-white"/></label><label className="mt-3 block text-xs text-slate-400">Amount<input required type="number" min="1" value={amount} onChange={e=>setAmount(e.target.value)} className="mt-2 w-full rounded-xl border border-white/10 bg-[#0b1222] p-3 text-sm text-white"/></label><label className="mt-3 block text-xs text-slate-400">Category<input value={category} onChange={e=>setCategory(e.target.value)} className="mt-2 w-full rounded-xl border border-white/10 bg-[#0b1222] p-3 text-sm text-white"/></label><div className="mt-5 flex justify-end gap-2"><button type="button" onClick={()=>setForm(false)} className="rounded-xl border border-white/10 px-4 py-2 text-sm">Cancel</button><button className="rounded-xl bg-[#52e0b5] px-4 py-2 text-sm font-bold text-[#07151a]">Save demo record</button></div></form></div>}
-   <p className="mt-7 text-center text-[11px] text-slate-600">FINORA · Demo data is stored only in this browser on this device.</p>
-  </section>
- </main>
+
+const STORAGE_KEY = "finora-transactions-v1";
+const money = (amount: number) => new Intl.NumberFormat("en-BD", {
+  style: "currency", currency: "BDT", maximumFractionDigits: 0,
+}).format(amount);
+const monthKey = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+
+
+
+export default function Home() {
+  const router = useRouter();
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [savingsGoals, setSavingsGoals] = useState<SavingsGoal[]>([]);
+  const [savingsEntries, setSavingsEntries] = useState<SavingsEntry[]>([]);
+  const [savingsReady, setSavingsReady] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [accountUsername, setAccountUsername] = useState("Your username");
+
+  useEffect(() => {
+    if (!sidebarOpen) return;
+    const html = document.documentElement;
+    const body = document.body;
+    const previousHtmlOverflow = html.style.overflow;
+    const previousBodyOverflow = body.style.overflow;
+    html.style.overflow = "hidden";
+    body.style.overflow = "hidden";
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setSidebarOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      html.style.overflow = previousHtmlOverflow;
+      body.style.overflow = previousBodyOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [sidebarOpen]);
+
+  useEffect(() => {
+    const today = new Date();
+    const day = (offset: number) => {
+      const d = new Date(today);
+      d.setDate(d.getDate() - offset);
+      return d.toISOString().slice(0, 10);
+    };
+    setAccountUsername("Demo User");
+    setTransactions([
+      { id: "demo-1", title: "Monthly salary", amount: 45000, kind: "income", category: "Salary", date: day(1), note: "" },
+      { id: "demo-2", title: "Grocery shopping", amount: 4200, kind: "expense", category: "Food", date: day(2), note: "" },
+      { id: "demo-3", title: "Freelance project", amount: 8500, kind: "income", category: "Freelance", date: day(3), note: "" },
+      { id: "demo-4", title: "Internet bill", amount: 1200, kind: "expense", category: "Bills", date: day(4), note: "" },
+      { id: "demo-5", title: "Transport", amount: 900, kind: "expense", category: "Transport", date: day(5), note: "" },
+      { id: "demo-6", title: "Dining out", amount: 1600, kind: "expense", category: "Food", date: day(6), note: "" },
+      { id: "demo-7", title: "Side project", amount: 3500, kind: "income", category: "Freelance", date: day(8), note: "" },
+    ]);
+    setSavingsGoals([
+      { id: "demo-goal-1", name: "Emergency fund", target_amount: 50000 },
+      { id: "demo-goal-2", name: "New laptop", target_amount: 80000 },
+    ]);
+    setSavingsEntries([
+      { id: "demo-entry-1", goal_id: "demo-goal-1", entry_type: "deposit", amount: 18500, entry_date: day(1), note: "Monthly saving" },
+      { id: "demo-entry-2", goal_id: "demo-goal-2", entry_type: "deposit", amount: 22000, entry_date: day(3), note: "First deposit" },
+      { id: "demo-entry-3", goal_id: "demo-goal-1", entry_type: "deposit", amount: 2500, entry_date: day(5), note: "Extra saving" },
+    ]);
+    setSavingsReady(true);
+    setReady(true);
+  }, []);
+
+  const totals = useMemo(() => {
+    const income = transactions.filter((item) => item.kind === "income").reduce((sum, item) => sum + item.amount, 0);
+    const expense = transactions.filter((item) => item.kind === "expense").reduce((sum, item) => sum + item.amount, 0);
+    return { income, expense, balance: income - expense };
+  }, [transactions]);
+
+  const savingsSummary = useMemo(() => {
+    const goals = savingsGoals.map((goal) => {
+      const history = savingsEntries.filter((entry) => entry.goal_id === goal.id);
+      const saved = history.reduce((sum, entry) => sum + (entry.entry_type === "deposit" ? entry.amount : -entry.amount), 0);
+      return { ...goal, saved, percent: goal.target_amount > 0 ? Math.min(100, Math.max(0, saved / goal.target_amount * 100)) : 0 };
+    });
+    return {
+      goals,
+      totalSaved: goals.reduce((sum, goal) => sum + goal.saved, 0),
+      totalTarget: goals.reduce((sum, goal) => sum + goal.target_amount, 0),
+      recent: savingsEntries.slice(0, 3),
+    };
+  }, [savingsGoals, savingsEntries]);
+  const savingsGoalNames = useMemo(() => new Map(savingsGoals.map((goal) => [goal.id, goal.name])), [savingsGoals]);
+
+  const monthlyFlow = useMemo(() => {
+    const now = new Date();
+    return Array.from({ length: 7 }, (_, index) => {
+      const date = new Date(now.getFullYear(), now.getMonth() - 6 + index, 1);
+      const key = monthKey(date);
+      const monthItems = transactions.filter((item) => item.date.slice(0, 7) === key);
+      return {
+        month: date.toLocaleDateString("en", { month: "short" }),
+        income: monthItems.filter((item) => item.kind === "income").reduce((sum, item) => sum + item.amount, 0),
+        expense: monthItems.filter((item) => item.kind === "expense").reduce((sum, item) => sum + item.amount, 0),
+      };
+    });
+  }, [transactions]);
+
+  const recentTransactions = useMemo(
+    () => [...transactions].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5),
+    [transactions],
+  );
+  const maxFlow = Math.max(1, ...monthlyFlow.flatMap((item) => [item.income, item.expense]));
+  const now = new Date();
+  const currentMonth = monthKey(now);
+  const previousMonth = monthKey(new Date(now.getFullYear(), now.getMonth() - 1, 1));
+  const monthlyExpenseSummary = useMemo(() => {
+    const currentExpenses = transactions.filter((item) => item.kind === "expense" && item.date.slice(0, 7) === currentMonth);
+    const previousExpenses = transactions.filter((item) => item.kind === "expense" && item.date.slice(0, 7) === previousMonth);
+    const total = currentExpenses.reduce((sum, item) => sum + item.amount, 0);
+    const previousTotal = previousExpenses.reduce((sum, item) => sum + item.amount, 0);
+    const byCategory = new Map<string, number>();
+    currentExpenses.forEach((item) => byCategory.set(item.category, (byCategory.get(item.category) ?? 0) + item.amount));
+    return {
+      total,
+      previousTotal,
+      change: previousTotal > 0 ? ((total - previousTotal) / previousTotal) * 100 : null,
+      categories: [...byCategory.entries()].map(([name, amount]) => ({ name, amount })).sort((a, b) => b.amount - a.amount),
+      recent: [...currentExpenses].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3),
+    };
+  }, [transactions, currentMonth, previousMonth]);
+  const maxExpenseCategory = Math.max(1, ...monthlyExpenseSummary.categories.map((item) => item.amount));
+  const todayLabel = now.toLocaleDateString("en", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+
+  const stats = [
+    { label: "Total balance", value: money(totals.balance), icon: Wallet, tone: "mint" },
+    { label: "Total income", value: money(totals.income), icon: ArrowDownLeft, tone: "blue" },
+    { label: "Total expenses", value: money(totals.expense), icon: ArrowUpRight, tone: "orange" },
+    { label: "Net cash flow", value: money(totals.balance), icon: Target, tone: "purple" },
+  ];
+
+  return (
+    <main className="min-h-screen lg:flex">
+      {(!ready || !savingsReady) && <PageLoader />}
+      <div className={`fixed inset-0 z-[100] transition ${sidebarOpen ? "visible" : "invisible"}`} aria-hidden={!sidebarOpen}>
+        <button aria-label="Close navigation" onClick={()=>setSidebarOpen(false)} className={`absolute inset-0 bg-slate-950/70 backdrop-blur-sm transition-opacity ${sidebarOpen ? "opacity-100" : "opacity-0"}`} />
+        <aside aria-label="FINORA navigation menu" className={`absolute inset-y-0 left-0 flex h-[100dvh] w-[285px] max-w-[86vw] flex-col overflow-y-auto overscroll-contain border-r border-white/10 bg-[#0b1222] px-5 py-6 pb-8 shadow-2xl [touch-action:pan-y] [-webkit-overflow-scrolling:touch] transition-transform duration-300 ease-out ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}`}>
+          <div className="mb-8 flex items-center justify-between">
+            <div className="flex items-center gap-3"><div className="grid h-10 w-10 place-items-center rounded-xl bg-[#52e0b5] text-[#07151a]"><Wallet size={21}/></div><div><div className="text-xl font-bold tracking-[0.18em]">FINORA</div><div className="text-[10px] tracking-[0.2em] text-slate-500">SMART MONEY</div></div></div>
+            <button onClick={()=>setSidebarOpen(false)} aria-label="Close menu" className="grid h-9 w-9 place-items-center rounded-lg border border-white/10 text-slate-400"><X size={18}/></button>
+          </div>
+          <div className="mb-3 px-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500">Workspace</div>
+          <nav className="space-y-1">
+            <Link onClick={()=>setSidebarOpen(false)} href="/demo" className="flex items-center gap-3 rounded-xl bg-[#52e0b5]/10 px-3 py-3 text-sm font-semibold text-[#72edc5]"><LayoutDashboard size={18}/> Overview</Link>
+            <Link onClick={()=>setSidebarOpen(false)} href="/demo?view=transactions" className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-300 hover:bg-white/[0.05]"><CreditCard size={18}/> Transactions</Link>
+            <Link onClick={()=>setSidebarOpen(false)} href="/demo?view=budgets" className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-300 hover:bg-white/[0.05]"><Wallet size={18}/> Budget Planner</Link>
+            <Link onClick={()=>setSidebarOpen(false)} href="/demo?view=savings" className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-300 hover:bg-white/[0.05]"><Target size={18}/> Savings Goals</Link>
+            <Link onClick={()=>setSidebarOpen(false)} href="/demo?view=trash" className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-300 hover:bg-white/[0.05]"><Trash2 size={18}/> Trash <span className="ml-auto rounded-md bg-white/[0.06] px-2 py-0.5 text-[10px] text-slate-500">Recovery</span></Link>
+          </nav>
+          <div className="mt-8 rounded-2xl border border-[#52e0b5]/15 bg-[#52e0b5]/[0.06] p-4">
+            <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-[#72edc5]"><Sparkles size={16}/> FINORA AI</div>
+            <p className="text-xs leading-5 text-slate-400">Your money overview, made easier to understand.</p>
+            <p className="mt-3 text-[10px] text-slate-500">AI insights — coming soon</p>
+          </div>
+          <div className="mt-auto space-y-1 border-t border-white/[0.07] pt-5">
+            <div className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-500"><Settings2 size={18}/> Settings · Coming soon</div>
+            <div className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-500"><CircleHelp size={18}/> Help &amp; support</div>
+            <button onClick={()=>{setSidebarOpen(false);router.push("/login");}} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm text-red-300 hover:bg-red-400/10"><LogOut size={18}/> Sign out</button>
+            <div className="flex items-center gap-3 px-3 pt-3"><div className="grid h-9 w-9 place-items-center rounded-full bg-indigo-400/20 text-sm font-bold text-indigo-200">F</div><div><div className="text-sm font-medium">{accountUsername}</div><div className="text-xs text-slate-500">Finora Account</div></div></div>
+          </div>
+        </aside>
+      </div>
+
+      <section className="min-w-0 flex-1 px-4 py-5 sm:px-7 lg:px-10 lg:py-8">
+        <header className="mb-9 flex items-center justify-between gap-4">
+          <button type="button" onClick={()=>setSidebarOpen(true)} aria-label="Open FINORA navigation" aria-expanded={sidebarOpen} className="flex items-center gap-3 rounded-xl px-1 py-1 text-left hover:opacity-90"><span className="grid h-10 w-10 place-items-center rounded-xl bg-[#52e0b5] text-[#07151a] shadow-lg shadow-[#52e0b5]/10"><Wallet size={21}/></span><span><span className="block font-bold tracking-[0.16em]">FINORA</span><span className="block text-[9px] tracking-[0.2em] text-slate-500">MENU</span></span><Menu size={17} className="ml-1 text-slate-400"/></button>
+          <div className="hidden sm:block"><p className="text-sm text-slate-400">{todayLabel}</p><h1 className="mt-1 text-2xl font-semibold tracking-tight">Financial overview</h1></div>
+          <div className="ml-auto flex items-center gap-2 sm:gap-3">
+            <button aria-label="Search" className="grid h-10 w-10 place-items-center rounded-xl border border-white/10 text-slate-300"><Search size={18} /></button>
+            <button aria-label="Notifications" className="relative grid h-10 w-10 place-items-center rounded-xl border border-white/10 text-slate-300"><Bell size={18} /></button>
+            <span className="rounded-xl border border-white/10 px-3 py-2 text-xs text-slate-400">All time <ChevronDown className="ml-1 inline" size={15} /></span>
+          </div>
+        </header>
+
+        <div className="mb-7 sm:hidden"><p className="text-xs text-slate-400">{todayLabel}</p><h1 className="mt-1 text-2xl font-semibold">Financial overview</h1></div>
+
+        <div className="mb-5 rounded-2xl border border-amber-300/20 bg-amber-300/[.06] p-4 text-sm text-amber-100"><div className="font-semibold">DEMO MODE · Sample workspace</div><p className="mt-1 text-xs text-amber-100/70">Explore the FINORA dashboard with sample data. Nothing here is saved to your real account.</p></div>\n        <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+          <div><p className="text-sm text-slate-400">Here&apos;s what&apos;s happening with your money.</p><p className="mt-1 text-xs text-slate-600">{ready ? "Live totals from your saved transactions" : "Loading your transactions…"}</p></div>
+          <div className="flex flex-wrap gap-2"><Link href="/budgets" className="flex items-center gap-2 rounded-xl border border-white/10 px-3 py-2.5 text-sm font-semibold text-[#72edc5]"><Target size={16} /> Budgets</Link><Link href="/transactions" className="flex items-center gap-2 rounded-xl bg-[#52e0b5] px-4 py-2.5 text-sm font-bold text-[#07151a] shadow-lg shadow-[#52e0b5]/10"><Plus size={17} /> Add transaction</Link></div>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-4">
+          {stats.map(({ label, value, icon: Icon, tone }) => (
+            <div key={label} className="finora-card rounded-2xl p-5">
+              <div className="flex items-center justify-between"><span className="text-sm text-slate-400">{label}</span><span className={`grid h-9 w-9 place-items-center rounded-xl ${tone === "mint" ? "bg-[#52e0b5]/10 text-[#52e0b5]" : tone === "blue" ? "bg-blue-400/10 text-blue-300" : tone === "orange" ? "bg-orange-400/10 text-orange-300" : "bg-purple-400/10 text-purple-300"}`}><Icon size={18} /></span></div>
+              <div className="mt-4"><strong className="text-2xl font-semibold tracking-tight">{ready ? value : "—"}</strong></div>
+              <p className="mt-2 text-[11px] text-slate-500">Calculated from all saved entries</p>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-6 grid gap-5 xl:grid-cols-[1.55fr_1fr]">
+          <div className="finora-card rounded-2xl p-5 sm:p-6">
+            <div><h2 className="font-semibold">Cash flow</h2><p className="mt-1 text-xs text-slate-500">Income vs expenses · Last 7 months</p></div>
+            {transactions.length === 0 ? (
+              <div className="grid h-48 place-items-center text-center"><div><ChartNoAxesCombined className="mx-auto text-slate-600" size={28} /><p className="mt-3 text-sm text-slate-400">Your cash flow chart will appear here</p><p className="mt-1 text-xs text-slate-600">Add transactions to see your monthly activity.</p></div></div>
+            ) : (
+              <div className="mt-7 flex h-48 items-end justify-between gap-2 sm:gap-4">
+                {monthlyFlow.map((item) => (
+                  <div key={item.month} className="flex h-full flex-1 flex-col items-center justify-end gap-2"><div className="flex h-[85%] w-full items-end justify-center gap-1"><div title={`Income: ${money(item.income)}`} style={{ height: `${item.income / maxFlow * 100}%`, minHeight: item.income ? "3px" : "0" }} className="w-2/5 rounded-t-md bg-[#52e0b5]" /><div title={`Expenses: ${money(item.expense)}`} style={{ height: `${item.expense / maxFlow * 100}%`, minHeight: item.expense ? "3px" : "0" }} className="w-2/5 rounded-t-md bg-[#6c8cff]" /></div><span className="text-[10px] text-slate-500">{item.month}</span></div>
+                ))}
+              </div>
+            )}
+            <div className="mt-5 flex gap-5 border-t border-white/[0.07] pt-4 text-xs text-slate-400"><span><i className="mr-2 inline-block h-2 w-2 rounded-full bg-[#52e0b5]" />Income</span><span><i className="mr-2 inline-block h-2 w-2 rounded-full bg-[#6c8cff]" />Expenses</span></div>
+          </div>
+
+          <div className="finora-card rounded-2xl p-5 sm:p-6">
+            <div className="flex items-center justify-between"><div><h2 className="font-semibold">This month&apos;s expenses</h2><p className="mt-1 text-xs text-slate-500">Monthly spending breakdown</p></div><span className="text-xs text-slate-500">{now.toLocaleDateString("en", { month: "long" })}</span></div>
+            <div className="my-5"><strong className="text-3xl font-semibold">{ready ? money(monthlyExpenseSummary.total) : "—"}</strong><p className="mt-1 text-xs text-slate-500">Total expenses recorded this month</p>
+              {ready && monthlyExpenseSummary.change !== null && <p className={`mt-2 text-xs font-medium ${monthlyExpenseSummary.change > 0 ? "text-orange-300" : monthlyExpenseSummary.change < 0 ? "text-[#72edc5]" : "text-slate-400"}`}>{monthlyExpenseSummary.change > 0 ? "↑" : monthlyExpenseSummary.change < 0 ? "↓" : "→"} {Math.abs(monthlyExpenseSummary.change).toFixed(1)}% {monthlyExpenseSummary.change > 0 ? "more" : monthlyExpenseSummary.change < 0 ? "less" : "same"} than last month</p>}
+              {ready && monthlyExpenseSummary.change === null && <p className="mt-2 text-xs text-slate-500">No previous-month expenses to compare</p>}
+            </div>
+            <div className="border-t border-white/[0.07] pt-4">
+              <div className="mb-3 flex items-center justify-between"><p className="text-xs font-semibold text-slate-400">Spending by category</p><Link href="/transactions" className="text-[11px] font-semibold text-[#72edc5]">All expenses →</Link></div>
+              {!ready ? <p className="py-4 text-xs text-slate-500">Loading expense details…</p> : monthlyExpenseSummary.categories.length === 0 ? <p className="py-4 text-xs text-slate-500">No expenses recorded this month.</p> : <div className="space-y-3">{monthlyExpenseSummary.categories.slice(0, 4).map((item) => <div key={item.name}><div className="mb-1 flex items-center justify-between gap-2 text-xs"><span className="truncate text-slate-300">{item.name}</span><strong className="shrink-0">{money(item.amount)}</strong></div><div className="h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-[#6c8cff]" style={{ width: (item.amount / maxExpenseCategory * 100) + "%" }} /></div></div>)}</div>}
+            </div>
+            {ready && monthlyExpenseSummary.recent.length > 0 && <div className="mt-4 border-t border-white/[0.07] pt-4"><p className="mb-2 text-xs font-semibold text-slate-400">Recent expenses</p><div className="space-y-2">{monthlyExpenseSummary.recent.map((item) => <div key={item.id} className="flex items-center justify-between gap-3 text-xs"><span className="min-w-0 truncate text-slate-400">{item.title} · {item.category}</span><strong className="shrink-0 text-slate-200">{money(item.amount)}</strong></div>)}</div></div>}
+            <Link href="/budgets" className="mt-4 inline-flex text-xs font-semibold text-[#72edc5]">Open Budget Planner →</Link>
+          </div>
+        </div>
+
+        <div className="mt-6 grid gap-5 xl:grid-cols-[1.55fr_1fr]">
+          <div className="finora-card rounded-2xl p-5 sm:p-6">
+            <div className="mb-5 flex items-center justify-between"><div><h2 className="font-semibold">Recent transactions</h2><p className="mt-1 text-xs text-slate-500">Your latest money activity</p></div><Link href="/transactions" className="text-xs font-semibold text-[#72edc5]">View all</Link></div>
+            {recentTransactions.length === 0 ? (
+              <div className="py-10 text-center"><Wallet className="mx-auto text-slate-600" size={26} /><p className="mt-3 text-sm text-slate-400">No transactions yet</p><Link href="/transactions" className="mt-3 inline-block text-xs font-semibold text-[#72edc5]">Add your first transaction</Link></div>
+            ) : (
+              <div className="space-y-1">
+                {recentTransactions.map((item) => <div key={item.id} className="flex items-center gap-3 rounded-xl px-2 py-3 hover:bg-white/[0.03]"><div className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl text-sm font-semibold ${item.kind === "income" ? "bg-[#52e0b5]/10 text-[#52e0b5]" : "bg-white/[0.05] text-slate-300"}`}>{item.title.slice(0, 1).toUpperCase()}</div><div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{item.title}</p><p className="mt-1 text-xs text-slate-500">{item.category} · {new Date(item.date + "T00:00:00").toLocaleDateString("en", { day: "numeric", month: "short", year: "numeric" })}</p></div><strong className={`whitespace-nowrap text-sm ${item.kind === "income" ? "text-[#52e0b5]" : "text-slate-200"}`}>{item.kind === "income" ? "+" : "−"} {money(item.amount)}</strong></div>)}
+              </div>
+            )}
+          </div>
+          <div className="finora-card rounded-2xl p-5 sm:p-6">
+            <div className="mb-5 flex items-center justify-between"><div><h2 className="font-semibold">Savings overview</h2><p className="mt-1 text-xs text-slate-500">Your goals and latest activity</p></div><PiggyBank className="text-[#52e0b5]" size={20} /></div>
+            {!savingsReady ? <div className="py-10 text-center text-sm text-slate-500">Loading savings summary…</div> : savingsSummary.goals.length === 0 ? <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-5"><Target className="text-[#52e0b5]" size={25} /><p className="mt-3 text-sm font-medium">No savings goals yet</p><p className="mt-2 text-xs leading-5 text-slate-500">Create a goal and add deposits to see your progress here.</p><Link href="/savings" className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#52e0b5] px-4 py-2.5 text-sm font-bold text-[#07151a]">Create savings goal <ArrowUpRight size={15}/></Link></div> : <>
+              <div className="grid grid-cols-2 gap-3"><div className="rounded-xl bg-[#52e0b5]/[0.07] p-3"><p className="text-[11px] text-slate-400">Total saved</p><p className="mt-1 text-lg font-semibold text-[#72edc5]">{money(savingsSummary.totalSaved)}</p></div><div className="rounded-xl bg-white/[0.04] p-3"><p className="text-[11px] text-slate-400">Total target</p><p className="mt-1 text-lg font-semibold">{money(savingsSummary.totalTarget)}</p></div></div>
+              <div className="mt-5 space-y-4">{savingsSummary.goals.slice(0,3).map((goal) => <div key={goal.id}><div className="mb-2 flex items-center justify-between gap-3"><span className="truncate text-sm font-medium">{goal.name}</span><span className="shrink-0 text-xs text-slate-400">{Math.round(goal.percent)}%</span></div><div className="h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-[#52e0b5] transition-all" style={{width: goal.percent + "%"}}/></div><div className="mt-1 flex justify-between text-[11px] text-slate-500"><span>{money(goal.saved)} saved</span><span>{money(goal.target_amount)} target</span></div></div>)}</div>
+              {savingsSummary.recent.length > 0 && <div className="mt-5 border-t border-white/[0.07] pt-4"><p className="mb-2 text-xs font-semibold text-slate-400">Recent savings activity</p><div className="space-y-2">{savingsSummary.recent.map((entry) => <div key={entry.id} className="flex items-center justify-between gap-3 text-xs"><span className="min-w-0 truncate text-slate-400">{savingsGoalNames.get(entry.goal_id) ?? "Savings goal"} · {new Date(entry.entry_date + "T00:00:00").toLocaleDateString("en", {day:"numeric",month:"short"})}</span><strong className={entry.entry_type === "deposit" ? "text-[#72edc5]" : "text-orange-200"}>{entry.entry_type === "deposit" ? "+" : "−"}{money(entry.amount)}</strong></div>)}</div></div>}
+              <Link href="/savings" className="mt-5 inline-flex items-center gap-2 text-xs font-semibold text-[#72edc5]">View full savings details <ArrowUpRight size={14}/></Link>
+            </>}
+          </div>
+        </div>
+        <footer className="py-8 text-center text-[11px] text-slate-600">FINORA · Smart money, clearer decisions · Your private account data</footer>
+      </section>
+    </main>
+  );
 }
