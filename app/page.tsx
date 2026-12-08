@@ -58,7 +58,7 @@ export default function Home() {
         .order("transaction_date", { ascending: false });
       if (error) {
         console.error("FINORA transaction load failed:", error.message);
-        if (active) setReady(true);
+        if (active) { setReady(true); setSavingsReady(true); }
         return;
       }
       const [goalResult, entryResult] = await Promise.all([
