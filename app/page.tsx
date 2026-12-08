@@ -8,7 +8,7 @@ import PageLoader from "./components/page-loader";
 import {
   ArrowDownLeft, ArrowUpRight, Bell, ChartNoAxesCombined, ChevronDown,
   CircleHelp, CreditCard, LayoutDashboard, Plus, Search, Settings2,
-  ShieldCheck, Sparkles, Target, Wallet, PiggyBank,
+  ShieldCheck, Sparkles, Target, Wallet, PiggyBank, UserRound, Trash,
 } from "lucide-react";
 
 type SavingsGoal = { id: string; name: string; target_amount: number };
@@ -44,6 +44,7 @@ export default function Home() {
   const [savingsEntries, setSavingsEntries] = useState<SavingsEntry[]>([]);
   const [savingsReady, setSavingsReady] = useState(false);
   const [ready, setReady] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
 
   useEffect(() => {
     const supabase = getSupabase();
@@ -212,6 +213,7 @@ export default function Home() {
           <div className="ml-auto flex items-center gap-2 sm:gap-3">
             <button aria-label="Search" className="grid h-10 w-10 place-items-center rounded-xl border border-white/10 text-slate-300"><Search size={18} /></button>
             <button aria-label="Notifications" className="relative grid h-10 w-10 place-items-center rounded-xl border border-white/10 text-slate-300"><Bell size={18} /></button>
+            <div className="relative"><button type="button" onClick={()=>setAccountOpen(v=>!v)} aria-expanded={accountOpen} aria-label="Account menu" className="inline-flex h-10 items-center gap-2 rounded-xl border border-white/10 px-3 text-sm text-slate-200 hover:border-[#52e0b5]/40"><UserRound size={17}/><span className="hidden sm:inline">Account</span><ChevronDown size={14}/></button>{accountOpen&&<><button aria-label="Close account menu" className="fixed inset-0 z-30 cursor-default" onClick={()=>setAccountOpen(false)}/><div className="absolute right-0 top-12 z-40 w-60 rounded-2xl border border-white/10 bg-[#101a2d] p-2 shadow-2xl"><div className="border-b border-white/[0.07] px-3 py-3"><p className="text-xs text-slate-500">ACCOUNT</p><p className="mt-1 text-sm font-semibold text-white">My Account</p><p className="mt-1 text-xs text-slate-500">Personal workspace</p></div><Link href="/trash" onClick={()=>setAccountOpen(false)} className="mt-2 flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-200 hover:bg-white/[0.06]"><Trash size={17} className="text-[#72edc5]"/> Trash <span className="ml-auto text-[10px] text-slate-500">Manage deleted items</span></Link><div className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-400"><Settings2 size={17}/> Settings <span className="ml-auto text-[10px]">Soon</span></div><div className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-400"><CircleHelp size={17}/> Help &amp; support</div><button onClick={async()=>{await getSupabase().auth.signOut();router.replace("/login");}} className="mt-1 w-full rounded-xl px-3 py-3 text-left text-sm text-red-300 hover:bg-red-400/10">Sign out</button></div></>}</div>
             <span className="rounded-xl border border-white/10 px-3 py-2 text-xs text-slate-400">All time <ChevronDown className="ml-1 inline" size={15} /></span>
           </div>
         </header>
