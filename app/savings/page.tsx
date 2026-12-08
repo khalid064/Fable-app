@@ -73,7 +73,7 @@ export default function SavingsPage() {
       const result = editingId ? await query.update(payload).eq("id", editingId).eq("user_id", userId) : await query.insert(payload);
       if (result.error) throw result.error;
       closeGoalForm(); await loadData();
-    } catch (e) { setError(e instanceof Error ? e.message : "Could not save this goal."); }
+    } catch (e) { const detail = e && typeof e === "object" && "message" in e ? String((e as { message: unknown }).message) : String(e); setError(detail || "Could not save this goal."); }
   }
 
   function openEntry(goal: Goal, type: "deposit" | "withdrawal") {
@@ -95,7 +95,7 @@ export default function SavingsPage() {
       });
       if (error) throw error;
       setEntryGoal(null); await loadData();
-    } catch (e) { setError(e instanceof Error ? e.message : "Could not save this savings entry."); }
+    } catch (e) { const detail = e && typeof e === "object" && "message" in e ? String((e as { message: unknown }).message) : String(e); setError(detail || "Could not save this savings entry."); }
   }
 
   async function deleteGoal(id: string) {
