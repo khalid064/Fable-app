@@ -8,7 +8,7 @@ import { getSupabase } from "@/lib/supabase";
 
 type Kind = "income" | "expense";
 type Category = { id: string; name: string; type: Kind };
-type Transaction = { id: string; title: string; amount: number; kind: Kind; category: string; category_id: string | null; date: string; note: string };
+type Transaction = { id: string; title: string; amount: number; kind: Kind; category: string; category_id: string | null; date: string; note: string; deleted_at: string | null };
 const defaults: Record<Kind, string[]> = {
   income: ["Salary", "Freelance", "Business", "Gift", "Other income"],
   expense: ["Food", "Transport", "Shopping", "Bills", "Health", "Education", "Entertainment", "Other expense"],
@@ -29,6 +29,9 @@ export default function TransactionsPage() {
   const [showForm, setShowForm] = useState(false);
   const [query, setQuery] = useState("");
   const [kindFilter, setKindFilter] = useState("all");
+  const [showTrash, setShowTrash] = useState(false);
+  const [pendingDelete, setPendingDelete] = useState<Transaction | null>(null);
+  const [deleteText, setDeleteText] = useState("");
 
   async function loadData() {
     const supabase = getSupabase();
@@ -48,13 +51,13 @@ export default function TransactionsPage() {
       }
     }
     setCategories(catRows);
-    const { data: rows, error: txError } = await supabase.from("transactions").select("id,category_id,type,amount,description,transaction_date").order("transaction_date", { ascending: false });
+    const { data: rows, error: txError } = await supabase.from("transactions").select("id,category_id,type,amount,description,transaction_date,deleted_at").order("transaction_date", { ascending: false });
     if (txError) throw txError;
     setItems((rows ?? []).map((row: any) => ({
       id: row.id, title: row.description || "Transaction", amount: Number(row.amount),
       kind: row.type, category_id: row.category_id,
       category: catRows.find(c => c.id === row.category_id)?.name ?? "Uncategorized",
-      date: row.transaction_date, note: "",
+      date: row.transaction_date, note: "", deleted_at: row.deleted_at ?? null,
     })));
     setReady(true);
   }
@@ -83,7 +86,7 @@ export default function TransactionsPage() {
   const visible = useMemo(() => items.filter(i =>
     (kindFilter === "all" || i.kind === kindFilter) &&
     [i.title, i.category].join(" ").toLowerCase().includes(query.toLowerCase())
-  ), [items, kindFilter, query]);
+  ), [items, kindFilter, query, showTrash]);
 
   function openNew() { setForm(blank()); setEditingId(null); setShowForm(true); }
   function editItem(item: Transaction) {
@@ -117,9 +120,16 @@ export default function TransactionsPage() {
     } catch (e) { setError(e instanceof Error ? e.message : "Could not save this transaction."); }
   }
 
-  async function deleteItem(id: string) {
-    if (!window.confirm("Delete this transaction? This cannot be undone.")) return;
-    const { error } = await getSupabase().from("transactions").delete().eq("id", id).eq("user_id", userId);
+  async function confirmDelete() {
+    if (!pendingDelete || deleteText !== "DELETE") return;
+    setError("");
+    const { error } = await getSupabase().from("transactions").update({ deleted_at: new Date().toISOString() }).eq("id", pendingDelete.id).eq("user_id", userId);
+    if (error) setError(error.message);
+    else { setPendingDelete(null); setDeleteText(""); await loadData(); }
+  }
+  async function restoreItem(id: string) {
+    setError("");
+    const { error } = await getSupabase().from("transactions").update({ deleted_at: null }).eq("id", id).eq("user_id", userId);
     if (error) setError(error.message); else await loadData();
   }
   async function signOut() { await getSupabase().auth.signOut(); router.replace("/login"); }
@@ -136,8 +146,9 @@ export default function TransactionsPage() {
         <div className="grid gap-4 sm:grid-cols-2"><label className="text-xs text-slate-400">Title<input required maxLength={120} value={form.title} onChange={e=>setForm({...form,title:e.target.value})} placeholder="e.g. Grocery shopping" className="mt-2 w-full rounded-xl border border-white/10 bg-[#0b1222] px-3 py-3 text-sm text-white"/></label><label className="text-xs text-slate-400">Amount (৳)<input required type="number" min="0.01" step="0.01" value={form.amount} onChange={e=>setForm({...form,amount:e.target.value})} placeholder="0.00" className="mt-2 w-full rounded-xl border border-white/10 bg-[#0b1222] px-3 py-3 text-sm text-white"/></label><label className="text-xs text-slate-400">Category<select value={form.category} onChange={e=>setForm({...form,category:e.target.value})} className="mt-2 w-full rounded-xl border border-white/10 bg-[#0b1222] px-3 py-3 text-sm text-white">{defaults[form.kind].map(c=><option key={c}>{c}</option>)}</select></label><label className="text-xs text-slate-400">Date<input required type="date" value={form.date} onChange={e=>setForm({...form,date:e.target.value})} className="mt-2 w-full rounded-xl border border-white/10 bg-[#0b1222] px-3 py-3 text-sm text-white"/></label></div>
         <div className="mt-5 flex justify-end gap-2"><button type="button" onClick={closeForm} className="rounded-xl border border-white/10 px-4 py-2.5 text-sm">Cancel</button><button disabled={!ready} className="rounded-xl bg-[#52e0b5] px-5 py-2.5 text-sm font-bold text-[#07151a]">Save transaction</button></div></form><style jsx global>{`@keyframes transactionModalIn { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }`}</style></div>}
 
-      <section className="finora-card overflow-hidden rounded-2xl"><div className="border-b border-white/[0.07] p-5 sm:p-6"><div className="mb-4"><h2 className="font-semibold">All transactions</h2><p className="mt-1 text-xs text-slate-500">{ready ? visible.length + " records" : "Loading your records…"}</p></div><div className="grid gap-3 sm:grid-cols-3"><label className="relative sm:col-span-2"><Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search transactions..." className="w-full rounded-xl border border-white/10 bg-[#0b1222] py-3 pl-10 pr-3 text-sm outline-none"/></label><select value={kindFilter} onChange={e=>setKindFilter(e.target.value)} className="rounded-xl border border-white/10 bg-[#0b1222] px-3 py-3 text-sm text-slate-300"><option value="all">All types</option><option value="income">Income</option><option value="expense">Expense</option></select></div></div>
-      {!ready ? <p className="p-12 text-center text-sm text-slate-400">Loading…</p> : visible.length === 0 ? <div className="px-5 py-16 text-center"><Wallet className="mx-auto text-slate-500" size={28}/><h3 className="mt-4 font-semibold">No transactions yet</h3><p className="mt-2 text-sm text-slate-500">Add your first income or expense to begin.</p><button onClick={openNew} className="mt-5 rounded-xl bg-[#52e0b5] px-4 py-2.5 text-sm font-bold text-[#07151a]">Add transaction</button></div> : <div className="divide-y divide-white/[0.06]">{visible.map(item=><div key={item.id} className="flex flex-wrap items-center gap-3 px-5 py-4 sm:px-6"><div className={`grid h-10 w-10 place-items-center rounded-xl ${item.kind === "income" ? "bg-[#52e0b5]/10 text-[#72edc5]" : "bg-orange-400/10 text-orange-200"}`}>{item.kind === "income" ? <ArrowDownLeft size={19}/> : <ArrowUpRight size={19}/>}</div><div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{item.title}</p><p className="mt-1 text-xs text-slate-500">{item.category} · {new Date(item.date+"T00:00:00").toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"})}</p></div><strong className={`whitespace-nowrap text-sm ${item.kind === "income" ? "text-[#72edc5]" : "text-slate-200"}`}>{item.kind === "income" ? "+" : "−"} {money(item.amount)}</strong><div className="flex gap-1"><button onClick={()=>editItem(item)} aria-label="Edit" className="rounded-lg p-2 text-slate-400 hover:text-[#72edc5]"><Pencil size={16}/></button><button onClick={()=>deleteItem(item.id)} aria-label="Delete" className="rounded-lg p-2 text-slate-400 hover:text-red-300"><Trash2 size={16}/></button></div></div>)}</div>}</section>
+      <section className="finora-card overflow-hidden rounded-2xl"><div className="border-b border-white/[0.07] p-5 sm:p-6"><div className="mb-4"><div className="flex items-center justify-between gap-3"><div><h2 className="font-semibold">{showTrash ? "Recently deleted" : "All transactions"}</h2><p className="mt-1 text-xs text-slate-500">{ready ? visible.length + " records" : "Loading your records…"}</p></div><button type="button" onClick={()=>setShowTrash(v=>!v)} className="rounded-xl border border-white/10 px-3 py-2 text-xs text-slate-300">{showTrash ? "Back to transactions" : "View trash"}</button></div></div><div className="grid gap-3 sm:grid-cols-3"><label className="relative sm:col-span-2"><Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search transactions..." className="w-full rounded-xl border border-white/10 bg-[#0b1222] py-3 pl-10 pr-3 text-sm outline-none"/></label><select value={kindFilter} onChange={e=>setKindFilter(e.target.value)} className="rounded-xl border border-white/10 bg-[#0b1222] px-3 py-3 text-sm text-slate-300"><option value="all">All types</option><option value="income">Income</option><option value="expense">Expense</option></select></div></div>
+      {!ready ? <p className="p-12 text-center text-sm text-slate-400">Loading…</p> : visible.length === 0 ? <div className="px-5 py-16 text-center"><Wallet className="mx-auto text-slate-500" size={28}/><h3 className="mt-4 font-semibold">No transactions yet</h3><p className="mt-2 text-sm text-slate-500">Add your first income or expense to begin.</p><button onClick={openNew} className="mt-5 rounded-xl bg-[#52e0b5] px-4 py-2.5 text-sm font-bold text-[#07151a]">Add transaction</button></div> : <div className="divide-y divide-white/[0.06]">{visible.map(item=><div key={item.id} className="flex flex-wrap items-center gap-3 px-5 py-4 sm:px-6"><div className={`grid h-10 w-10 place-items-center rounded-xl ${item.kind === "income" ? "bg-[#52e0b5]/10 text-[#72edc5]" : "bg-orange-400/10 text-orange-200"}`}>{item.kind === "income" ? <ArrowDownLeft size={19}/> : <ArrowUpRight size={19}/>}</div><div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{item.title}</p><p className="mt-1 text-xs text-slate-500">{item.category} · {new Date(item.date+"T00:00:00").toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"})}</p></div><strong className={`whitespace-nowrap text-sm ${item.kind === "income" ? "text-[#72edc5]" : "text-slate-200"}`}>{item.kind === "income" ? "+" : "−"} {money(item.amount)}</strong><div className="flex gap-1">{showTrash ? <button onClick={()=>restoreItem(item.id)} className="rounded-lg border border-[#52e0b5]/20 px-3 py-2 text-xs text-[#72edc5]">Restore</button> : <><button onClick={()=>editItem(item)} aria-label="Edit" className="rounded-lg p-2 text-slate-400 hover:text-[#72edc5]"><Pencil size={16}/></button><button onClick={()=>{setPendingDelete(item);setDeleteText("");}} aria-label="Delete" className="rounded-lg p-2 text-slate-400 hover:text-red-300"><Trash2 size={16}/></button></>}</div></div>)}</div>}</section>
+      {pendingDelete && <div className="fixed inset-0 z-[110] flex items-center justify-center overflow-y-auto bg-slate-950/80 p-4 backdrop-blur-sm" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget){setPendingDelete(null);setDeleteText("");}}}><section role="dialog" aria-modal="true" aria-labelledby="delete-transaction-title" onMouseDown={e=>e.stopPropagation()} className="finora-card my-auto w-full max-w-md rounded-2xl border border-red-400/20 p-5 shadow-2xl sm:p-6"><div className="mb-4 flex items-center gap-3"><div className="grid h-10 w-10 place-items-center rounded-xl bg-red-400/10 text-red-300"><Trash2 size={20}/></div><div><h2 id="delete-transaction-title" className="font-semibold">Move transaction to Trash?</h2><p className="text-xs text-slate-500">You can restore it later.</p></div></div><div className="rounded-xl bg-black/20 p-3 text-sm"><p className="font-medium">{pendingDelete.title}</p><p className="mt-1 text-slate-400">{money(pendingDelete.amount)} · {pendingDelete.category}</p></div><label className="mt-4 block text-xs text-slate-400">Type DELETE to confirm<input autoComplete="off" value={deleteText} onChange={e=>setDeleteText(e.target.value)} placeholder="DELETE" className="mt-2 w-full rounded-xl border border-white/10 bg-[#0b1222] px-3 py-3 text-sm text-white"/></label><div className="mt-5 flex justify-end gap-2"><button type="button" onClick={()=>{setPendingDelete(null);setDeleteText("");}} className="rounded-xl border border-white/10 px-4 py-2.5 text-sm">Cancel</button><button type="button" disabled={deleteText!=="DELETE"} onClick={confirmDelete} className="rounded-xl bg-red-500 px-4 py-2.5 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-40">Move to Trash</button></div></section></div>}
       <p className="py-6 text-center text-[11px] text-slate-600">FINORA · Your data is protected by Supabase account authentication and row-level security.</p>
     </div></main>
   );
