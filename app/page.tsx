@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { getSupabase } from "@/lib/supabase";
+import PageLoader from "./components/page-loader";
 import {
   ArrowDownLeft, ArrowUpRight, Bell, ChartNoAxesCombined, ChevronDown,
   CircleHelp, CreditCard, LayoutDashboard, Plus, Search, Settings2,
@@ -169,6 +170,7 @@ export default function Home() {
 
   return (
     <main className="min-h-screen lg:flex">
+      {(!ready || !savingsReady) && <PageLoader />}
       <aside className="hidden w-[250px] shrink-0 border-r border-white/[0.07] bg-[#0b1222]/90 px-5 py-7 lg:flex lg:flex-col">
         <div className="mb-12 flex items-center gap-3 px-2">
           <div className="grid h-10 w-10 place-items-center rounded-xl bg-[#52e0b5] text-[#07151a]"><Wallet size={21} /></div>
