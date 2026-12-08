@@ -41,14 +41,14 @@ export default function BudgetsPage() {
     const end = `${endDate.getFullYear()}-${String(endDate.getMonth()+1).padStart(2,"0")}-01`;
     const [catResult, budgetResult, expenseResult] = await Promise.all([
       supabase.from("categories").select("id,name").eq("type","expense").order("name"),
-      supabase.from("budgets").select("id,category_id,amount,budget_month,deleted_at").eq("budget_month",start).is("deleted_at", showTrash ? "not.is.null" : null).order("created_at"),
+      supabase.from("budgets").select("id,category_id,amount,budget_month,deleted_at").eq("budget_month",start).order("created_at"),
       supabase.from("transactions").select("category_id,amount,transaction_date").eq("type","expense").is("deleted_at",null).gte("transaction_date",start).lt("transaction_date",end),
     ]);
     if (catResult.error) throw catResult.error;
     if (budgetResult.error) throw budgetResult.error;
     if (expenseResult.error) throw expenseResult.error;
     setCategories((catResult.data ?? []) as Category[]);
-    setBudgets((budgetResult.data ?? []).map((b:any)=>({...b,amount:Number(b.amount)})) as Budget[]);
+    setBudgets((budgetResult.data ?? []).filter((b:any)=>showTrash ? !!b.deleted_at : !b.deleted_at).map((b:any)=>({...b,amount:Number(b.amount)})) as Budget[]);
     setExpenses((expenseResult.data ?? []).map((e:any)=>({...e,amount:Number(e.amount)})) as Expense[]);
     setReady(true);
   }
