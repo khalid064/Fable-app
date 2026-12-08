@@ -69,8 +69,10 @@ export default function Home() {
       if (goalResult.error || entryResult.error) {
         console.error("FINORA savings summary load failed:", goalResult.error?.message, entryResult.error?.message);
       } else {
-        setSavingsGoals((goalResult.data ?? []).map((goal: any) => ({ ...goal, target_amount: Number(goal.target_amount) })));
-        setSavingsEntries((entryResult.data ?? []).map((entry: any) => ({ ...entry, amount: Number(entry.amount) })));
+        const activeGoals = goalResult.data ?? [];
+        const activeGoalIds = new Set(activeGoals.map((goal: any) => goal.id));
+        setSavingsGoals(activeGoals.map((goal: any) => ({ ...goal, target_amount: Number(goal.target_amount) })));
+        setSavingsEntries((entryResult.data ?? []).filter((entry: any) => activeGoalIds.has(entry.goal_id)).map((entry: any) => ({ ...entry, amount: Number(entry.amount) })));
       }
       setSavingsReady(true);
       const { data: categories } = await supabase.from("categories").select("id,name");
