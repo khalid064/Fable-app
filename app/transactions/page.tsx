@@ -87,6 +87,7 @@ export default function TransactionsPage() {
     expense: items.filter(i => !i.deleted_at && i.kind === "expense").reduce((s, i) => s + i.amount, 0),
   }), [items]);
   const visible = useMemo(() => items.filter(i =>
+    (showTrash ? !!i.deleted_at : !i.deleted_at) &&
     (kindFilter === "all" || i.kind === kindFilter) &&
     [i.title, i.category].join(" ").toLowerCase().includes(query.toLowerCase())
   ), [items, kindFilter, query, showTrash]);
