@@ -29,13 +29,7 @@ const money = (amount: number) => new Intl.NumberFormat("en-BD", {
 }).format(amount);
 const monthKey = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
 
-const navItems = [
-  { label: "Overview", icon: LayoutDashboard, active: true },
-  { label: "Transactions", icon: CreditCard },
-  { label: "Budgets", icon: Wallet },
-  { label: "Analytics", icon: ChartNoAxesCombined },
-  { label: "Savings goals", icon: Target },
-];
+
 
 export default function Home() {
   const router = useRouter();
