@@ -4,7 +4,7 @@ import Link from "next/link";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, CirclePlus, Pencil, Trash2, Wallet, Target, TrendingUp, AlertCircle, X, LogOut } from "lucide-react";
-import PageLoader from "../components/page-loader";
+import PageLoader from "../../components/page-loader";
 
 type Category = { id: string; name: string };
 type Budget = { id: string; category_id: string | null; amount: number; budget_month: string; deleted_at: string | null };
