@@ -32,3 +32,26 @@ button, input { font: inherit; }
   background: linear-gradient(145deg, rgba(20, 31, 53, .96), rgba(14, 22, 39, .96));
   box-shadow: 0 18px 50px rgba(0, 0, 0, .16);
 }
+
+
+/* FINORA polished data-loading experience */
+.finora-loading-screen {
+  position: fixed; inset: 0; z-index: 200; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; padding: 28px 20px;
+  background: radial-gradient(circle at 50% 35%, rgba(82,224,181,.12), transparent 19rem),
+    radial-gradient(circle at 85% 10%, rgba(108,140,255,.10), transparent 22rem), #090e1b;
+  animation: finoraFadeIn .22s ease-out both;
+}
+.finora-loader-brand { display:flex; align-items:center; gap:12px; }
+.finora-loader-icon { display:grid; place-items:center; width:46px; height:46px; border-radius:15px; color:#07151a; background:#52e0b5; box-shadow:0 0 32px rgba(82,224,181,.22); }
+.finora-loader-orbit { display:grid; place-items:center; width:76px; height:76px; margin-top:36px; border:1px solid rgba(82,224,181,.22); border-top-color:#52e0b5; border-radius:50%; animation:finoraSpin 1.25s linear infinite; box-shadow:0 0 35px rgba(82,224,181,.08); }
+.finora-loader-core { display:grid; place-items:center; width:48px; height:48px; border-radius:50%; color:#72edc5; background:rgba(82,224,181,.10); animation:finoraPulse 1.6s ease-in-out infinite; }
+.finora-skeleton { position:relative; overflow:hidden; border:1px solid rgba(255,255,255,.045); background:rgba(255,255,255,.055); }
+.finora-skeleton::after { position:absolute; inset:0; content:""; transform:translateX(-100%); background:linear-gradient(90deg,transparent,rgba(255,255,255,.09),transparent); animation:finoraShimmer 1.35s ease-in-out infinite; }
+.finora-loader-progress { width:42%; animation:finoraProgress 1.6s ease-in-out infinite; }
+@keyframes finoraSpin { to { transform:rotate(360deg); } }
+@keyframes finoraPulse { 50% { transform:scale(.86); opacity:.65; } }
+@keyframes finoraShimmer { to { transform:translateX(100%); } }
+@keyframes finoraProgress { 0% { transform:translateX(-110%); } 100% { transform:translateX(260%); } }
+@keyframes finoraFadeIn { from { opacity:0; } to { opacity:1; } }
+@media (prefers-reduced-motion:reduce) { .finora-loading-screen,.finora-loader-orbit,.finora-loader-core,.finora-skeleton::after,.finora-loader-progress { animation:none!important; } }
