@@ -7,9 +7,11 @@ import { getSupabase } from "@/lib/supabase";
 import {
   ArrowDownLeft, ArrowUpRight, Bell, ChartNoAxesCombined, ChevronDown,
   CircleHelp, CreditCard, LayoutDashboard, Plus, Search, Settings2,
-  ShieldCheck, Sparkles, Target, Wallet,
+  ShieldCheck, Sparkles, Target, Wallet, PiggyBank,
 } from "lucide-react";
 
+type SavingsGoal = { id: string; name: string; target_amount: number };
+type SavingsEntry = { id: string; goal_id: string; entry_type: "deposit" | "withdrawal"; amount: number; entry_date: string; note: string | null };
 type Transaction = {
   id: string;
   title: string;
@@ -54,6 +56,18 @@ export default function Home() {
         if (active) setReady(true);
         return;
       }
+      const [goalResult, entryResult] = await Promise.all([
+        supabase.from("savings_goals").select("id,name,target_amount").order("created_at", { ascending: false }),
+        supabase.from("savings_entries").select("id,goal_id,entry_type,amount,entry_date,note").order("entry_date", { ascending: false }).order("created_at", { ascending: false }),
+      ]);
+      if (!active) return;
+      if (goalResult.error || entryResult.error) {
+        console.error("FINORA savings summary load failed:", goalResult.error?.message, entryResult.error?.message);
+      } else {
+        setSavingsGoals((goalResult.data ?? []).map((goal: any) => ({ ...goal, target_amount: Number(goal.target_amount) })));
+        setSavingsEntries((entryResult.data ?? []).map((entry: any) => ({ ...entry, amount: Number(entry.amount) })));
+      }
+      setSavingsReady(true);
       const { data: categories } = await supabase.from("categories").select("id,name");
       const categoryNames = new Map((categories ?? []).map((category: any) => [category.id, category.name]));
       if (!active) return;
@@ -86,6 +100,21 @@ export default function Home() {
     const expense = transactions.filter((item) => item.kind === "expense").reduce((sum, item) => sum + item.amount, 0);
     return { income, expense, balance: income - expense };
   }, [transactions]);
+
+  const savingsSummary = useMemo(() => {
+    const goals = savingsGoals.map((goal) => {
+      const history = savingsEntries.filter((entry) => entry.goal_id === goal.id);
+      const saved = history.reduce((sum, entry) => sum + (entry.entry_type === "deposit" ? entry.amount : -entry.amount), 0);
+      return { ...goal, saved, percent: goal.target_amount > 0 ? Math.min(100, Math.max(0, saved / goal.target_amount * 100)) : 0 };
+    });
+    return {
+      goals,
+      totalSaved: goals.reduce((sum, goal) => sum + goal.saved, 0),
+      totalTarget: goals.reduce((sum, goal) => sum + goal.target_amount, 0),
+      recent: savingsEntries.slice(0, 3),
+    };
+  }, [savingsGoals, savingsEntries]);
+  const savingsGoalNames = useMemo(() => new Map(savingsGoals.map((goal) => [goal.id, goal.name])), [savingsGoals]);
 
   const monthlyFlow = useMemo(() => {
     const now = new Date();
@@ -215,8 +244,13 @@ export default function Home() {
             )}
           </div>
           <div className="finora-card rounded-2xl p-5 sm:p-6">
-            <div className="mb-5 flex items-center justify-between"><div><h2 className="font-semibold">Savings goals</h2><p className="mt-1 text-xs text-slate-500">Plan for what matters</p></div><Target className="text-[#52e0b5]" size={19} /></div>
-            <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-5"><Target className="text-[#52e0b5]" size={25} /><p className="mt-3 text-sm font-medium">Track your savings separately</p><p className="mt-2 text-xs leading-5 text-slate-500">Create goals, record deposits and withdrawals, and monitor progress without changing your income or expense totals.</p><Link href="/savings" className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#52e0b5] px-4 py-2.5 text-sm font-bold text-[#07151a]">Open Savings Goals <ArrowUpRight size={15}/></Link></div>
+            <div className="mb-5 flex items-center justify-between"><div><h2 className="font-semibold">Savings overview</h2><p className="mt-1 text-xs text-slate-500">Your goals and latest activity</p></div><PiggyBank className="text-[#52e0b5]" size={20} /></div>
+            {!savingsReady ? <div className="py-10 text-center text-sm text-slate-500">Loading savings summary…</div> : savingsSummary.goals.length === 0 ? <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-5"><Target className="text-[#52e0b5]" size={25} /><p className="mt-3 text-sm font-medium">No savings goals yet</p><p className="mt-2 text-xs leading-5 text-slate-500">Create a goal and add deposits to see your progress here.</p><Link href="/savings" className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#52e0b5] px-4 py-2.5 text-sm font-bold text-[#07151a]">Create savings goal <ArrowUpRight size={15}/></Link></div> : <>
+              <div className="grid grid-cols-2 gap-3"><div className="rounded-xl bg-[#52e0b5]/[0.07] p-3"><p className="text-[11px] text-slate-400">Total saved</p><p className="mt-1 text-lg font-semibold text-[#72edc5]">{money(savingsSummary.totalSaved)}</p></div><div className="rounded-xl bg-white/[0.04] p-3"><p className="text-[11px] text-slate-400">Total target</p><p className="mt-1 text-lg font-semibold">{money(savingsSummary.totalTarget)}</p></div></div>
+              <div className="mt-5 space-y-4">{savingsSummary.goals.slice(0,3).map((goal) => <div key={goal.id}><div className="mb-2 flex items-center justify-between gap-3"><span className="truncate text-sm font-medium">{goal.name}</span><span className="shrink-0 text-xs text-slate-400">{Math.round(goal.percent)}%</span></div><div className="h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-[#52e0b5] transition-all" style={{width: goal.percent + "%"}}/></div><div className="mt-1 flex justify-between text-[11px] text-slate-500"><span>{money(goal.saved)} saved</span><span>{money(goal.target_amount)} target</span></div></div>)}</div>
+              {savingsSummary.recent.length > 0 && <div className="mt-5 border-t border-white/[0.07] pt-4"><p className="mb-2 text-xs font-semibold text-slate-400">Recent savings activity</p><div className="space-y-2">{savingsSummary.recent.map((entry) => <div key={entry.id} className="flex items-center justify-between gap-3 text-xs"><span className="min-w-0 truncate text-slate-400">{savingsGoalNames.get(entry.goal_id) ?? "Savings goal"} · {new Date(entry.entry_date + "T00:00:00").toLocaleDateString("en", {day:"numeric",month:"short"})}</span><strong className={entry.entry_type === "deposit" ? "text-[#72edc5]" : "text-orange-200"}>{entry.entry_type === "deposit" ? "+" : "−"}{money(entry.amount)}</strong></div>)}</div></div>}
+              <Link href="/savings" className="mt-5 inline-flex items-center gap-2 text-xs font-semibold text-[#72edc5]">View full savings details <ArrowUpRight size={14}/></Link>
+            </>}
           </div>
         </div>
         <footer className="py-8 text-center text-[11px] text-slate-600">FINORA · Smart money, clearer decisions · Your private account data</footer>
