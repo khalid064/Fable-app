@@ -62,7 +62,7 @@ export default function Home() {
         return;
       }
       const [goalResult, entryResult] = await Promise.all([
-        supabase.from("savings_goals").select("id,name,target_amount").order("created_at", { ascending: false }),
+        supabase.from("savings_goals").select("id,name,target_amount").is("deleted_at", null).order("created_at", { ascending: false }),
         supabase.from("savings_entries").select("id,goal_id,entry_type,amount,entry_date,note").order("entry_date", { ascending: false }).order("created_at", { ascending: false }),
       ]);
       if (!active) return;
