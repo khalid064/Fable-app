@@ -4,7 +4,7 @@ import Link from "next/link";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowDownLeft, ArrowLeft, ArrowUpRight, CirclePlus, Pencil, Search, Trash2, Wallet, X, LogOut } from "lucide-react";
-import PageLoader from "../components/page-loader";
+import PageLoader from "../../components/page-loader";
 
 type Kind = "income" | "expense";
 type Category = { id: string; name: string; type: Kind };
