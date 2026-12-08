@@ -139,11 +139,26 @@ export default function Home() {
     [transactions],
   );
   const maxFlow = Math.max(1, ...monthlyFlow.flatMap((item) => [item.income, item.expense]));
-  const currentMonth = monthKey(new Date());
-  const currentMonthExpense = transactions
-    .filter((item) => item.kind === "expense" && item.date.slice(0, 7) === currentMonth)
-    .reduce((sum, item) => sum + item.amount, 0);
-  const todayLabel = new Date().toLocaleDateString("en", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+  const now = new Date();
+  const currentMonth = monthKey(now);
+  const previousMonth = monthKey(new Date(now.getFullYear(), now.getMonth() - 1, 1));
+  const monthlyExpenseSummary = useMemo(() => {
+    const currentExpenses = transactions.filter((item) => item.kind === "expense" && item.date.slice(0, 7) === currentMonth);
+    const previousExpenses = transactions.filter((item) => item.kind === "expense" && item.date.slice(0, 7) === previousMonth);
+    const total = currentExpenses.reduce((sum, item) => sum + item.amount, 0);
+    const previousTotal = previousExpenses.reduce((sum, item) => sum + item.amount, 0);
+    const byCategory = new Map<string, number>();
+    currentExpenses.forEach((item) => byCategory.set(item.category, (byCategory.get(item.category) ?? 0) + item.amount));
+    return {
+      total,
+      previousTotal,
+      change: previousTotal > 0 ? ((total - previousTotal) / previousTotal) * 100 : null,
+      categories: [...byCategory.entries()].map(([name, amount]) => ({ name, amount })).sort((a, b) => b.amount - a.amount),
+      recent: [...currentExpenses].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3),
+    };
+  }, [transactions, currentMonth, previousMonth]);
+  const maxExpenseCategory = Math.max(1, ...monthlyExpenseSummary.categories.map((item) => item.amount));
+  const todayLabel = now.toLocaleDateString("en", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
 
   const stats = [
     { label: "Total balance", value: money(totals.balance), icon: Wallet, tone: "mint" },
@@ -230,9 +245,17 @@ export default function Home() {
           </div>
 
           <div className="finora-card rounded-2xl p-5 sm:p-6">
-            <div className="flex items-center justify-between"><div><h2 className="font-semibold">This month&apos;s expenses</h2><p className="mt-1 text-xs text-slate-500">Based on recorded transactions</p></div><span className="text-xs text-slate-500">{new Date().toLocaleDateString("en", { month: "long" })}</span></div>
-            <div className="my-7 text-center"><strong className="text-3xl font-semibold">{ready ? money(currentMonthExpense) : "—"}</strong><p className="mt-2 text-xs text-slate-500">Total expenses recorded this month</p></div>
-            <div className="rounded-xl border border-[#52e0b5]/15 bg-[#52e0b5]/[0.05] p-4"><div className="flex items-center gap-2 text-sm font-semibold text-[#72edc5]"><ShieldCheck size={16} /> No budget set yet</div><p className="mt-2 text-xs leading-5 text-slate-400">Create monthly category limits and compare them with your recorded expenses.</p><Link href="/budgets" className="mt-3 inline-flex text-xs font-semibold text-[#72edc5]">Open Budget Planner →</Link></div>
+            <div className="flex items-center justify-between"><div><h2 className="font-semibold">This month&apos;s expenses</h2><p className="mt-1 text-xs text-slate-500">Monthly spending breakdown</p></div><span className="text-xs text-slate-500">{now.toLocaleDateString("en", { month: "long" })}</span></div>
+            <div className="my-5"><strong className="text-3xl font-semibold">{ready ? money(monthlyExpenseSummary.total) : "—"}</strong><p className="mt-1 text-xs text-slate-500">Total expenses recorded this month</p>
+              {ready && monthlyExpenseSummary.change !== null && <p className={`mt-2 text-xs font-medium ${monthlyExpenseSummary.change > 0 ? "text-orange-300" : monthlyExpenseSummary.change < 0 ? "text-[#72edc5]" : "text-slate-400"}`}>{monthlyExpenseSummary.change > 0 ? "↑" : monthlyExpenseSummary.change < 0 ? "↓" : "→"} {Math.abs(monthlyExpenseSummary.change).toFixed(1)}% {monthlyExpenseSummary.change > 0 ? "more" : monthlyExpenseSummary.change < 0 ? "less" : "same"} than last month</p>}
+              {ready && monthlyExpenseSummary.change === null && <p className="mt-2 text-xs text-slate-500">No previous-month expenses to compare</p>}
+            </div>
+            <div className="border-t border-white/[0.07] pt-4">
+              <div className="mb-3 flex items-center justify-between"><p className="text-xs font-semibold text-slate-400">Spending by category</p><Link href="/transactions" className="text-[11px] font-semibold text-[#72edc5]">All expenses →</Link></div>
+              {!ready ? <p className="py-4 text-xs text-slate-500">Loading expense details…</p> : monthlyExpenseSummary.categories.length === 0 ? <p className="py-4 text-xs text-slate-500">No expenses recorded this month.</p> : <div className="space-y-3">{monthlyExpenseSummary.categories.slice(0, 4).map((item) => <div key={item.name}><div className="mb-1 flex items-center justify-between gap-2 text-xs"><span className="truncate text-slate-300">{item.name}</span><strong className="shrink-0">{money(item.amount)}</strong></div><div className="h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-[#6c8cff]" style={{ width: (item.amount / maxExpenseCategory * 100) + "%" }} /></div></div>)}</div>}
+            </div>
+            {ready && monthlyExpenseSummary.recent.length > 0 && <div className="mt-4 border-t border-white/[0.07] pt-4"><p className="mb-2 text-xs font-semibold text-slate-400">Recent expenses</p><div className="space-y-2">{monthlyExpenseSummary.recent.map((item) => <div key={item.id} className="flex items-center justify-between gap-3 text-xs"><span className="min-w-0 truncate text-slate-400">{item.title} · {item.category}</span><strong className="shrink-0 text-slate-200">{money(item.amount)}</strong></div>)}</div></div>}
+            <Link href="/budgets" className="mt-4 inline-flex text-xs font-semibold text-[#72edc5]">Open Budget Planner →</Link>
           </div>
         </div>
 
