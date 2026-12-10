@@ -4,12 +4,12 @@ import { ArrowUpRight, Wallet } from "lucide-react";
 
 export default function PageLoader() {
   return (
-    <div className="finora-loading-screen" role="status" aria-live="polite" aria-label="Loading FINORA">
+    <div className="finora-loading-screen" role="status" aria-live="polite" aria-label="Loading FABLE">
       <div className="finora-loading-wrap">
         <header className="finora-loading-header">
           <div className="finora-loader-icon"><Wallet size={23}/></div>
           <div>
-            <p className="text-lg font-bold tracking-[0.22em] text-white">FINORA</p>
+            <p className="text-lg font-bold tracking-[0.22em] text-white">FABLE</p>
             <p className="text-[9px] tracking-[0.24em] text-slate-500">SMART MONEY MANAGER</p>
           </div>
           <span className="finora-secure-label"><span/> SECURE WORKSPACE</span>
