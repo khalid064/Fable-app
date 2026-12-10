@@ -42,7 +42,7 @@ export default function SettingsPage() {
       const { data: profile, error: profileError } = await supabase
         .from("profiles").select("full_name,currency").eq("id", user.id).maybeSingle();
       if (profileError) {
-        console.error("FINORA profile load:", profileError.message);
+        console.error("FABLE profile load:", profileError.message);
       } else if (profile) {
         setFullName(profile.full_name || String(user.user_metadata?.full_name || ""));
         setCurrency(profile.currency || "BDT");
@@ -90,7 +90,7 @@ export default function SettingsPage() {
           <Link href="/" className="mb-4 inline-flex items-center gap-2 text-sm text-slate-400 hover:text-[#72edc5]"><ArrowLeft size={16}/> Dashboard</Link>
           <div className="flex items-center gap-3">
             <div className="grid h-11 w-11 place-items-center rounded-xl bg-[#52e0b5] text-[#07151a]"><Wallet size={22}/></div>
-            <div><p className="text-xs font-semibold tracking-[0.2em] text-[#72edc5]">FINORA · ACCOUNT</p><h1 className="text-2xl font-semibold sm:text-3xl">Settings</h1></div>
+            <div><p className="text-xs font-semibold tracking-[0.2em] text-[#72edc5]">FABLE · ACCOUNT</p><h1 className="text-2xl font-semibold sm:text-3xl">Settings</h1></div>
           </div>
           <p className="mt-3 text-sm text-slate-400">Manage your profile and personal preferences.</p>
         </header>
@@ -100,7 +100,7 @@ export default function SettingsPage() {
 
         <form onSubmit={save} className="space-y-5">
           <section className="finora-card rounded-2xl p-5 sm:p-6">
-            <div className="mb-5 flex items-center gap-3"><CircleUserRound className="text-[#72edc5]" size={20}/><div><h2 className="font-semibold">Personal profile</h2><p className="mt-1 text-xs text-slate-500">Your account identity inside FINORA.</p></div></div>
+            <div className="mb-5 flex items-center gap-3"><CircleUserRound className="text-[#72edc5]" size={20}/><div><h2 className="font-semibold">Personal profile</h2><p className="mt-1 text-xs text-slate-500">Your account identity inside FABLE.</p></div></div>
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="block text-xs text-slate-400">Full name<input required maxLength={80} value={fullName} onChange={e=>setFullName(e.target.value)} placeholder="Your full name" className="mt-2 w-full rounded-xl border border-white/10 bg-[#0b1222] px-3 py-3 text-sm text-white outline-none focus:border-[#52e0b5]/60"/></label>
               <label className="block text-xs text-slate-400">Username<div className="mt-2 flex items-center rounded-xl border border-white/10 bg-[#0b1222] px-3 py-3 text-sm text-slate-400"><span className="mr-1 text-slate-600">@</span>{username || "Not set"}</div><span className="mt-1 block text-[10px] text-slate-600">Username is currently managed from account registration.</span></label>
@@ -121,7 +121,7 @@ export default function SettingsPage() {
 
           <div className="flex justify-end"><button disabled={!ready || busy || !fullName.trim()} className="inline-flex items-center gap-2 rounded-xl bg-[#52e0b5] px-5 py-3 text-sm font-bold text-[#07151a] disabled:cursor-not-allowed disabled:opacity-50"><Save size={17}/>{busy ? "Saving…" : "Save settings"}</button></div>
         </form>
-        <p className="py-7 text-center text-[11px] text-slate-600">FINORA · Personal account settings</p>
+        <p className="py-7 text-center text-[11px] text-slate-600">FABLE · Personal account settings</p>
       </div>
     </main>
   );
