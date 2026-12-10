@@ -162,9 +162,9 @@ export default function Home() {
       {(!ready || !savingsReady) && <PageLoader />}
       <div className={`fixed inset-0 z-[100] transition ${sidebarOpen ? "visible" : "invisible"}`} aria-hidden={!sidebarOpen}>
         <button aria-label="Close navigation" onClick={()=>setSidebarOpen(false)} className={`absolute inset-0 bg-slate-950/70 backdrop-blur-sm transition-opacity ${sidebarOpen ? "opacity-100" : "opacity-0"}`} />
-        <aside aria-label="FINORA navigation menu" className={`absolute inset-y-0 left-0 flex h-[100dvh] w-[285px] max-w-[86vw] flex-col overflow-y-auto overscroll-contain border-r border-white/10 bg-[#0b1222] px-5 py-6 pb-8 shadow-2xl [touch-action:pan-y] [-webkit-overflow-scrolling:touch] transition-transform duration-300 ease-out ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}`}>
+        <aside aria-label="FABLE navigation menu" className={`absolute inset-y-0 left-0 flex h-[100dvh] w-[285px] max-w-[86vw] flex-col overflow-y-auto overscroll-contain border-r border-white/10 bg-[#0b1222] px-5 py-6 pb-8 shadow-2xl [touch-action:pan-y] [-webkit-overflow-scrolling:touch] transition-transform duration-300 ease-out ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}`}>
           <div className="mb-8 flex items-center justify-between">
-            <div className="flex items-center gap-3"><div className="grid h-10 w-10 place-items-center rounded-xl bg-[#52e0b5] text-[#07151a]"><Wallet size={21}/></div><div><div className="text-xl font-bold tracking-[0.18em]">FINORA</div><div className="text-[10px] tracking-[0.2em] text-slate-500">SMART MONEY</div></div></div>
+            <div className="flex items-center gap-3"><div className="grid h-10 w-10 place-items-center rounded-xl bg-[#52e0b5] text-[#07151a]"><Wallet size={21}/></div><div><div className="text-xl font-bold tracking-[0.18em]">FABLE</div><div className="text-[10px] tracking-[0.2em] text-slate-500">SMART MONEY</div></div></div>
             <button onClick={()=>setSidebarOpen(false)} aria-label="Close menu" className="grid h-9 w-9 place-items-center rounded-lg border border-white/10 text-slate-400"><X size={18}/></button>
           </div>
           <div className="mb-3 px-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500">Workspace</div>
@@ -176,7 +176,7 @@ export default function Home() {
             <Link onClick={()=>setSidebarOpen(false)} href="/demo/trash" className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-300 hover:bg-white/[0.05]"><Trash2 size={18}/> Trash <span className="ml-auto rounded-md bg-white/[0.06] px-2 py-0.5 text-[10px] text-slate-500">Recovery</span></Link>
           </nav>
           <div className="mt-8 rounded-2xl border border-[#52e0b5]/15 bg-[#52e0b5]/[0.06] p-4">
-            <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-[#72edc5]"><Sparkles size={16}/> FINORA AI</div>
+            <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-[#72edc5]"><Sparkles size={16}/> FABLE AI</div>
             <p className="text-xs leading-5 text-slate-400">Your money overview, made easier to understand.</p>
             <p className="mt-3 text-[10px] text-slate-500">AI insights — coming soon</p>
           </div>
@@ -184,14 +184,14 @@ export default function Home() {
             <div className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-500"><Settings2 size={18}/> Settings · Coming soon</div>
             <div className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-500"><CircleHelp size={18}/> Help &amp; support</div>
             <button onClick={()=>{setSidebarOpen(false);router.push("/login");}} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm text-red-300 hover:bg-red-400/10"><LogOut size={18}/> Sign out</button>
-            <div className="flex items-center gap-3 px-3 pt-3"><div className="grid h-9 w-9 place-items-center rounded-full bg-indigo-400/20 text-sm font-bold text-indigo-200">F</div><div><div className="text-sm font-medium">{accountUsername}</div><div className="text-xs text-slate-500">Finora Account</div></div></div>
+            <div className="flex items-center gap-3 px-3 pt-3"><div className="grid h-9 w-9 place-items-center rounded-full bg-indigo-400/20 text-sm font-bold text-indigo-200">F</div><div><div className="text-sm font-medium">{accountUsername}</div><div className="text-xs text-slate-500">Fable Account</div></div></div>
           </div>
         </aside>
       </div>
 
       <section className="min-w-0 flex-1 px-4 py-5 sm:px-7 lg:px-10 lg:py-8">
         <header className="mb-9 flex items-center justify-between gap-4">
-          <button type="button" onClick={()=>setSidebarOpen(true)} aria-label="Open FINORA navigation" aria-expanded={sidebarOpen} className="flex items-center gap-3 rounded-xl px-1 py-1 text-left hover:opacity-90"><span className="grid h-10 w-10 place-items-center rounded-xl bg-[#52e0b5] text-[#07151a] shadow-lg shadow-[#52e0b5]/10"><Wallet size={21}/></span><span><span className="block font-bold tracking-[0.16em]">FINORA</span><span className="block text-[9px] tracking-[0.2em] text-slate-500">MENU</span></span><Menu size={17} className="ml-1 text-slate-400"/></button>
+          <button type="button" onClick={()=>setSidebarOpen(true)} aria-label="Open FABLE navigation" aria-expanded={sidebarOpen} className="flex items-center gap-3 rounded-xl px-1 py-1 text-left hover:opacity-90"><span className="grid h-10 w-10 place-items-center rounded-xl bg-[#52e0b5] text-[#07151a] shadow-lg shadow-[#52e0b5]/10"><Wallet size={21}/></span><span><span className="block font-bold tracking-[0.16em]">FABLE</span><span className="block text-[9px] tracking-[0.2em] text-slate-500">MENU</span></span><Menu size={17} className="ml-1 text-slate-400"/></button>
           <div className="hidden sm:block"><p className="text-sm text-slate-400">{todayLabel}</p><h1 className="mt-1 text-2xl font-semibold tracking-tight">Financial overview</h1></div>
           <div className="ml-auto flex items-center gap-2 sm:gap-3">
             <button aria-label="Search" className="grid h-10 w-10 place-items-center rounded-xl border border-white/10 text-slate-300"><Search size={18} /></button>
@@ -202,7 +202,7 @@ export default function Home() {
 
         <div className="mb-7 sm:hidden"><p className="text-xs text-slate-400">{todayLabel}</p><h1 className="mt-1 text-2xl font-semibold">Financial overview</h1></div>
 
-        <div className="mb-5 rounded-2xl border border-amber-300/20 bg-amber-300/[.06] p-4 text-sm text-amber-100"><div className="font-semibold">DEMO MODE · Sample workspace</div><p className="mt-1 text-xs text-amber-100/70">Explore the FINORA dashboard with sample data. Nothing here is saved to your real account.</p></div>
+        <div className="mb-5 rounded-2xl border border-amber-300/20 bg-amber-300/[.06] p-4 text-sm text-amber-100"><div className="font-semibold">DEMO MODE · Sample workspace</div><p className="mt-1 text-xs text-amber-100/70">Explore the FABLE dashboard with sample data. Nothing here is saved to your real account.</p></div>
         <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
           <div><p className="text-sm text-slate-400">Here&apos;s what&apos;s happening with your money.</p><p className="mt-1 text-xs text-slate-600">{ready ? "Live totals from your saved transactions" : "Loading your transactions…"}</p></div>
           <div className="flex flex-wrap gap-2"><Link href="/budgets" className="flex items-center gap-2 rounded-xl border border-white/10 px-3 py-2.5 text-sm font-semibold text-[#72edc5]"><Target size={16} /> Budgets</Link><Link href="/transactions" className="flex items-center gap-2 rounded-xl bg-[#52e0b5] px-4 py-2.5 text-sm font-bold text-[#07151a] shadow-lg shadow-[#52e0b5]/10"><Plus size={17} /> Add transaction</Link></div>
@@ -269,7 +269,7 @@ export default function Home() {
             </>}
           </div>
         </div>
-        <footer className="py-8 text-center text-[11px] text-slate-600">FINORA · Smart money, clearer decisions · Your private account data</footer>
+        <footer className="py-8 text-center text-[11px] text-slate-600">FABLE · Smart money, clearer decisions · Your private account data</footer>
       </section>
     </main>
   );
