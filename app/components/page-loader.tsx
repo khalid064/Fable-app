@@ -1,23 +1,51 @@
 "use client";
 
-import { Wallet, Sparkles } from "lucide-react";
+import { ArrowUpRight, Wallet } from "lucide-react";
 
 export default function PageLoader() {
   return (
-    <div className="finora-loading-screen" role="status" aria-live="polite" aria-label="Loading page">
-      <div className="finora-loader-brand">
-        <div className="finora-loader-icon"><Wallet size={25}/></div>
-        <div><p className="text-lg font-bold tracking-[0.22em] text-white">FINORA</p><p className="text-[9px] tracking-[0.24em] text-slate-500">SMART MONEY MANAGER</p></div>
+    <div className="finora-loading-screen" role="status" aria-live="polite" aria-label="Loading FINORA">
+      <div className="finora-loading-wrap">
+        <header className="finora-loading-header">
+          <div className="finora-loader-icon"><Wallet size={23}/></div>
+          <div>
+            <p className="text-lg font-bold tracking-[0.22em] text-white">FINORA</p>
+            <p className="text-[9px] tracking-[0.24em] text-slate-500">SMART MONEY MANAGER</p>
+          </div>
+          <span className="finora-secure-label"><span/> SECURE WORKSPACE</span>
+        </header>
+
+        <section className="finora-loading-copy">
+          <p className="finora-loading-eyebrow">YOUR FINANCIAL SPACE</p>
+          <h1>Getting everything<br className="sm:hidden"/> in order<span>...</span></h1>
+          <p>Preparing your dashboard and syncing your latest information.</p>
+        </section>
+
+        <section className="finora-preview" aria-hidden="true">
+          <div className="finora-preview-top">
+            <div><div className="finora-skeleton finora-line-wide"/><div className="finora-skeleton finora-line-short"/></div>
+            <div className="finora-preview-chip"><span/> LIVE DATA</div>
+          </div>
+          <div className="finora-preview-cards">
+            <div className="finora-preview-card"><div className="finora-skeleton finora-line-short"/><div className="finora-skeleton finora-value-line"/><div className="finora-skeleton finora-line-tiny"/></div>
+            <div className="finora-preview-card"><div className="finora-skeleton finora-line-short"/><div className="finora-skeleton finora-value-line"/><div className="finora-skeleton finora-line-tiny"/></div>
+            <div className="finora-preview-card finora-preview-card-accent"><div className="finora-skeleton finora-line-short"/><div className="finora-skeleton finora-value-line"/><div className="finora-skeleton finora-line-tiny"/></div>
+          </div>
+          <div className="finora-preview-chart">
+            <div className="finora-chart-heading"><div className="finora-skeleton finora-line-short"/><div className="finora-skeleton finora-line-tiny"/></div>
+            <div className="finora-chart-bars">
+              <i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/>
+            </div>
+          </div>
+          <div className="finora-preview-bottom"><div className="finora-skeleton finora-line-short"/><div className="finora-skeleton finora-line-short"/></div>
+        </section>
+
+        <footer className="finora-loading-footer">
+          <div className="finora-loading-status"><span className="finora-status-pulse"/> <span>Preparing your workspace</span></div>
+          <div className="finora-loading-track"><div/></div>
+          <div className="finora-loading-footnote">YOUR MONEY. CLEARER.</div>
+        </footer>
       </div>
-      <div className="finora-loader-orbit"><div className="finora-loader-core"><Sparkles size={24}/></div></div>
-      <h2 className="mt-7 text-lg font-semibold text-white">Preparing your workspace</h2>
-      <p className="mt-2 text-xs text-slate-400">Securely loading your financial data…</p>
-      <div className="mt-8 w-full max-w-sm space-y-3">
-        <div className="finora-skeleton h-16 rounded-2xl"/>
-        <div className="grid grid-cols-2 gap-3"><div className="finora-skeleton h-24 rounded-2xl"/><div className="finora-skeleton h-24 rounded-2xl"/></div>
-        <div className="finora-skeleton h-32 rounded-2xl"/>
-      </div>
-      <div className="mt-7 h-1 w-36 overflow-hidden rounded-full bg-white/10"><div className="finora-loader-progress h-full rounded-full bg-[#52e0b5]"/></div>
     </div>
   );
 }
