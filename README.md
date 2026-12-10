@@ -1,4 +1,4 @@
-# FINORA — Smart Money Manager
+# FABLE — Smart Money Manager
 
 A modern personal finance dashboard built with Next.js, TypeScript and Tailwind CSS.
 
