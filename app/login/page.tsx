@@ -46,7 +46,7 @@ export default function LoginPage() {
 
   return <main className="grid min-h-screen place-items-center px-4 py-10">
     <section className="finora-card w-full max-w-md rounded-3xl p-6 sm:p-8">
-      <Link href="/" className="mb-8 inline-flex items-center gap-3"><span className="grid h-11 w-11 place-items-center rounded-xl bg-[#52e0b5] text-[#07151a]"><Wallet size={22}/></span><span><strong className="block text-xl tracking-[0.16em]">FINORA</strong><small className="text-[10px] tracking-[0.2em] text-slate-500">SMART MONEY MANAGER</small></span></Link>
+      <Link href="/" className="mb-8 inline-flex items-center gap-3"><span className="grid h-11 w-11 place-items-center rounded-xl bg-[#52e0b5] text-[#07151a]"><Wallet size={22}/></span><span><strong className="block text-xl tracking-[0.16em]">FABLE</strong><small className="text-[10px] tracking-[0.2em] text-slate-500">SMART MONEY MANAGER</small></span></Link>
       <h1 className="text-2xl font-semibold">{mode === "login" ? "Welcome back" : "Create your account"}</h1>
       <p className="mt-2 text-sm text-slate-400">{mode === "login" ? "Sign in to access your personal money dashboard." : "Create a secure account to keep your finances in sync."}</p>
       <form onSubmit={submit} className="mt-7 space-y-4">
@@ -56,7 +56,7 @@ export default function LoginPage() {
         {message&&<p role="status" className="rounded-xl border border-white/10 bg-white/[0.04] p-3 text-sm text-slate-300">{message}</p>}
         <button disabled={busy} className="w-full rounded-xl bg-[#52e0b5] px-4 py-3 font-bold text-[#07151a] disabled:opacity-60">{busy?"Please wait…":mode==="login"?"Sign in":"Create account"}</button>
       </form>
-      <p className="mt-6 text-center text-sm text-slate-400">{mode==="login"?"New to FINORA? ":"Already have an account? "}<button onClick={()=>{setMode(mode==="login"?"signup":"login");setMessage("");}} className="font-semibold text-[#72edc5]">{mode==="login"?"Create account":"Sign in"}</button></p>
+      <p className="mt-6 text-center text-sm text-slate-400">{mode==="login"?"New to FABLE? ":"Already have an account? "}<button onClick={()=>{setMode(mode==="login"?"signup":"login");setMessage("");}} className="font-semibold text-[#72edc5]">{mode==="login"?"Create account":"Sign in"}</button></p>
       <div className="my-5 flex items-center gap-3"><span className="h-px flex-1 bg-white/10"/><span className="text-[10px] uppercase tracking-widest text-slate-600">or explore first</span><span className="h-px flex-1 bg-white/10"/></div>
       <Link href="/demo" className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#52e0b5]/25 bg-[#52e0b5]/[.06] px-4 py-3 text-sm font-semibold text-[#72edc5] hover:bg-[#52e0b5]/10"><PlayCircle size={17}/> Try Demo Mode</Link>
       <p className="mt-6 text-center text-[11px] leading-5 text-slate-600">Your financial records are private to your account. Demo records stay in this browser and never enter your real account.</p>
