@@ -13,7 +13,8 @@ type Category = { id: string; name: string; type: Kind };
 type Transaction = { id: string; title: string; amount: number; kind: Kind; category: string; category_id: string | null; date: string; note: string; deleted_at: string | null };
 const defaults: Record<Kind, string[]> = {
   income: ["Salary", "Freelance", "Business", "Gift", "Other income"],
-  expense: ["Food", "Transport", "Shopping", "Bills", "Health", "Education", "Entertainment", "Other expense"],\n  transfer: ["Account transfer"],
+  expense: ["Food", "Transport", "Shopping", "Bills", "Health", "Education", "Entertainment", "Other expense"],
+  transfer: ["Account transfer"],
 };
 const today = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
 const blank = () => ({ title: "", amount: "", kind: "expense" as Kind, category: "Food", date: today(), note: "" });
