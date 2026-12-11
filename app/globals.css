@@ -203,3 +203,61 @@ html[data-theme="light"] .finora-loading-footnote { color:#94a3b8; }
  html[data-theme="light"] main.min-h-screen.lg\\:flex > aside nav a:hover { color:#047857; }
  html[data-theme="light"] main.min-h-screen.lg\\:flex > section header { border-bottom-color:rgba(51,65,85,.1); }
 }
+
+
+/* FABLE light-theme contrast pass
+   Keep dark-theme colors untouched; remap decorative light text only in light mode. */
+html[data-theme="light"] [class*="text-[#72edc5]"],
+html[data-theme="light"] [class*="text-[#52e0b5]"],
+html[data-theme="light"] [class*="text-emerald-300"],
+html[data-theme="light"] [class*="text-emerald-400"],
+html[data-theme="light"] [class*="text-green-300"],
+html[data-theme="light"] [class*="text-green-400"] {
+  color: #047857 !important;
+}
+html[data-theme="light"] [class*="text-blue-300"],
+html[data-theme="light"] [class*="text-blue-400"],
+html[data-theme="light"] [class*="text-sky-300"],
+html[data-theme="light"] [class*="text-sky-400"],
+html[data-theme="light"] [class*="text-cyan-300"],
+html[data-theme="light"] [class*="text-cyan-400"],
+html[data-theme="light"] [class*="text-indigo-300"],
+html[data-theme="light"] [class*="text-indigo-400"] {
+  color: #1d4ed8 !important;
+}
+html[data-theme="light"] [class*="text-orange-300"],
+html[data-theme="light"] [class*="text-orange-400"],
+html[data-theme="light"] [class*="text-amber-200"],
+html[data-theme="light"] [class*="text-amber-300"],
+html[data-theme="light"] [class*="text-yellow-300"] {
+  color: #a16207 !important;
+}
+html[data-theme="light"] [class*="text-red-200"],
+html[data-theme="light"] [class*="text-red-300"],
+html[data-theme="light"] [class*="text-rose-300"] {
+  color: #b91c1c !important;
+}
+html[data-theme="light"] [class*="text-purple-300"],
+html[data-theme="light"] [class*="text-violet-300"],
+html[data-theme="light"] [class*="text-fuchsia-300"] {
+  color: #6d28d9 !important;
+}
+/* Budget planner: stronger hierarchy and readable supporting copy. */
+html[data-theme="light"] main h1,
+html[data-theme="light"] main h2,
+html[data-theme="light"] main h3,
+html[data-theme="light"] main [class*="font-semibold"] {
+  color: #172033;
+}
+html[data-theme="light"] main p[class*="text-slate-500"],
+html[data-theme="light"] main p[class*="text-slate-600"],
+html[data-theme="light"] main label[class*="text-slate-400"],
+html[data-theme="light"] main span[class*="text-slate-500"] {
+  color: #526078 !important;
+}
+html[data-theme="light"] main [class*="border-white/"] {
+  border-color: rgba(51,65,85,.16) !important;
+}
+html[data-theme="light"] main [class*="bg-white/"] {
+  background-color: rgba(15,23,42,.045);
+}
