@@ -94,6 +94,7 @@ export default function TransactionsPage() {
 
   function openNew() { setForm(blank()); setEditingId(null); setShowForm(true); }
   function editItem(item: Transaction) {
+    if (!rateReady) return;
     setForm({ title: item.title, amount: String(fromBase(item.amount)), kind: item.kind, category: item.category, date: item.date, note: item.note });
     setEditingId(item.id); setShowForm(true);
   }
