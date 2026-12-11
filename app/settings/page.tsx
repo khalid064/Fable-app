@@ -7,6 +7,8 @@ import { ArrowLeft, Check, CircleUserRound, Coins, Save, ShieldCheck, Wallet } f
 import { getSupabase } from "@/lib/supabase";
 import PageLoader from "../components/page-loader";
 import { useCurrency, type CurrencyCode } from "@/lib/currency-context";
+import { useThemePreference, type ThemePreference } from "@/lib/theme-context";
+import { Sun } from "lucide-react";
 
 const currencies = [
   { code: "BDT", label: "Bangladeshi Taka (৳)" },
@@ -19,6 +21,7 @@ const currencies = [
 export default function SettingsPage() {
   const router = useRouter();
   const { setCurrency: setGlobalCurrency, rateDate, rateLoading, rateError } = useCurrency();
+  const { theme, setTheme } = useThemePreference();
   const [userId, setUserId] = useState("");
   const [email, setEmail] = useState("");
   const [username, setUsername] = useState("");
@@ -109,6 +112,16 @@ export default function SettingsPage() {
               <label className="block text-xs text-slate-400">Username<div className="mt-2 flex items-center rounded-xl border border-white/10 bg-[#0b1222] px-3 py-3 text-sm text-slate-400"><span className="mr-1 text-slate-600">@</span>{username || "Not set"}</div><span className="mt-1 block text-[10px] text-slate-600">Username is currently managed from account registration.</span></label>
               <label className="block text-xs text-slate-400 sm:col-span-2">Email address<input readOnly value={email} className="mt-2 w-full cursor-not-allowed rounded-xl border border-white/10 bg-white/[0.03] px-3 py-3 text-sm text-slate-500"/></label>
             </div>
+          </section>
+
+          <section className="finora-card rounded-2xl p-5 sm:p-6">
+            <div className="mb-5 flex items-center gap-3"><Sun className="text-[#72edc5]" size={20}/><div><h2 className="font-semibold">Appearance</h2><p className="mt-1 text-xs text-slate-500">Choose how FABLE looks on this device.</p></div></div>
+            <label className="block max-w-md text-xs text-slate-400">Theme preference
+              <select value={theme} onChange={e=>setTheme(e.target.value as ThemePreference)} className="mt-2 w-full rounded-xl border border-white/10 bg-[#0b1222] px-3 py-3 text-sm text-white outline-none focus:border-[#52e0b5]/60">
+                <option value="system">System default</option><option value="light">Light mode</option><option value="dark">Dark mode</option>
+              </select>
+            </label>
+            <p className="mt-3 text-xs leading-5 text-slate-500">Your choice is saved on this device. System default follows your device appearance setting.</p>
           </section>
 
           <section className="finora-card rounded-2xl p-5 sm:p-6">
