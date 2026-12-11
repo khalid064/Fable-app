@@ -233,7 +233,7 @@ export default function Home() {
 
         <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
           <div><p className="text-sm text-slate-400">Here&apos;s what&apos;s happening with your money.</p><p className="mt-1 text-xs text-slate-600">{ready ? "Live totals from your saved transactions" : "Loading your transactions…"}</p></div>
-          <div className="flex flex-wrap gap-2"><Link href="/budgets" className="flex items-center gap-2 rounded-xl border border-white/10 px-3 py-2.5 text-sm font-semibold text-[#72edc5]"><Target size={16} /> Budgets</Link><Link href="/transactions" className="flex items-center gap-2 rounded-xl bg-[#52e0b5] px-4 py-2.5 text-sm font-bold text-[#07151a] shadow-lg shadow-[#52e0b5]/10"><Plus size={17} /> Add transaction</Link></div>
+          <div className="flex flex-wrap gap-2"><Link href="/budgets" className="flex items-center gap-2 rounded-xl border border-white/10 px-3 py-2.5 text-sm font-semibold text-[#72edc5]"><ChartNoAxesCombined size={16} /> Budgets</Link><Link href="/transactions" className="flex items-center gap-2 rounded-xl bg-[#52e0b5] px-4 py-2.5 text-sm font-bold text-[#07151a] shadow-lg shadow-[#52e0b5]/10"><Plus size={17} /> Add transaction</Link></div>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-4">
