@@ -1,5 +1,7 @@
 "use client";
 
+import AppNavigation from "./components/app-navigation";
+
 import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -89,7 +91,8 @@ export default function SettingsPage() {
   }
 
   return (
-    <main className="min-h-screen px-4 py-5 sm:px-7 lg:px-10 lg:py-8">
+    <main className="min-h-screen px-4 py-5 sm:px-7 lg:px-10 lg:py-8 lg:pl-24">
+      <AppNavigation />
       {!ready && <PageLoader />}
       <div className="mx-auto max-w-4xl">
         <header className="mb-8">
