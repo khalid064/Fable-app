@@ -1,18 +1,12 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { CurrencyProvider } from "@/lib/currency-context";
-
+import { ThemeProvider } from "@/lib/theme-context";
 export const metadata: Metadata = {
   title: "FABLE — Smart Money Manager",
   description: "A clear, calm workspace for understanding your money.",
 };
-
-export default function RootLayout({
-  children,
-}: Readonly<{ children: React.ReactNode }>) {
-  return (
-    <html lang="en">
-      <body><CurrencyProvider>{children}</CurrencyProvider></body>
-    </html>
-  );
+const themeInit = `(function(){try{var p=localStorage.getItem("fable-theme-preference")||"system";var d=matchMedia("(prefers-color-scheme: dark)").matches;var t=p==="system"?(d?"dark":"light"):p;document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t;}catch(e){document.documentElement.dataset.theme="dark";}})();`;
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  return <html lang="en" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{__html:themeInit}} /></head><body><ThemeProvider><CurrencyProvider>{children}</CurrencyProvider></ThemeProvider></body></html>;
 }
