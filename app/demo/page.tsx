@@ -171,7 +171,7 @@ export default function Home() {
           <nav className="space-y-1">
             <Link onClick={()=>setSidebarOpen(false)} href="/demo" className="flex items-center gap-3 rounded-xl bg-[#52e0b5]/10 px-3 py-3 text-sm font-semibold text-[#72edc5]"><LayoutDashboard size={18}/> Overview</Link>
             <Link onClick={()=>setSidebarOpen(false)} href="/demo/transactions" className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-300 hover:bg-white/[0.05]"><ReceiptText size={18}/> Transactions</Link>
-            <Link onClick={()=>setSidebarOpen(false)} href="/demo/budgets" className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-300 hover:bg-white/[0.05]"><Wallet size={18}/> Budget Planner</Link>
+            <Link onClick={()=>setSidebarOpen(false)} href="/demo/budgets" className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-300 hover:bg-white/[0.05]"><ChartNoAxesCombined size={18}/> Budget Planner</Link>
             <Link onClick={()=>setSidebarOpen(false)} href="/demo/savings" className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-300 hover:bg-white/[0.05]"><Target size={18}/> Savings Goals</Link>
             <Link onClick={()=>setSidebarOpen(false)} href="/demo/trash" className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-300 hover:bg-white/[0.05]"><Trash2 size={18}/> Trash <span className="ml-auto rounded-md bg-white/[0.06] px-2 py-0.5 text-[10px] text-slate-500">Recovery</span></Link>
           </nav>
