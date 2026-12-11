@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { getSupabase } from "@/lib/supabase";
 import PageLoader from "./components/page-loader";
+import { useCurrency } from "@/lib/currency-context";
 import {
   ArrowDownLeft, ArrowUpRight, Bell, ChartNoAxesCombined, ChevronDown,
   CircleHelp, CreditCard, LayoutDashboard, Plus, Search, Settings2,
@@ -24,15 +25,13 @@ type Transaction = {
 };
 
 const STORAGE_KEY = "finora-transactions-v1";
-const money = (amount: number) => new Intl.NumberFormat("en-BD", {
-  style: "currency", currency: "BDT", maximumFractionDigits: 0,
-}).format(amount);
 const monthKey = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
 
 
 
 export default function Home() {
   const router = useRouter();
+  const { formatMoney } = useCurrency();
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [savingsGoals, setSavingsGoals] = useState<SavingsGoal[]>([]);
   const [savingsEntries, setSavingsEntries] = useState<SavingsEntry[]>([]);
@@ -181,10 +180,10 @@ export default function Home() {
   const todayLabel = now.toLocaleDateString("en", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
 
   const stats = [
-    { label: "Total balance", value: money(totals.balance), icon: Wallet, tone: "mint" },
-    { label: "Total income", value: money(totals.income), icon: ArrowDownLeft, tone: "blue" },
-    { label: "Total expenses", value: money(totals.expense), icon: ArrowUpRight, tone: "orange" },
-    { label: "Net cash flow", value: money(totals.balance), icon: Target, tone: "purple" },
+    { label: "Total balance", value: formatMoney(totals.balance), icon: Wallet, tone: "mint" },
+    { label: "Total income", value: formatMoney(totals.income), icon: ArrowDownLeft, tone: "blue" },
+    { label: "Total expenses", value: formatMoney(totals.expense), icon: ArrowUpRight, tone: "orange" },
+    { label: "Net cash flow", value: formatMoney(totals.balance), icon: Target, tone: "purple" },
   ];
 
   return (
@@ -255,7 +254,7 @@ export default function Home() {
             ) : (
               <div className="mt-7 flex h-48 items-end justify-between gap-2 sm:gap-4">
                 {monthlyFlow.map((item) => (
-                  <div key={item.month} className="flex h-full flex-1 flex-col items-center justify-end gap-2"><div className="flex h-[85%] w-full items-end justify-center gap-1"><div title={`Income: ${money(item.income)}`} style={{ height: `${item.income / maxFlow * 100}%`, minHeight: item.income ? "3px" : "0" }} className="w-2/5 rounded-t-md bg-[#52e0b5]" /><div title={`Expenses: ${money(item.expense)}`} style={{ height: `${item.expense / maxFlow * 100}%`, minHeight: item.expense ? "3px" : "0" }} className="w-2/5 rounded-t-md bg-[#6c8cff]" /></div><span className="text-[10px] text-slate-500">{item.month}</span></div>
+                  <div key={item.month} className="flex h-full flex-1 flex-col items-center justify-end gap-2"><div className="flex h-[85%] w-full items-end justify-center gap-1"><div title={`Income: ${formatMoney(item.income)}`} style={{ height: `${item.income / maxFlow * 100}%`, minHeight: item.income ? "3px" : "0" }} className="w-2/5 rounded-t-md bg-[#52e0b5]" /><div title={`Expenses: ${formatMoney(item.expense)}`} style={{ height: `${item.expense / maxFlow * 100}%`, minHeight: item.expense ? "3px" : "0" }} className="w-2/5 rounded-t-md bg-[#6c8cff]" /></div><span className="text-[10px] text-slate-500">{item.month}</span></div>
                 ))}
               </div>
             )}
@@ -264,15 +263,15 @@ export default function Home() {
 
           <div className="finora-card rounded-2xl p-5 sm:p-6">
             <div className="flex items-center justify-between"><div><h2 className="font-semibold">This month&apos;s expenses</h2><p className="mt-1 text-xs text-slate-500">Monthly spending breakdown</p></div><span className="text-xs text-slate-500">{now.toLocaleDateString("en", { month: "long" })}</span></div>
-            <div className="my-5"><strong className="text-3xl font-semibold">{ready ? money(monthlyExpenseSummary.total) : "—"}</strong><p className="mt-1 text-xs text-slate-500">Total expenses recorded this month</p>
+            <div className="my-5"><strong className="text-3xl font-semibold">{ready ? formatMoney(monthlyExpenseSummary.total) : "—"}</strong><p className="mt-1 text-xs text-slate-500">Total expenses recorded this month</p>
               {ready && monthlyExpenseSummary.change !== null && <p className={`mt-2 text-xs font-medium ${monthlyExpenseSummary.change > 0 ? "text-orange-300" : monthlyExpenseSummary.change < 0 ? "text-[#72edc5]" : "text-slate-400"}`}>{monthlyExpenseSummary.change > 0 ? "↑" : monthlyExpenseSummary.change < 0 ? "↓" : "→"} {Math.abs(monthlyExpenseSummary.change).toFixed(1)}% {monthlyExpenseSummary.change > 0 ? "more" : monthlyExpenseSummary.change < 0 ? "less" : "same"} than last month</p>}
               {ready && monthlyExpenseSummary.change === null && <p className="mt-2 text-xs text-slate-500">No previous-month expenses to compare</p>}
             </div>
             <div className="border-t border-white/[0.07] pt-4">
               <div className="mb-3 flex items-center justify-between"><p className="text-xs font-semibold text-slate-400">Spending by category</p><Link href="/transactions" className="text-[11px] font-semibold text-[#72edc5]">All expenses →</Link></div>
-              {!ready ? <p className="py-4 text-xs text-slate-500">Loading expense details…</p> : monthlyExpenseSummary.categories.length === 0 ? <p className="py-4 text-xs text-slate-500">No expenses recorded this month.</p> : <div className="space-y-3">{monthlyExpenseSummary.categories.slice(0, 4).map((item) => <div key={item.name}><div className="mb-1 flex items-center justify-between gap-2 text-xs"><span className="truncate text-slate-300">{item.name}</span><strong className="shrink-0">{money(item.amount)}</strong></div><div className="h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-[#6c8cff]" style={{ width: (item.amount / maxExpenseCategory * 100) + "%" }} /></div></div>)}</div>}
+              {!ready ? <p className="py-4 text-xs text-slate-500">Loading expense details…</p> : monthlyExpenseSummary.categories.length === 0 ? <p className="py-4 text-xs text-slate-500">No expenses recorded this month.</p> : <div className="space-y-3">{monthlyExpenseSummary.categories.slice(0, 4).map((item) => <div key={item.name}><div className="mb-1 flex items-center justify-between gap-2 text-xs"><span className="truncate text-slate-300">{item.name}</span><strong className="shrink-0">{formatMoney(item.amount)}</strong></div><div className="h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-[#6c8cff]" style={{ width: (item.amount / maxExpenseCategory * 100) + "%" }} /></div></div>)}</div>}
             </div>
-            {ready && monthlyExpenseSummary.recent.length > 0 && <div className="mt-4 border-t border-white/[0.07] pt-4"><p className="mb-2 text-xs font-semibold text-slate-400">Recent expenses</p><div className="space-y-2">{monthlyExpenseSummary.recent.map((item) => <div key={item.id} className="flex items-center justify-between gap-3 text-xs"><span className="min-w-0 truncate text-slate-400">{item.title} · {item.category}</span><strong className="shrink-0 text-slate-200">{money(item.amount)}</strong></div>)}</div></div>}
+            {ready && monthlyExpenseSummary.recent.length > 0 && <div className="mt-4 border-t border-white/[0.07] pt-4"><p className="mb-2 text-xs font-semibold text-slate-400">Recent expenses</p><div className="space-y-2">{monthlyExpenseSummary.recent.map((item) => <div key={item.id} className="flex items-center justify-between gap-3 text-xs"><span className="min-w-0 truncate text-slate-400">{item.title} · {item.category}</span><strong className="shrink-0 text-slate-200">{formatMoney(item.amount)}</strong></div>)}</div></div>}
             <Link href="/budgets" className="mt-4 inline-flex text-xs font-semibold text-[#72edc5]">Open Budget Planner →</Link>
           </div>
         </div>
@@ -284,16 +283,16 @@ export default function Home() {
               <div className="py-10 text-center"><Wallet className="mx-auto text-slate-600" size={26} /><p className="mt-3 text-sm text-slate-400">No transactions yet</p><Link href="/transactions" className="mt-3 inline-block text-xs font-semibold text-[#72edc5]">Add your first transaction</Link></div>
             ) : (
               <div className="space-y-1">
-                {recentTransactions.map((item) => <div key={item.id} className="flex items-center gap-3 rounded-xl px-2 py-3 hover:bg-white/[0.03]"><div className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl text-sm font-semibold ${item.kind === "income" ? "bg-[#52e0b5]/10 text-[#52e0b5]" : "bg-white/[0.05] text-slate-300"}`}>{item.title.slice(0, 1).toUpperCase()}</div><div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{item.title}</p><p className="mt-1 text-xs text-slate-500">{item.category} · {new Date(item.date + "T00:00:00").toLocaleDateString("en", { day: "numeric", month: "short", year: "numeric" })}</p></div><strong className={`whitespace-nowrap text-sm ${item.kind === "income" ? "text-[#52e0b5]" : "text-slate-200"}`}>{item.kind === "income" ? "+" : "−"} {money(item.amount)}</strong></div>)}
+                {recentTransactions.map((item) => <div key={item.id} className="flex items-center gap-3 rounded-xl px-2 py-3 hover:bg-white/[0.03]"><div className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl text-sm font-semibold ${item.kind === "income" ? "bg-[#52e0b5]/10 text-[#52e0b5]" : "bg-white/[0.05] text-slate-300"}`}>{item.title.slice(0, 1).toUpperCase()}</div><div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{item.title}</p><p className="mt-1 text-xs text-slate-500">{item.category} · {new Date(item.date + "T00:00:00").toLocaleDateString("en", { day: "numeric", month: "short", year: "numeric" })}</p></div><strong className={`whitespace-nowrap text-sm ${item.kind === "income" ? "text-[#52e0b5]" : "text-slate-200"}`}>{item.kind === "income" ? "+" : "−"} {formatMoney(item.amount)}</strong></div>)}
               </div>
             )}
           </div>
           <div className="finora-card rounded-2xl p-5 sm:p-6">
             <div className="mb-5 flex items-center justify-between"><div><h2 className="font-semibold">Savings overview</h2><p className="mt-1 text-xs text-slate-500">Your goals and latest activity</p></div><PiggyBank className="text-[#52e0b5]" size={20} /></div>
             {!savingsReady ? <div className="py-10 text-center text-sm text-slate-500">Loading savings summary…</div> : savingsSummary.goals.length === 0 ? <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-5"><Target className="text-[#52e0b5]" size={25} /><p className="mt-3 text-sm font-medium">No savings goals yet</p><p className="mt-2 text-xs leading-5 text-slate-500">Create a goal and add deposits to see your progress here.</p><Link href="/savings" className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#52e0b5] px-4 py-2.5 text-sm font-bold text-[#07151a]">Create savings goal <ArrowUpRight size={15}/></Link></div> : <>
-              <div className="grid grid-cols-2 gap-3"><div className="rounded-xl bg-[#52e0b5]/[0.07] p-3"><p className="text-[11px] text-slate-400">Total saved</p><p className="mt-1 text-lg font-semibold text-[#72edc5]">{money(savingsSummary.totalSaved)}</p></div><div className="rounded-xl bg-white/[0.04] p-3"><p className="text-[11px] text-slate-400">Total target</p><p className="mt-1 text-lg font-semibold">{money(savingsSummary.totalTarget)}</p></div></div>
-              <div className="mt-5 space-y-4">{savingsSummary.goals.slice(0,3).map((goal) => <div key={goal.id}><div className="mb-2 flex items-center justify-between gap-3"><span className="truncate text-sm font-medium">{goal.name}</span><span className="shrink-0 text-xs text-slate-400">{Math.round(goal.percent)}%</span></div><div className="h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-[#52e0b5] transition-all" style={{width: goal.percent + "%"}}/></div><div className="mt-1 flex justify-between text-[11px] text-slate-500"><span>{money(goal.saved)} saved</span><span>{money(goal.target_amount)} target</span></div></div>)}</div>
-              {savingsSummary.recent.length > 0 && <div className="mt-5 border-t border-white/[0.07] pt-4"><p className="mb-2 text-xs font-semibold text-slate-400">Recent savings activity</p><div className="space-y-2">{savingsSummary.recent.map((entry) => <div key={entry.id} className="flex items-center justify-between gap-3 text-xs"><span className="min-w-0 truncate text-slate-400">{savingsGoalNames.get(entry.goal_id) ?? "Savings goal"} · {new Date(entry.entry_date + "T00:00:00").toLocaleDateString("en", {day:"numeric",month:"short"})}</span><strong className={entry.entry_type === "deposit" ? "text-[#72edc5]" : "text-orange-200"}>{entry.entry_type === "deposit" ? "+" : "−"}{money(entry.amount)}</strong></div>)}</div></div>}
+              <div className="grid grid-cols-2 gap-3"><div className="rounded-xl bg-[#52e0b5]/[0.07] p-3"><p className="text-[11px] text-slate-400">Total saved</p><p className="mt-1 text-lg font-semibold text-[#72edc5]">{formatMoney(savingsSummary.totalSaved)}</p></div><div className="rounded-xl bg-white/[0.04] p-3"><p className="text-[11px] text-slate-400">Total target</p><p className="mt-1 text-lg font-semibold">{formatMoney(savingsSummary.totalTarget)}</p></div></div>
+              <div className="mt-5 space-y-4">{savingsSummary.goals.slice(0,3).map((goal) => <div key={goal.id}><div className="mb-2 flex items-center justify-between gap-3"><span className="truncate text-sm font-medium">{goal.name}</span><span className="shrink-0 text-xs text-slate-400">{Math.round(goal.percent)}%</span></div><div className="h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-[#52e0b5] transition-all" style={{width: goal.percent + "%"}}/></div><div className="mt-1 flex justify-between text-[11px] text-slate-500"><span>{formatMoney(goal.saved)} saved</span><span>{formatMoney(goal.target_amount)} target</span></div></div>)}</div>
+              {savingsSummary.recent.length > 0 && <div className="mt-5 border-t border-white/[0.07] pt-4"><p className="mb-2 text-xs font-semibold text-slate-400">Recent savings activity</p><div className="space-y-2">{savingsSummary.recent.map((entry) => <div key={entry.id} className="flex items-center justify-between gap-3 text-xs"><span className="min-w-0 truncate text-slate-400">{savingsGoalNames.get(entry.goal_id) ?? "Savings goal"} · {new Date(entry.entry_date + "T00:00:00").toLocaleDateString("en", {day:"numeric",month:"short"})}</span><strong className={entry.entry_type === "deposit" ? "text-[#72edc5]" : "text-orange-200"}>{entry.entry_type === "deposit" ? "+" : "−"}{formatMoney(entry.amount)}</strong></div>)}</div></div>}
               <Link href="/savings" className="mt-5 inline-flex items-center gap-2 text-xs font-semibold text-[#72edc5]">View full savings details <ArrowUpRight size={14}/></Link>
             </>}
           </div>
