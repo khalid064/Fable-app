@@ -73,13 +73,13 @@ export default function SettingsPage() {
       setBusy(false);
       return;
     }
+    setGlobalCurrency(currency as CurrencyCode);
     const { error: authError } = await supabase.auth.updateUser({
       data: { full_name: fullName.trim(), username },
     });
     if (authError) {
       setError("Profile saved, but account display details could not be refreshed: " + authError.message);
     } else {
-      setGlobalCurrency(currency as CurrencyCode);
       setMessage("Your settings have been saved.");
     }
     setBusy(false);
@@ -114,7 +114,7 @@ export default function SettingsPage() {
           <section className="finora-card rounded-2xl p-5 sm:p-6">
             <div className="mb-5 flex items-center gap-3"><Coins className="text-[#72edc5]" size={20}/><div><h2 className="font-semibold">Regional preferences</h2><p className="mt-1 text-xs text-slate-500">Choose the currency used for your money display.</p></div></div>
             <label className="block max-w-md text-xs text-slate-400">Display currency<select value={currency} onChange={e=>setCurrency(e.target.value)} className="mt-2 w-full rounded-xl border border-white/10 bg-[#0b1222] px-3 py-3 text-sm text-white outline-none focus:border-[#52e0b5]/60">{currencies.map(item=><option key={item.code} value={item.code}>{item.label}</option>)}</select></label>
-            <p className="mt-3 text-xs leading-5 text-slate-500">Your saved records remain stored in BDT. FABLE converts displayed amounts using the latest available daily reference rate. New amounts entered here are converted back to BDT before saving.</p>
+            <p className="mt-3 text-xs leading-5 text-slate-500">Your saved records remain stored in BDT. FABLE converts them using the latest daily reference rate (including older records). New amounts entered here are converted back to BDT before saving. These are indicative rates, not bank or payment quotes.</p>
           <p className="mt-2 text-[11px] leading-5 text-slate-500">{rateLoading ? "Loading exchange rates…" : rateError ? rateError : rateDate ? `Rate last updated: ${new Date(rateDate).toLocaleString()}` : "Using BDT as the base currency."} · Daily reference rates by <a href="https://github.com/fawazahmed0/exchange-api" target="_blank" rel="noreferrer" className="text-[#72edc5] underline">fawazahmed0 Exchange API</a>. Rates are indicative, not bank or payment quotes.</p>
           </section>
 
