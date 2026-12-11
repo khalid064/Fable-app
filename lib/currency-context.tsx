@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 import { getSupabase } from "@/lib/supabase";
 
 export type CurrencyCode = "BDT" | "USD" | "INR" | "EUR" | "GBP";
-type RatePayload = { result: string; base_code: string; time_last_update_utc: string; time_next_update_unix: number; rates: Record<string, number> };
+type DailyRates = { date: string; bdt: Record<string, number>; cachedAt?: number };
 type CurrencyContextValue = {
   currency: CurrencyCode;
   setCurrency: (code: CurrencyCode) => void;
@@ -14,11 +14,12 @@ type CurrencyContextValue = {
   symbol: string;
   rateDate: string;
   rateLoading: boolean;
+  rateReady: boolean;
   rateError: string;
 };
 
 const CurrencyContext = createContext<CurrencyContextValue | null>(null);
-const CACHE_KEY = "fable-fx-rates-bdt-v1";
+const CACHE_KEY = "fable-fx-rates-bdt-v2";
 const symbols: Record<CurrencyCode, string> = { BDT: "৳", USD: "$", INR: "₹", EUR: "€", GBP: "£" };
 const locales: Record<CurrencyCode, string> = { BDT: "en-BD", USD: "en-US", INR: "en-IN", EUR: "en-IE", GBP: "en-GB" };
 
@@ -32,6 +33,7 @@ export function CurrencyProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let active = true;
     async function initialize() {
+      let cached: DailyRates | null = null;
       try {
         const supabase = getSupabase();
         const { data: auth } = await supabase.auth.getUser();
@@ -41,37 +43,49 @@ export function CurrencyProvider({ children }: { children: ReactNode }) {
           if (active && saved && saved in symbols) setCurrencyState(saved);
         }
 
-        let cached: RatePayload | null = null;
         try {
           const raw = window.localStorage.getItem(CACHE_KEY);
-          if (raw) cached = JSON.parse(raw) as RatePayload;
+          if (raw) cached = JSON.parse(raw) as DailyRates;
         } catch { /* Ignore invalid browser cache. */ }
 
-        if (cached?.result === "success" && cached.base_code === "BDT" && cached.rates) {
+        if (cached?.bdt && cached.date) {
+          const cachedRates = Object.fromEntries(Object.entries(cached.bdt).map(([code, value]) => [code.toUpperCase(), value]));
           if (active) {
-            setRates({ ...cached.rates, BDT: 1 });
-            setRateDate(cached.time_last_update_utc || "");
+            setRates({ ...cachedRates, BDT: 1 });
+            setRateDate(cached.date);
           }
         }
 
-        const cacheFresh = Boolean(cached?.time_next_update_unix && cached.time_next_update_unix * 1000 > Date.now());
+        const cacheFresh = Boolean(cached?.cachedAt && Date.now() - cached.cachedAt < 24 * 60 * 60 * 1000);
         if (!cacheFresh) {
-          const response = await fetch("https://open.er-api.com/v6/latest/BDT");
-          if (!response.ok) throw new Error("Exchange-rate service is temporarily unavailable.");
-          const payload = await response.json() as RatePayload;
-          if (payload.result !== "success" || payload.base_code !== "BDT" || !payload.rates) throw new Error("A valid BDT exchange-rate response was not received.");
+          const urls = [
+            "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/bdt.min.json",
+            "https://latest.currency-api.pages.dev/v1/currencies/bdt.min.json",
+          ];
+          let latest: DailyRates | null = null;
+          for (const url of urls) {
+            try {
+              const response = await fetch(url);
+              if (!response.ok) continue;
+              const payload = await response.json() as DailyRates;
+              if (payload.date && payload.bdt && typeof payload.bdt.usd === "number") {
+                latest = payload;
+                break;
+              }
+            } catch { /* Try the fallback mirror. */ }
+          }
+          if (!latest) throw new Error("Exchange rates are temporarily unavailable. Please try again later.");
+          const fresh: DailyRates = { ...latest, cachedAt: Date.now() };
+          const freshRates = Object.fromEntries(Object.entries(fresh.bdt).map(([code, value]) => [code.toUpperCase(), value]));
           if (active) {
-            setRates({ ...payload.rates, BDT: 1 });
-            setRateDate(payload.time_last_update_utc || "");
+            setRates({ ...freshRates, BDT: 1 });
+            setRateDate(fresh.date);
             setRateError("");
           }
-          try { window.localStorage.setItem(CACHE_KEY, JSON.stringify(payload)); } catch { /* Cache is optional. */ }
+          try { window.localStorage.setItem(CACHE_KEY, JSON.stringify(fresh)); } catch { /* Cache is optional. */ }
         }
       } catch (error) {
-        if (active) {
-          setRateError(error instanceof Error ? error.message : "Exchange rates could not be loaded.");
-          if (!rateDate) setRates({ BDT: 1 });
-        }
+        if (active) setRateError(error instanceof Error ? error.message : "Exchange rates could not be loaded.");
       } finally {
         if (active) setRateLoading(false);
       }
@@ -82,8 +96,9 @@ export function CurrencyProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<CurrencyContextValue>(() => {
     const rate = rates[currency];
-    const fromBase = (amount: number) => currency === "BDT" ? amount : typeof rate === "number" && rate > 0 ? amount * rate : Number.NaN;
-    const toBase = (amount: number) => currency === "BDT" ? amount : typeof rate === "number" && rate > 0 ? amount / rate : Number.NaN;
+    const rateReady = currency === "BDT" || (typeof rate === "number" && rate > 0);
+    const fromBase = (amount: number) => currency === "BDT" ? amount : rateReady ? amount * rate : Number.NaN;
+    const toBase = (amount: number) => currency === "BDT" ? amount : rateReady ? amount / rate : Number.NaN;
     const formatMoney = (amount: number) => {
       const converted = fromBase(amount);
       if (!Number.isFinite(converted)) return "Rate unavailable";
@@ -91,7 +106,7 @@ export function CurrencyProvider({ children }: { children: ReactNode }) {
         style: "currency", currency, maximumFractionDigits: currency === "BDT" ? 0 : 2,
       }).format(converted);
     };
-    return { currency, setCurrency: setCurrencyState, formatMoney, fromBase, toBase, symbol: symbols[currency], rateDate, rateLoading, rateError };
+    return { currency, setCurrency: setCurrencyState, formatMoney, fromBase, toBase, symbol: symbols[currency], rateDate, rateLoading, rateReady, rateError };
   }, [currency, rates, rateDate, rateLoading, rateError]);
 
   return <CurrencyContext.Provider value={value}>{children}</CurrencyContext.Provider>;
