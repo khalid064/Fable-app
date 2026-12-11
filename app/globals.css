@@ -172,3 +172,34 @@ button:focus-visible, a:focus-visible, input:focus-visible {
     transition: none !important;
   }
 }
+
+
+/* FABLE appearance themes */
+html[data-theme="dark"] { color-scheme:dark; --background:#090e1b; --text:#f4f7ff; }
+html[data-theme="light"] { color-scheme:light; --background:#f3f6fb; --text:#172033; }
+html[data-theme="light"], html[data-theme="light"] body { background-color:#f3f6fb; color:#172033; }
+html[data-theme="light"] body { background:radial-gradient(circle at 82% 0%,rgba(16,185,129,.07),transparent 28rem),radial-gradient(circle at 0% 35%,rgba(99,102,241,.045),transparent 25rem),#f3f6fb; }
+html[data-theme="light"] .finora-card { border-color:rgba(51,65,85,.13); background:linear-gradient(145deg,#fff,#f8fafc); box-shadow:0 12px 34px rgba(30,41,59,.07); }
+html[data-theme="light"] [class~="text-white"] { color:#172033 !important; }
+html[data-theme="light"] [class~="text-slate-200"] { color:#334155 !important; }
+html[data-theme="light"] [class~="text-slate-300"] { color:#475569 !important; }
+html[data-theme="light"] [class~="text-slate-400"], html[data-theme="light"] [class~="text-slate-500"] { color:#64748b !important; }
+html[data-theme="light"] [class~="text-slate-600"] { color:#718096 !important; }
+html[data-theme="light"] [class~="bg-[#0b1222]"], html[data-theme="light"] [class~="bg-[#090e1b]"], html[data-theme="light"] [class~="bg-[#111a2e]"] { background-color:#fff !important; }
+html[data-theme="light"] [class~="bg-white/[0.03]"], html[data-theme="light"] [class~="bg-white/[0.04]"], html[data-theme="light"] [class~="bg-white/[0.05]"] { background-color:rgba(15,23,42,.035) !important; }
+html[data-theme="light"] [class~="border-white/10"], html[data-theme="light"] [class~="border-white/5"] { border-color:rgba(51,65,85,.16) !important; }
+html[data-theme="light"] input, html[data-theme="light"] textarea, html[data-theme="light"] select { color:#172033; background-color:#fff; border-color:rgba(51,65,85,.2); }
+html[data-theme="light"] input::placeholder, html[data-theme="light"] textarea::placeholder { color:#94a3b8; }
+html[data-theme="light"] option { color:#172033; background:#fff; }
+html[data-theme="light"] .finora-loading-screen { background:radial-gradient(ellipse at 50% 0%,rgba(16,185,129,.08),transparent 30rem),#f3f6fb; }
+html[data-theme="light"] .finora-loading-copy h1, html[data-theme="light"] .finora-loading-header .text-white { color:#172033 !important; }
+html[data-theme="light"] .finora-preview { background:linear-gradient(145deg,#fff,#f8fafc); border-color:rgba(51,65,85,.13); box-shadow:0 14px 40px rgba(30,41,59,.08); }
+html[data-theme="light"] .finora-preview-card, html[data-theme="light"] .finora-preview-chart { background:rgba(15,23,42,.025); border-color:rgba(51,65,85,.1); }
+html[data-theme="light"] .finora-skeleton { background:rgba(15,23,42,.09); }
+html[data-theme="light"] .finora-loading-status { color:#475569; }
+html[data-theme="light"] .finora-loading-footnote { color:#94a3b8; }
+@media(min-width:1024px) {
+ html[data-theme="light"] main.min-h-screen.lg\\:flex > aside { border-right-color:rgba(51,65,85,.12); background:linear-gradient(180deg,#fff,#f8fafc); box-shadow:8px 0 28px rgba(30,41,59,.045); }
+ html[data-theme="light"] main.min-h-screen.lg\\:flex > aside nav a:hover { color:#047857; }
+ html[data-theme="light"] main.min-h-screen.lg\\:flex > section header { border-bottom-color:rgba(51,65,85,.1); }
+}
