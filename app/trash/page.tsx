@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, Trash2, RotateCcw, Wallet, PiggyBank, ArrowDownLeft, ArrowUpRight, ShieldCheck } from "lucide-react";
 import { getSupabase } from "@/lib/supabase";
 import PageLoader from "../components/page-loader";
+import { useCurrency } from "@/lib/currency-context";
 
 type TrashKind = "transaction" | "budget" | "goal";
 type TrashItem = {
@@ -17,12 +18,10 @@ type TrashItem = {
   deletedAt: string;
 };
 
-const money = (amount: number) => new Intl.NumberFormat("en-BD", {
-  style: "currency", currency: "BDT", maximumFractionDigits: 0,
-}).format(amount);
 
 export default function TrashPage() {
   const router = useRouter();
+  const { formatMoney } = useCurrency();
   const [userId, setUserId] = useState("");
   const [items, setItems] = useState<TrashItem[]>([]);
   const [ready, setReady] = useState(false);
@@ -189,7 +188,7 @@ export default function TrashPage() {
           {visible.map((item) => <article key={item.kind + item.id} className="flex flex-wrap items-center gap-3 p-4 sm:p-5">
             <div className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${item.kind === "transaction" ? "bg-blue-400/10 text-blue-200" : item.kind === "budget" ? "bg-orange-400/10 text-orange-200" : "bg-[#52e0b5]/10 text-[#72edc5]"}`}>{item.kind === "transaction" ? <ArrowUpRight size={18}/> : item.kind === "budget" ? <Wallet size={18}/> : <PiggyBank size={18}/>}</div>
             <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{item.title}</p><p className="mt-1 text-xs text-slate-500">{item.subtitle} · Deleted {new Date(item.deletedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</p></div>
-            <div className="text-right"><p className="text-sm font-semibold">{money(item.amount)}</p><p className="text-[10px] uppercase tracking-wider text-slate-500">{item.kind === "goal" ? "Target" : item.kind}</p></div>
+            <div className="text-right"><p className="text-sm font-semibold">{formatMoney(item.amount)}</p><p className="text-[10px] uppercase tracking-wider text-slate-500">{item.kind === "goal" ? "Target" : item.kind}</p></div>
             <div className="flex gap-2"><button disabled={busy} onClick={() => restoreItem(item)} className="rounded-xl border border-[#52e0b5]/20 px-3 py-2 text-xs font-semibold text-[#72edc5] disabled:opacity-40">Restore</button><button disabled={busy} onClick={() => { setPendingDelete(item); setDeletePhrase(""); }} className="rounded-xl border border-red-400/20 px-3 py-2 text-xs text-red-300 disabled:opacity-40">Delete permanently</button></div>
           </article>)}
         </section>}
