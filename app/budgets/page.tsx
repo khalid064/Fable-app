@@ -86,7 +86,7 @@ export default function BudgetsPage() {
   const monthLabel=new Date(Number(month.slice(0,4)),Number(month.slice(5,7))-1,1).toLocaleDateString("en",{month:"long",year:"numeric"});
 
   function openNew(){setEditingId(null);setCategoryId(categories.find(c=>!budgets.some(b=>b.category_id===c.id))?.id??categories[0]?.id??"");setAmount("");setShowForm(true);}
-  function openEdit(b:Budget){setEditingId(b.id);setCategoryId(b.category_id??"");setAmount(String(fromBase(b.amount)));setShowForm(true);}
+  function openEdit(b:Budget){if(!rateReady)return;setEditingId(b.id);setCategoryId(b.category_id??"");setAmount(String(fromBase(b.amount)));setShowForm(true);}
   function closeForm(){setShowForm(false);setEditingId(null);setAmount("");}
   async function saveBudget(event:FormEvent<HTMLFormElement>){
     event.preventDefault();setError("");
