@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, Check, CircleUserRound, Coins, Save, ShieldCheck, Wallet } from "lucide-react";
 import { getSupabase } from "@/lib/supabase";
 import PageLoader from "../components/page-loader";
+import { useCurrency, type CurrencyCode } from "@/lib/currency-context";
 
 const currencies = [
   { code: "BDT", label: "Bangladeshi Taka (৳)" },
@@ -17,6 +18,7 @@ const currencies = [
 
 export default function SettingsPage() {
   const router = useRouter();
+  const { setCurrency: setGlobalCurrency, rateDate, rateLoading, rateError } = useCurrency();
   const [userId, setUserId] = useState("");
   const [email, setEmail] = useState("");
   const [username, setUsername] = useState("");
@@ -77,6 +79,7 @@ export default function SettingsPage() {
     if (authError) {
       setError("Profile saved, but account display details could not be refreshed: " + authError.message);
     } else {
+      setGlobalCurrency(currency as CurrencyCode);
       setMessage("Your settings have been saved.");
     }
     setBusy(false);
@@ -111,7 +114,8 @@ export default function SettingsPage() {
           <section className="finora-card rounded-2xl p-5 sm:p-6">
             <div className="mb-5 flex items-center gap-3"><Coins className="text-[#72edc5]" size={20}/><div><h2 className="font-semibold">Regional preferences</h2><p className="mt-1 text-xs text-slate-500">Choose the currency used for your money display.</p></div></div>
             <label className="block max-w-md text-xs text-slate-400">Display currency<select value={currency} onChange={e=>setCurrency(e.target.value)} className="mt-2 w-full rounded-xl border border-white/10 bg-[#0b1222] px-3 py-3 text-sm text-white outline-none focus:border-[#52e0b5]/60">{currencies.map(item=><option key={item.code} value={item.code}>{item.label}</option>)}</select></label>
-            <p className="mt-3 text-xs leading-5 text-slate-500">Changing this preference does not convert or change the amounts already saved in your records.</p>
+            <p className="mt-3 text-xs leading-5 text-slate-500">Your saved records remain stored in BDT. FABLE converts displayed amounts using the latest available daily reference rate. New amounts entered here are converted back to BDT before saving.</p>
+          <p className="mt-2 text-[11px] leading-5 text-slate-500">{rateLoading ? "Loading exchange rates…" : rateError ? rateError : rateDate ? `Rate last updated: ${new Date(rateDate).toLocaleString()}` : "Using BDT as the base currency."} · Rates By <a href="https://www.exchangerate-api.com" target="_blank" rel="noreferrer" className="text-[#72edc5] underline">Exchange Rate API</a></p>
           </section>
 
           <section className="finora-card flex items-start gap-3 rounded-2xl p-5 sm:p-6">
