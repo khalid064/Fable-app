@@ -245,8 +245,7 @@ html[data-theme="light"] [class*="text-fuchsia-300"] {
 /* Budget planner: stronger hierarchy and readable supporting copy. */
 html[data-theme="light"] main h1,
 html[data-theme="light"] main h2,
-html[data-theme="light"] main h3,
-html[data-theme="light"] main [class*="font-semibold"] {
+html[data-theme="light"] main h3 {
   color: #172033;
 }
 html[data-theme="light"] main p[class*="text-slate-500"],
