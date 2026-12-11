@@ -1,5 +1,7 @@
 "use client";
 
+import AppNavigation from "../components/app-navigation";
+
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -158,7 +160,8 @@ export default function Home() {
   ];
 
   return (
-    <main className="min-h-screen lg:flex">
+    <main className="min-h-screen lg:flex lg:pl-24">
+      <AppNavigation />
       {(!ready || !savingsReady) && <PageLoader />}
       <div className={`fixed inset-0 z-[100] transition ${sidebarOpen ? "visible" : "invisible"}`} aria-hidden={!sidebarOpen}>
         <button aria-label="Close navigation" onClick={()=>setSidebarOpen(false)} className={`absolute inset-0 bg-slate-950/70 backdrop-blur-sm transition-opacity ${sidebarOpen ? "opacity-100" : "opacity-0"}`} />
