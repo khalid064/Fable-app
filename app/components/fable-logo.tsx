@@ -12,30 +12,24 @@ export default function FableLogo({ size = 28, className = "" }: FableLogoProps)
       className={className}
       role="img"
       aria-label="FABLE"
+      xmlns="http://www.w3.org/2000/svg"
     >
-      <defs>
-        <linearGradient id="fable-f-stroke" x1="20" y1="15" x2="78" y2="88" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#55E6B5" />
-          <stop offset="1" stopColor="#087F70" />
-        </linearGradient>
-      </defs>
-
-      {/* A complete, unmistakable F monogram */}
+      {/* Solid-color monogram avoids SVG gradient ID conflicts across repeated logos. */}
       <path
-        d="M28 85V20H77M28 49H64"
-        stroke="url(#fable-f-stroke)"
-        strokeWidth="14"
+        d="M27 86V19H76M27 50H64"
+        stroke="#20B88A"
+        strokeWidth="15"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
 
-      {/* Leaf detail grows from the upper arm of the F */}
+      {/* Leaf accent attached to the top arm of the F. */}
       <path
-        d="M66 20C69 8 81 4 92 9C89 21 80 29 66 20Z"
+        d="M65 20C68 8 81 4 93 9C90 22 80 29 65 20Z"
         fill="#35C99A"
       />
       <path
-        d="M69 20C75 16 81 13 88 11"
+        d="M69 20C76 16 83 12 89 11"
         stroke="#E4FFF5"
         strokeWidth="2.8"
         strokeLinecap="round"
