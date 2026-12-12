@@ -5,9 +5,9 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
-  ArrowDownLeft, ArrowLeft, ArrowUpRight, CalendarDays, Check, ChevronDown,
-  Download, LineChart as LineChartIcon, PieChart as PieChartIcon, Share2,
-  Sparkles, TrendingDown, TrendingUp, Wallet, Target, ReceiptText, Plus,
+  ArrowDownLeft, ArrowLeft, CalendarDays, Download,
+  LineChart as LineChartIcon, PieChart as PieChartIcon, Share2,
+  Sparkles, Wallet, Target, Plus,
 } from "lucide-react";
 import {
   CartesianGrid, Cell, Line, LineChart, Pie, PieChart, ResponsiveContainer,
