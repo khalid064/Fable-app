@@ -4,7 +4,8 @@ import { FormEvent, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getSupabase } from "@/lib/supabase";
-import { ArrowRight, Check, Eye, EyeOff, LockKeyhole, Mail, UserRound, Wallet } from "lucide-react";
+import FableLogo from "../components/fable-logo";
+import { ArrowRight, Check, Eye, EyeOff, LockKeyhole, Mail, UserRound } from "lucide-react";
 
 export default function SignupPage() {
   const router = useRouter();
@@ -55,7 +56,7 @@ export default function SignupPage() {
     <main className="fable-auth-page fable-signup-page">
       <div className="fable-auth-glow fable-auth-glow-a"/><div className="fable-auth-glow fable-auth-glow-b"/>
       <section className="fable-auth-shell fable-auth-shell-signup">
-        <Link href="/login" className="fable-auth-brand"><span className="fable-auth-mark"><Wallet size={23}/></span><span><strong>FABLE</strong><small>SMART MONEY MANAGER</small></span></Link>
+        <Link href="/login" className="fable-auth-brand"><span className="fable-auth-mark"><FableLogo size={30}/></span><span><strong>FABLE</strong><small>SMART MONEY MANAGER</small></span></Link>
         <div className="fable-auth-heading"><span className="fable-auth-kicker">আর্থিক ব্যবস্থাপনায় নতুন শুরু</span><h1>অ্যাকাউন্ট তৈরি করুন <span>✨</span></h1><p>আয়-ব্যয় হিসাব, Savings ও আর্থিক অগ্রগতি পরিচালনা করুন FABLE-এর সঙ্গে।</p></div>
         <form onSubmit={submit} className="fable-auth-form">
           <label className="fable-auth-label">Full Name<span className="fable-auth-input-wrap"><UserRound size={18}/><input required autoComplete="name" value={name} onChange={e=>setName(e.target.value)} placeholder="আপনার পুরো নাম"/></span></label>
