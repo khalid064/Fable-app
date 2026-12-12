@@ -674,3 +674,137 @@ html[data-theme="light"] .fable-auth-biometric strong,html[data-theme="light"] .
 html[data-theme="light"] .fable-auth-footnote,html[data-theme="light"] .fable-auth-divider{color:#718096}
 @media(max-width:480px){.fable-auth-page{align-items:flex-start;padding:18px 12px}.fable-auth-shell{margin:auto 0;padding:23px 19px;border-radius:23px}.fable-auth-shell-signup{padding-top:21px;padding-bottom:20px}.fable-auth-heading{margin:23px 0 20px}.fable-auth-heading h1{font-size:26px}.fable-auth-form{gap:13px}.fable-auth-input-wrap{min-height:47px}}
 @media(prefers-reduced-motion:reduce){.fable-auth-input-wrap,.fable-auth-primary{transition:none}}
+
+
+/* FABLE global theme contrast normalization
+   Reconcile Tailwind utility colors and fixed hex colors with the active theme.
+   Semantic accent colors remain intact; only foreground/surface neutrals are remapped. */
+html[data-theme="light"] {
+  --background: #f3f6fb;
+  --surface: #ffffff;
+  --text: #172033;
+  --muted: #64748b;
+  --line: rgba(51,65,85,.14);
+}
+html[data-theme="dark"] {
+  --background: #090e1b;
+  --surface: #111d30;
+  --text: #edf3fc;
+  --muted: #91a1b8;
+  --line: rgba(148,163,184,.16);
+}
+
+/* Light theme: dark-mode neutral text must remain readable on light surfaces. */
+html[data-theme="light"] [class*="text-gray-100"],
+html[data-theme="light"] [class*="text-gray-200"],
+html[data-theme="light"] [class*="text-slate-100"],
+html[data-theme="light"] [class*="text-slate-200"],
+html[data-theme="light"] [class*="text-[#f4f7ff]"],
+html[data-theme="light"] [class*="text-[#f5f9ff]"],
+html[data-theme="light"] [class*="text-[#edf5ff]"],
+html[data-theme="light"] [class*="text-[#e8eef8]"],
+html[data-theme="light"] [class*="text-[#dbe5f3]"],
+html[data-theme="light"] [class*="text-[#c5d1df]"] {
+  color: #263449 !important;
+}
+html[data-theme="light"] [class*="text-[#98a8bd]"],
+html[data-theme="light"] [class*="text-[#91a1b7]"],
+html[data-theme="light"] [class*="text-[#8da3ba]"],
+html[data-theme="light"] [class*="text-[#8294aa]"],
+html[data-theme="light"] [class*="text-[#7f91a8]"],
+html[data-theme="light"] [class*="text-[#718096]"] {
+  color: #64748b !important;
+}
+html[data-theme="light"] [class*="bg-gray-900"],
+html[data-theme="light"] [class*="bg-gray-800"],
+html[data-theme="light"] [class*="bg-slate-950"],
+html[data-theme="light"] [class*="bg-slate-900"],
+html[data-theme="light"] [class*="bg-slate-800"],
+html[data-theme="light"] [class*="bg-[#090e1b]"],
+html[data-theme="light"] [class*="bg-[#0b1222]"],
+html[data-theme="light"] [class*="bg-[#111a2e]"] {
+  background-color: #ffffff !important;
+}
+html[data-theme="light"] [class*="border-gray-800"],
+html[data-theme="light"] [class*="border-slate-800"],
+html[data-theme="light"] [class*="border-slate-700"],
+html[data-theme="light"] [class*="border-white/"] {
+  border-color: rgba(51,65,85,.15) !important;
+}
+html[data-theme="light"] input,
+html[data-theme="light"] textarea,
+html[data-theme="light"] select {
+  color: #172033;
+}
+html[data-theme="light"] input::placeholder,
+html[data-theme="light"] textarea::placeholder {
+  color: #94a3b8;
+}
+
+/* Dark theme: light-mode neutral text and white cards must adapt to dark surfaces. */
+html[data-theme="dark"] [class*="text-gray-950"],
+html[data-theme="dark"] [class*="text-gray-900"],
+html[data-theme="dark"] [class*="text-gray-800"],
+html[data-theme="dark"] [class*="text-gray-700"],
+html[data-theme="dark"] [class*="text-slate-950"],
+html[data-theme="dark"] [class*="text-slate-900"],
+html[data-theme="dark"] [class*="text-slate-800"],
+html[data-theme="dark"] [class*="text-slate-700"],
+html[data-theme="dark"] [class*="text-[#172033]"],
+html[data-theme="dark"] [class*="text-[#263449]"],
+html[data-theme="dark"] [class*="text-[#334155]"],
+html[data-theme="dark"] [class*="text-[#475569]"] {
+  color: #e5edf8 !important;
+}
+html[data-theme="dark"] [class*="text-gray-600"],
+html[data-theme="dark"] [class*="text-gray-500"],
+html[data-theme="dark"] [class*="text-slate-600"],
+html[data-theme="dark"] [class*="text-slate-500"],
+html[data-theme="dark"] [class*="text-slate-400"],
+html[data-theme="dark"] [class*="text-[#64748b]"],
+html[data-theme="dark"] [class*="text-[#718096]"] {
+  color: #9aabc1 !important;
+}
+html[data-theme="dark"] [class*="bg-white"],
+html[data-theme="dark"] [class*="bg-gray-50"],
+html[data-theme="dark"] [class*="bg-gray-100"],
+html[data-theme="dark"] [class*="bg-slate-50"],
+html[data-theme="dark"] [class*="bg-slate-100"],
+html[data-theme="dark"] [class*="bg-[#ffffff]"],
+html[data-theme="dark"] [class*="bg-[#fff]"] {
+  background-color: #111d30 !important;
+}
+html[data-theme="dark"] [class*="border-gray-100"],
+html[data-theme="dark"] [class*="border-gray-200"],
+html[data-theme="dark"] [class*="border-slate-100"],
+html[data-theme="dark"] [class*="border-slate-200"],
+html[data-theme="dark"] [class*="border-gray-300"] {
+  border-color: rgba(148,163,184,.17) !important;
+}
+html[data-theme="dark"] input,
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] select {
+  color: #edf3fc;
+  background-color: #0d192b;
+  border-color: rgba(148,163,184,.22);
+}
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+  color: #8293aa;
+}
+html[data-theme="dark"] option {
+  color: #edf3fc;
+  background: #111d30;
+}
+
+/* Keep labels and headings legible even when a page uses inline neutral colors. */
+html[data-theme="light"] main [class*="text-white"],
+html[data-theme="light"] main [class*="text-slate-100"],
+html[data-theme="light"] main [class*="text-slate-200"] {
+  color: #263449 !important;
+}
+html[data-theme="dark"] main [class*="text-black"],
+html[data-theme="dark"] main [class*="text-slate-900"],
+html[data-theme="dark"] main [class*="text-slate-800"] {
+  color: #e5edf8 !important;
+}
