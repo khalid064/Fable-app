@@ -11,7 +11,7 @@ import { useCurrency } from "@/lib/currency-context";
 import {
   ArrowDownLeft, ArrowUpRight, Bell, ChartNoAxesCombined, ChevronDown,
   CircleHelp, LayoutDashboard, Plus, ReceiptText, Search, Settings2,
-  ShieldCheck, Sparkles, Target, Wallet, PiggyBank, Menu, X, Trash2, LogOut, Eye, EyeOff,
+  ShieldCheck, Sparkles, Target, Wallet, PiggyBank, Menu, X, Trash2, LogOut, Eye, EyeOff, CalendarDays, ChevronRight,
 } from "lucide-react";
 
 type SavingsGoal = { id: string; name: string; target_amount: number };
