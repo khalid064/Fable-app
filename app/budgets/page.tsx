@@ -14,7 +14,7 @@ type বিভাগ = { id: string; name: string };
 type Budget = { id: string; category_id: string | null; amount: number; budget_month: string; deleted_at: string | null };
 type ব্যয় = { category_id: string | null; amount: number; transaction_date: string };
 const monthStart = (value: string) => value + "-01";
-const currentMonth = () => { const d = new তারিখ(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`; };
+const currentMonth = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`; };
 
 export default function BudgetsPage() {
   const router = useRouter();
@@ -117,7 +117,7 @@ export default function BudgetsPage() {
   }
   async function moveBudgetToTrash(){
     if(!deleteTarget || deletePhrase !== "DELETE") return;
-    const {error}=await getSupabase().from("budgets").update({deleted_at:new তারিখ().toISOString()}).eq("id",deleteTarget.id).eq("user_id",userId);
+    const {error}=await getSupabase().from("budgets").update({deleted_at:new Date().toISOString()}).eq("id",deleteTarget.id).eq("user_id",userId);
     if(error)setError(error.message);else {setDeleteTarget(null);setDeletePhrase("");await loadData(month);}
   }
   async function restoreBudget(id:string){
