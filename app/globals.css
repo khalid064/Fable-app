@@ -956,7 +956,7 @@ html[data-theme="light"] .fable-analytics .fable-analytics-card [class*="text-sl
 }
 
 
-/* FABLE quick-add: clean raised emerald tile, without any outer ring or thick border. */
+/* FABLE quick-add: minimal emerald rounded-square, no outer border or glow ring. */
 .fable-mobile-nav-item.fable-quick-add,
 .fable-mobile-nav-item.fable-quick-add:focus,
 .fable-mobile-nav-item.fable-quick-add:focus-visible {
@@ -973,33 +973,32 @@ html[data-theme="light"] .fable-analytics .fable-analytics-card [class*="text-sl
     gap: 2px;
     color: #087b5d;
     font-size: 9px;
-    font-weight: 800;
+    font-weight: 700;
     transform: translateY(-13px);
   }
   .fable-quick-add-icon {
     display: grid;
-    width: 50px;
-    height: 50px;
+    width: 56px;
+    height: 56px;
     place-items: center;
     border: 0;
-    border-radius: 17px;
-    background: linear-gradient(145deg, #19c99a 0%, #078566 100%);
+    border-radius: 18px;
+    background: #07966f;
     color: #ffffff;
-    box-shadow: 0 7px 16px rgba(5, 150, 105, .22);
-    transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+    box-shadow: 0 5px 12px rgba(15, 23, 42, .12);
+    transition: transform .18s ease, background-color .18s ease;
   }
   .fable-quick-add-icon::before { content: none; }
-  .fable-quick-add-icon svg { width: 25px; height: 25px; stroke-width: 2.7; }
+  .fable-quick-add-icon svg { width: 25px; height: 25px; stroke-width: 2.5; }
   .fable-quick-add:active .fable-quick-add-icon {
-    transform: scale(.92);
-    box-shadow: 0 3px 8px rgba(5, 150, 105, .18);
-    filter: brightness(.96);
+    transform: scale(.94);
+    background: #07835f;
   }
   html[data-theme="dark"] .fable-quick-add-icon {
     border: 0;
-    background: linear-gradient(145deg, #29d5a7 0%, #087e68 100%);
+    background: #0a9873;
     color: #ffffff;
-    box-shadow: 0 7px 17px rgba(0, 0, 0, .3);
+    box-shadow: 0 5px 12px rgba(0, 0, 0, .22);
   }
   html[data-theme="dark"] .fable-mobile-nav-item.fable-quick-add { color: #8af0d0; }
 }
