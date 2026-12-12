@@ -90,7 +90,7 @@ export default function SettingsPage() {
       } catch {}
       if (active) setReady(true);
     }
-    load().catch((e) => { if (active) { setError(e instanceof Error ? e.message : "অ্যাকাউন্ট সেটিংস লোড করা যায়নি।"); setReady(true); } });
+    load().catch((e) => { if (active) { setError(e instanceof Error ? e.message : "অ্যাকাউন্ট Settings লোড করা যায়নি।"); setReady(true); } });
     return () => { active = false; };
   }, [router]);
 
@@ -160,7 +160,7 @@ export default function SettingsPage() {
       <header className="mb-5 flex items-center gap-3">
         <Link href="/" aria-label="ড্যাশবোর্ডে ফিরে যান" className="grid h-9 w-9 place-items-center rounded-xl bg-white text-slate-600 shadow-sm"><ArrowLeft size={18}/></Link>
         <div className="min-w-0 flex-1"><h1 className="text-[20px] font-bold tracking-tight text-slate-900">Settings &amp; Profile</h1><p className="text-[10px] font-semibold tracking-[.15em] text-slate-400">FABLE SMART MONEY MANAGER</p></div>
-        <button type="button" onClick={() => setEditName(v => !v)} className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm">{editName ? "বাতিল" : "সম্পাদনা"}</button>
+        <button type="button" onClick={() => setEditName(v => !v)} className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm">{editName ? "Cancel" : "Edit"}</button>
       </header>
 
       {error && <div role="alert" className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700">{error}</div>}
@@ -185,32 +185,32 @@ export default function SettingsPage() {
         </div>
       </section>
 
-      <Section title="অ্যাকাউন্ট ও নিরাপত্তা">
-        <Row icon={UserRound} title="ব্যক্তিগত তথ্য" subtitle="আপনার প্রদর্শিত নাম ও অ্যাকাউন্টের তথ্য আপডেট করুন" onClick={() => setEditName(v => !v)}/>
-        <Row icon={LockKeyhole} title="পাসওয়ার্ড ও সাইন-ইন নিরাপত্তা" subtitle="নিরাপদ পাসওয়ার্ড রিসেট লিংক পাঠান" onClick={resetPassword}/>
+      <Section title="Account & Security">
+        <Row icon={UserRound} title="Personal Information" subtitle="আপনার প্রদর্শিত নাম ও অ্যাকাউন্টের তথ্য আপডেট করুন" onClick={() => setEditName(v => !v)}/>
+        <Row icon={LockKeyhole} title="Password & Sign-in Security" subtitle="নিরাপদ পাসওয়ার্ড রিসেট লিংক পাঠান" onClick={resetPassword}/>
         <Row icon={ShieldCheck} title="বায়োমেট্রিক ও দ্বি-স্তর নিরাপত্তা" subtitle="অতিরিক্ত সুরক্ষা · এখনো চালু হয়নি" right={<span className="rounded-full bg-slate-100 px-2 py-1 text-[9px] font-semibold text-slate-400">Coming soon</span>}/>
-        <Row icon={Bell} title="নোটিফিকেশন পছন্দ" subtitle="সতর্কতা, দৈনিক সারাংশ ও মাসিক প্রতিবেদন"/>
+        <Row icon={Bell} title="Notification Preferences" subtitle="সতর্কতা, দৈনিক সারাংশ ও মাসিক প্রতিবেদন"/>
         <div className="space-y-0 border-t border-slate-100 bg-slate-50/60 px-4">
           {([["alerts","লেনদেনের সতর্কতা"],["digest","দৈনিক সারাংশ"],["reports","মাসিক প্রতিবেদন"]] as const).map(([key,label])=><div key={key} className="flex min-h-11 items-center justify-between gap-3 border-b border-slate-100 last:border-0"><span className="text-xs text-slate-600">{label}</span><Toggle label={label} checked={notifications[key]} onChange={v=>updateNotifications({...notifications,[key]:v})}/></div>)}
           <p className="py-2 text-[10px] text-slate-400">Preferences are saved on this device. Push/email delivery controls are not connected yet.</p>
         </div>
       </Section>
 
-      <Section title="পছন্দসমূহ">
-        <Row icon={Globe2} title="মুদ্রা ও ভাষা" subtitle="বাংলা · ডিফল্ট অ্যাপ ভাষা" right={<select aria-label="Currency" value={currency} onChange={e=>{setCurrency(e.target.value as CurrencyCode);}} className="max-w-[145px] rounded-lg border-0 bg-slate-50 py-2 pl-2 pr-1 text-right text-[11px] font-semibold text-slate-600 outline-none">{currencies.map(c=><option key={c.code} value={c.code}>{c.code} ({c.code==="BDT"?"৳":c.code==="USD"?"$":c.code==="INR"?"₹":c.code==="EUR"?"€":"£"})</option>)}</select>}/>
+      <Section title="Preferences">
+        <Row icon={Globe2} title="Currency & Language" subtitle="বাংলা · ডিফল্ট অ্যাপ ভাষা" right={<select aria-label="Currency" value={currency} onChange={e=>{setCurrency(e.target.value as CurrencyCode);}} className="max-w-[145px] rounded-lg border-0 bg-slate-50 py-2 pl-2 pr-1 text-right text-[11px] font-semibold text-slate-600 outline-none">{currencies.map(c=><option key={c.code} value={c.code}>{c.code} ({c.code==="BDT"?"৳":c.code==="USD"?"$":c.code==="INR"?"₹":c.code==="EUR"?"€":"£"})</option>)}</select>}/>
         <div className="px-4 pb-3"><p className="text-[10px] leading-4 text-slate-400">{rateLoading ? "মুদ্রার বিনিময় হার লোড হচ্ছে…" : rateError || (rateDate ? "আজকের রেফারেন্স বিনিময় হার লোড হয়েছে।" : "মুদ্রা প্রদর্শনের পছন্দ।")} {rateDate ? "Rate date: " + rateDate : ""}</p><button type="button" onClick={saveProfile} disabled={busy || currency===globalCurrency && !editName} className="mt-2 rounded-lg bg-emerald-50 px-3 py-2 text-[11px] font-bold text-emerald-700 disabled:opacity-40">{busy ? "সংরক্ষণ হচ্ছে…" : "মুদ্রা সংরক্ষণ"}</button></div>
-        <Row icon={Palette} title="অ্যাপের চেহারা" subtitle="আপনার পছন্দের থিম নির্বাচন করুন" right={<select aria-label="থিম" value={theme} onChange={e=>setTheme(e.target.value as ThemePreference)} className="max-w-[135px] rounded-lg border-0 bg-slate-50 py-2 pl-2 pr-1 text-right text-[11px] font-semibold text-slate-600 outline-none"><option value="system">Light (Auto)</option><option value="light">Light Mode</option><option value="dark">Dark Mode</option></select>}/>
+        <Row icon={Palette} title="App Theme" subtitle="আপনার পছন্দের Theme নির্বাচন করুন" right={<select aria-label="থিম" value={theme} onChange={e=>setTheme(e.target.value as ThemePreference)} className="max-w-[135px] rounded-lg border-0 bg-slate-50 py-2 pl-2 pr-1 text-right text-[11px] font-semibold text-slate-600 outline-none"><option value="system">Light (Auto)</option><option value="light">Light Mode</option><option value="dark">Dark Mode</option></select>}/>
         <Row icon={CalendarDays} title="বাজেট চক্র ও অবশিষ্ট অর্থ" subtitle="মাসিক বাজেট শুরুর দিন ও অব্যবহৃত অর্থ"/>
         <div className="bg-slate-50/60 px-4 py-3"><label className="flex items-center justify-between gap-3 text-xs text-slate-600">Budget starts on<select value={cycleDay} onChange={e=>updateBudget({rollover,cycleDay:e.target.value})} className="rounded-lg border border-slate-200 bg-white px-2 py-2 text-xs font-semibold"><option value="1">1st of every month</option><option value="5">5th of every month</option><option value="15">15th of every month</option><option value="25">25th of every month</option></select></label><div className="mt-3 flex items-center justify-between gap-3"><span className="text-xs text-slate-600">Roll over unused budget</span><Toggle label="অব্যবহৃত বাজেট পরের মাসে যোগ করুন" checked={rollover} onChange={v=>updateBudget({rollover:v,cycleDay})}/></div><p className="mt-2 text-[10px] text-slate-400">Saved as a preference on this device; budget calculations currently remain calendar-month based.</p></div>
-        <Row icon={Sparkles} title="FABLE AI পরামর্শ" subtitle="ব্যক্তিগত সঞ্চয়ের পরামর্শ" right={<Toggle label="FABLE AI পরামর্শ" checked={aiInsights} onChange={v=>{setAiInsights(v);try{localStorage.setItem("fable-ai-insights",String(v));}catch{}}}/>}/>
+        <Row icon={Sparkles} title="FABLE AI পরামর্শ" subtitle="ব্যক্তিগত Savingsের পরামর্শ" right={<Toggle label="FABLE AI পরামর্শ" checked={aiInsights} onChange={v=>{setAiInsights(v);try{localStorage.setItem("fable-ai-insights",String(v));}catch{}}}/>}/>
       </Section>
 
-      <Section title="তথ্য ও সহায়তা">
-        <Row icon={Download} title="আর্থিক তথ্য এক্সপোর্ট" subtitle="আপনার লেনদেন CSV ফাইলে ডাউনলোড করুন" onClick={exportCsv}/>
+      <Section title="Data & Support">
+        <Row icon={Download} title="Export Financial Data" subtitle="আপনার লেনদেন CSV ফাইলে ডাউনলোড করুন" onClick={exportCsv}/>
         <Row icon={FileSpreadsheet} title="Excel ও PDF প্রতিবেদন" subtitle="অন্য এক্সপোর্ট ফরম্যাট এখনো চালু হয়নি" right={<span className="rounded-full bg-slate-100 px-2 py-1 text-[9px] font-semibold text-slate-400">Coming soon</span>}/>
-        <Row icon={CircleHelp} title="সাহায্য ও সহায়তা" subtitle="সহায়তার উপায় ও সাধারণ প্রশ্ন" onClick={() => setShowSecurityInfo(v=>!v)}/>
+        <Row icon={CircleHelp} title="Help & Support" subtitle="সহায়তার উপায় ও সাধারণ প্রশ্ন" onClick={() => setShowSecurityInfo(v=>!v)}/>
         {showSecurityInfo && <div className="bg-slate-50 px-4 py-3 text-xs leading-5 text-slate-500">For account access issues, use the password reset option above. More help resources will be added here.</div>}
-        <Row icon={ShieldCheck} title="শর্তাবলি ও গোপনীয়তা" subtitle="গোপনীয়তা ও অ্যাকাউন্টের তথ্য" onClick={() => setShowSecurityInfo(v=>!v)}/>
+        <Row icon={ShieldCheck} title="Terms & Privacy" subtitle="গোপনীয়তা ও অ্যাকাউন্টের তথ্য" onClick={() => setShowSecurityInfo(v=>!v)}/>
       </Section>
 
       <button type="button" onClick={logout} disabled={busy} className="mb-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-rose-100 bg-rose-50 text-sm font-bold text-rose-600 transition hover:bg-rose-100 disabled:opacity-50"><LogOut size={17}/>{busy ? "সাইন আউট হচ্ছে…" : "সাইন আউট"}</button>
