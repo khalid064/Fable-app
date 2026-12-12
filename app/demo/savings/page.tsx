@@ -74,7 +74,7 @@ export default function SavingsPage() {
       if(before){setPendingGoalEdit({id:editingId,payload:{user_id:"demo",name:goalForm.name.trim(),target_amount:target,notes:goalForm.notes.trim()||null},before});setEditPhrase("");closeGoalForm();}
       return;
     }
-    setGoals(v=>[{id:"demo-goal-"+তারিখ.now(),name:goalForm.name.trim(),target_amount:target,notes:goalForm.notes.trim()||null,created_at:new Date().toISOString(),deleted_at:null},...v]);
+    setGoals(v=>[{id:"demo-goal-"+Date.now(),name:goalForm.name.trim(),target_amount:target,notes:goalForm.notes.trim()||null,created_at:new Date().toISOString(),deleted_at:null},...v]);
     closeGoalForm();
   }
   function openEntry(goal: Goal, type: "deposit" | "withdrawal") {
@@ -86,7 +86,7 @@ export default function SavingsPage() {
     if(!entryGoal||!Number.isFinite(amount)||amount<=0)return;
     const summary=summaries.find(g=>g.id===entryGoal.id);
     if(entryলিখুন==="withdrawal"&&amount>(summary?.saved??0)){setError("You cannot withdraw more than the amount currently saved in this goal.");return;}
-    setEntries(v=>[{id:"demo-entry-"+তারিখ.now(),goal_id:entryGoal.id,entry_type:entryলিখুন,amount,note:entryNote.trim()||null,entry_date:entryতারিখ,created_at:new Date().toISOString()},...v]);
+    setEntries(v=>[{id:"demo-entry-"+Date.now(),goal_id:entryGoal.id,entry_type:entryলিখুন,amount,note:entryNote.trim()||null,entry_date:entryতারিখ,created_at:new Date().toISOString()},...v]);
     setEntryGoal(null);
   }
   async function confirmGoalEdit(){
