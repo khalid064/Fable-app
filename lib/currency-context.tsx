@@ -21,7 +21,7 @@ type CurrencyContextValue = {
 const CurrencyContext = createContext<CurrencyContextValue | null>(null);
 const CACHE_KEY = "fable-fx-rates-bdt-v2";
 const symbols: Record<CurrencyCode, string> = { BDT: "৳", USD: "$", INR: "₹", EUR: "€", GBP: "£" };
-const locales: Record<CurrencyCode, string> = { BDT: "en-BD", USD: "en-US", INR: "en-IN", EUR: "en-IE", GBP: "en-GB" };
+const locales: Record<CurrencyCode, string> = { BDT: "bn-BD", USD: "bn-BD", INR: "bn-BD", EUR: "bn-BD", GBP: "bn-BD" };
 
 export function CurrencyProvider({ children }: { children: ReactNode }) {
   const [currency, setCurrencyState] = useState<CurrencyCode>("BDT");
