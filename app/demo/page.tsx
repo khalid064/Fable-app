@@ -8,7 +8,7 @@ import { useEffect, useMemo, useState } from "react";
 import PageLoader from "../components/page-loader";
 import {
   ArrowDownLeft, ArrowUpRight, Bell, ChartNoAxesCombined, ChevronDown,
-  CircleHelp, Layoutড্যাশবোর্ড, Plus, ReceiptText, Search, সেটিংস2,
+  CircleHelp, LayoutDashboard, Plus, ReceiptText, Search, Settings2,
   ShieldCheck, Sparkles, Target, Wallet, PiggyBank, Menu, X, Trash2, LogOut,
 } from "lucide-react";
 
@@ -28,7 +28,7 @@ const STORAGE_KEY = "finora-transactions-v1";
 const money = (amount: number) => new Intl.NumberFormat("bn-BD", {
   style: "currency", currency: "BDT", maximumFractionDigits: 0,
 }).format(amount);
-const monthKey = (date: তারিখ) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+const monthKey = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
 
 
 
@@ -62,10 +62,10 @@ export default function হোম() {
   }, [sidebarOpen]);
 
   useEffect(() => {
-    const today = new তারিখ();
+    const today = new Date();
     const day = (offset: number) => {
-      const d = new তারিখ(today);
-      d.setতারিখ(d.getতারিখ() - offset);
+      const d = new Date(today);
+      d.setDate(d.getDate() - offset);
       return d.toISOString().slice(0, 10);
     };
     setAccountUsername("Demo User");
@@ -113,13 +113,13 @@ export default function হোম() {
   const savingsGoalNames = useMemo(() => new Map(savingsGoals.map((goal) => [goal.id, goal.name])), [savingsGoals]);
 
   const monthlyFlow = useMemo(() => {
-    const now = new তারিখ();
+    const now = new Date();
     return Array.from({ length: 7 }, (_, index) => {
-      const date = new তারিখ(now.getFullYear(), now.getMonth() - 6 + index, 1);
+      const date = new Date(now.getFullYear(), now.getMonth() - 6 + index, 1);
       const key = monthKey(date);
       const monthItems = transactions.filter((item) => item.date.slice(0, 7) === key);
       return {
-        month: date.toLocaleতারিখString("en", { month: "short" }),
+        month: date.toLocaleDateString("en", { month: "short" }),
         income: monthItems.filter((item) => item.kind === "income").reduce((sum, item) => sum + item.amount, 0),
         expense: monthItems.filter((item) => item.kind === "expense").reduce((sum, item) => sum + item.amount, 0),
       };
@@ -131,9 +131,9 @@ export default function হোম() {
     [transactions],
   );
   const maxFlow = Math.max(1, ...monthlyFlow.flatMap((item) => [item.income, item.expense]));
-  const now = new তারিখ();
+  const now = new Date();
   const currentMonth = monthKey(now);
-  const previousMonth = monthKey(new তারিখ(now.getFullYear(), now.getMonth() - 1, 1));
+  const previousMonth = monthKey(new Date(now.getFullYear(), now.getMonth() - 1, 1));
   const monthlyব্যয়Summary = useMemo(() => {
     const currentব্যয়s = transactions.filter((item) => item.kind === "expense" && item.date.slice(0, 7) === currentMonth);
     const previousব্যয়s = transactions.filter((item) => item.kind === "expense" && item.date.slice(0, 7) === previousMonth);
@@ -150,7 +150,7 @@ export default function হোম() {
     };
   }, [transactions, currentMonth, previousMonth]);
   const maxব্যয়বিভাগ = Math.max(1, ...monthlyব্যয়Summary.categories.map((item) => item.amount));
-  const todayLabel = now.toLocaleতারিখString("en", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+  const todayLabel = now.toLocaleDateString("en", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
 
   const stats = [
     { label: "Total balance", value: money(totals.balance), icon: Wallet, tone: "mint" },
@@ -172,7 +172,7 @@ export default function হোম() {
           </div>
           <div className="mb-3 px-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500">ওয়ার্কস্পেস</div>
           <nav className="space-y-1">
-            <Link onClick={()=>setSidebarOpen(false)} href="/demo" className="flex items-center gap-3 rounded-xl bg-[#52e0b5]/10 px-3 py-3 text-sm font-semibold text-[#72edc5]"><Layoutড্যাশবোর্ড size={18}/> সারসংক্ষেপ</Link>
+            <Link onClick={()=>setSidebarOpen(false)} href="/demo" className="flex items-center gap-3 rounded-xl bg-[#52e0b5]/10 px-3 py-3 text-sm font-semibold text-[#72edc5]"><LayoutDashboard size={18}/> সারসংক্ষেপ</Link>
             <Link onClick={()=>setSidebarOpen(false)} href="/demo/transactions" className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-300 hover:bg-white/[0.05]"><ReceiptText size={18}/> লেনদেন</Link>
             <Link onClick={()=>setSidebarOpen(false)} href="/demo/budgets" className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-300 hover:bg-white/[0.05]"><ChartNoAxesCombined size={18}/> বাজেট পরিকল্পনা</Link>
             <Link onClick={()=>setSidebarOpen(false)} href="/demo/savings" className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-300 hover:bg-white/[0.05]"><Target size={18}/> সঞ্চয়ের লক্ষ্য</Link>
@@ -184,7 +184,7 @@ export default function হোম() {
             <p className="mt-3 text-[10px] text-slate-500">AI পরামর্শ — শীঘ্রই আসছে</p>
           </div>
           <div className="mt-auto space-y-1 border-t border-white/[0.07] pt-5">
-            <div className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-500"><সেটিংস2 size={18}/> সেটিংস · Coming soon</div>
+            <div className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-500"><Settings2 size={18}/> সেটিংস · Coming soon</div>
             <div className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-500"><CircleHelp size={18}/> সাহায্য ও সহায়তা</div>
             <button onClick={()=>{setSidebarOpen(false);router.push("/login");}} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm text-red-300 hover:bg-red-400/10"><LogOut size={18}/> সাইন আউট</button>
             <div className="flex items-center gap-3 px-3 pt-3"><div className="grid h-9 w-9 place-items-center rounded-full bg-indigo-400/20 text-sm font-bold text-indigo-200">F</div><div><div className="text-sm font-medium">{accountUsername}</div><div className="text-xs text-slate-500">Fable Account</div></div></div>
@@ -237,7 +237,7 @@ export default function হোম() {
           </div>
 
           <div className="finora-card rounded-2xl p-5 sm:p-6">
-            <div className="flex items-center justify-between"><div><h2 className="font-semibold">এই মাসের ব্যয়</h2><p className="mt-1 text-xs text-slate-500">Monthly spending breakdown</p></div><span className="text-xs text-slate-500">{now.toLocaleতারিখString("en", { month: "long" })}</span></div>
+            <div className="flex items-center justify-between"><div><h2 className="font-semibold">এই মাসের ব্যয়</h2><p className="mt-1 text-xs text-slate-500">Monthly spending breakdown</p></div><span className="text-xs text-slate-500">{now.toLocaleDateString("en", { month: "long" })}</span></div>
             <div className="my-5"><strong className="text-3xl font-semibold">{ready ? money(monthlyব্যয়Summary.total) : "—"}</strong><p className="mt-1 text-xs text-slate-500">মোট ব্যয় recorded this month</p>
               {ready && monthlyব্যয়Summary.change !== null && <p className={`mt-2 text-xs font-medium ${monthlyব্যয়Summary.change > 0 ? "text-orange-300" : monthlyব্যয়Summary.change < 0 ? "text-[#72edc5]" : "text-slate-400"}`}>{monthlyব্যয়Summary.change > 0 ? "↑" : monthlyব্যয়Summary.change < 0 ? "↓" : "→"} {Math.abs(monthlyব্যয়Summary.change).toFixed(1)}% {monthlyব্যয়Summary.change > 0 ? "more" : monthlyব্যয়Summary.change < 0 ? "less" : "same"} than last month</p>}
               {ready && monthlyব্যয়Summary.change === null && <p className="mt-2 text-xs text-slate-500">No previous-month expenses to compare</p>}
@@ -258,7 +258,7 @@ export default function হোম() {
               <div className="py-10 text-center"><Wallet className="mx-auto text-slate-600" size={26} /><p className="mt-3 text-sm text-slate-400">এখনো কোনো লেনদেন নেই</p><Link href="/transactions" className="mt-3 inline-block text-xs font-semibold text-[#72edc5]">Add your first transaction</Link></div>
             ) : (
               <div className="space-y-1">
-                {recentলেনদেন.map((item) => <div key={item.id} className="flex items-center gap-3 rounded-xl px-2 py-3 hover:bg-white/[0.03]"><div className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl text-sm font-semibold ${item.kind === "income" ? "bg-[#52e0b5]/10 text-[#52e0b5]" : "bg-white/[0.05] text-slate-300"}`}>{item.title.slice(0, 1).toUpperCase()}</div><div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{item.title}</p><p className="mt-1 text-xs text-slate-500">{item.category} · {new তারিখ(item.date + "T00:00:00").toLocaleতারিখString("en", { day: "numeric", month: "short", year: "numeric" })}</p></div><strong className={`whitespace-nowrap text-sm ${item.kind === "income" ? "text-[#52e0b5]" : "text-slate-200"}`}>{item.kind === "income" ? "+" : "−"} {money(item.amount)}</strong></div>)}
+                {recentলেনদেন.map((item) => <div key={item.id} className="flex items-center gap-3 rounded-xl px-2 py-3 hover:bg-white/[0.03]"><div className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl text-sm font-semibold ${item.kind === "income" ? "bg-[#52e0b5]/10 text-[#52e0b5]" : "bg-white/[0.05] text-slate-300"}`}>{item.title.slice(0, 1).toUpperCase()}</div><div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{item.title}</p><p className="mt-1 text-xs text-slate-500">{item.category} · {new Date(item.date + "T00:00:00").toLocaleDateString("en", { day: "numeric", month: "short", year: "numeric" })}</p></div><strong className={`whitespace-nowrap text-sm ${item.kind === "income" ? "text-[#52e0b5]" : "text-slate-200"}`}>{item.kind === "income" ? "+" : "−"} {money(item.amount)}</strong></div>)}
               </div>
             )}
           </div>
@@ -267,7 +267,7 @@ export default function হোম() {
             {!savingsReady ? <div className="py-10 text-center text-sm text-slate-500">Loading savings summary…</div> : savingsSummary.goals.length === 0 ? <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-5"><Target className="text-[#52e0b5]" size={25} /><p className="mt-3 text-sm font-medium">No savings goals yet</p><p className="mt-2 text-xs leading-5 text-slate-500">Create a goal and add deposits to see your progress here.</p><Link href="/savings" className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#52e0b5] px-4 py-2.5 text-sm font-bold text-[#07151a]">Create savings goal <ArrowUpRight size={15}/></Link></div> : <>
               <div className="grid grid-cols-2 gap-3"><div className="rounded-xl bg-[#52e0b5]/[0.07] p-3"><p className="text-[11px] text-slate-400">মোট সঞ্চয়</p><p className="mt-1 text-lg font-semibold text-[#72edc5]">{money(savingsSummary.totalসংরক্ষণd)}</p></div><div className="rounded-xl bg-white/[0.04] p-3"><p className="text-[11px] text-slate-400">মোট লক্ষ্য</p><p className="mt-1 text-lg font-semibold">{money(savingsSummary.totalTarget)}</p></div></div>
               <div className="mt-5 space-y-4">{savingsSummary.goals.slice(0,3).map((goal) => <div key={goal.id}><div className="mb-2 flex items-center justify-between gap-3"><span className="truncate text-sm font-medium">{goal.name}</span><span className="shrink-0 text-xs text-slate-400">{Math.round(goal.percent)}%</span></div><div className="h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-[#52e0b5] transition-all" style={{width: goal.percent + "%"}}/></div><div className="mt-1 flex justify-between text-[11px] text-slate-500"><span>{money(goal.saved)} saved</span><span>{money(goal.target_amount)} target</span></div></div>)}</div>
-              {savingsSummary.recent.length > 0 && <div className="mt-5 border-t border-white/[0.07] pt-4"><p className="mb-2 text-xs font-semibold text-slate-400">সাম্প্রতিক সঞ্চয়ের কার্যক্রম</p><div className="space-y-2">{savingsSummary.recent.map((entry) => <div key={entry.id} className="flex items-center justify-between gap-3 text-xs"><span className="min-w-0 truncate text-slate-400">{savingsGoalNames.get(entry.goal_id) ?? "Savings goal"} · {new তারিখ(entry.entry_date + "T00:00:00").toLocaleতারিখString("en", {day:"numeric",month:"short"})}</span><strong className={entry.entry_type === "deposit" ? "text-[#72edc5]" : "text-orange-200"}>{entry.entry_type === "deposit" ? "+" : "−"}{money(entry.amount)}</strong></div>)}</div></div>}
+              {savingsSummary.recent.length > 0 && <div className="mt-5 border-t border-white/[0.07] pt-4"><p className="mb-2 text-xs font-semibold text-slate-400">সাম্প্রতিক সঞ্চয়ের কার্যক্রম</p><div className="space-y-2">{savingsSummary.recent.map((entry) => <div key={entry.id} className="flex items-center justify-between gap-3 text-xs"><span className="min-w-0 truncate text-slate-400">{savingsGoalNames.get(entry.goal_id) ?? "Savings goal"} · {new Date(entry.entry_date + "T00:00:00").toLocaleDateString("en", {day:"numeric",month:"short"})}</span><strong className={entry.entry_type === "deposit" ? "text-[#72edc5]" : "text-orange-200"}>{entry.entry_type === "deposit" ? "+" : "−"}{money(entry.amount)}</strong></div>)}</div></div>}
               <Link href="/savings" className="mt-5 inline-flex items-center gap-2 text-xs font-semibold text-[#72edc5]">View full savings details <ArrowUpRight size={14}/></Link>
             </>}
           </div>
