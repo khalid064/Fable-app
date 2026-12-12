@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
-  ArrowDownLeft, ArrowLeft, CalendarDays, Download,
+  ArrowDownLeft, CalendarDays, Download,
   LineChart as LineChartIcon, PieChart as PieChartIcon, Share2,
   Sparkles, Wallet, Target, Plus,
 } from "lucide-react";
@@ -135,7 +135,6 @@ export default function AnalyticsPage(){
     {!ready&&<PageLoader/>}
     <section className="fable-analytics min-w-0 flex-1 px-4 pb-8 pt-5 sm:px-7 lg:px-10 lg:pt-8">
       <header className="mb-6 flex items-center gap-3">
-        <button onClick={()=>router.push("/")} aria-label="Back" title="Back" className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-emerald-400/40 dark:hover:bg-emerald-400/10 dark:hover:text-emerald-300"><ArrowLeft size={18}/></button>
         <div className="min-w-0 flex-1"><h1 className="text-xl font-bold tracking-tight sm:text-2xl">Analytics</h1><p className="fable-analytics-muted text-[11px] sm:text-xs">FABLE Smart Money Manager</p></div>
         <button onClick={exportCsv} aria-label="Export analytics" className="fable-analytics-card grid h-10 w-10 place-items-center rounded-xl"><Download size={17}/></button>
         <button onClick={shareSummary} aria-label="Share analytics" className="fable-analytics-card grid h-10 w-10 place-items-center rounded-xl"><Share2 size={17}/></button>
