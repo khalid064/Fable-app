@@ -94,7 +94,7 @@ export default function AppNavigation() {
           <span>{item.label}</span>
         </Link>;
       })}
-      <Link href={isDemo ? "/demo/transactions" : "/transactions"} className="fable-mobile-nav-item fable-quick-add" aria-label="Quick add transaction">
+      <Link href={isDemo ? "/demo/transactions" : "/transactions?quickAdd=1"} className="fable-mobile-nav-item fable-quick-add" aria-label="Quick add transaction">
         <span className="fable-quick-add-icon"><Plus size={22}/></span><span>Add</span>
       </Link>
     </nav>
