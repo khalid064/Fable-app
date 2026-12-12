@@ -516,3 +516,74 @@ html[data-theme="light"] .fable-savings-goal {
   .fable-savings-ring { width:88px;height:88px; }
   .fable-savings-ring strong { font-size:20px; }
 }
+
+
+/* FABLE Settings — complete adaptive dark theme */
+html[data-theme="dark"] .fable-settings-page {
+  background: #0a1220 !important;
+  color: #e8eef8 !important;
+}
+html[data-theme="dark"] .fable-settings-page header h1,
+html[data-theme="dark"] .fable-settings-page h2,
+html[data-theme="dark"] .fable-settings-page h3 { color: #f3f7ff !important; }
+html[data-theme="dark"] .fable-settings-page section,
+html[data-theme="dark"] .fable-settings-page section > div,
+html[data-theme="dark"] .fable-settings-page .bg-white {
+  background-color: #111d30 !important;
+  border-color: rgba(148,163,184,.15) !important;
+  color: #e8eef8;
+}
+html[data-theme="dark"] .fable-settings-page [class*="bg-slate-50"] {
+  background-color: rgba(255,255,255,.045) !important;
+}
+html[data-theme="dark"] .fable-settings-page [class*="border-slate-100"],
+html[data-theme="dark"] .fable-settings-page [class*="border-slate-200"] {
+  border-color: rgba(148,163,184,.15) !important;
+}
+html[data-theme="dark"] .fable-settings-page [class*="text-slate-800"],
+html[data-theme="dark"] .fable-settings-page [class*="text-slate-700"],
+html[data-theme="dark"] .fable-settings-page [class*="text-slate-600"] {
+  color: #dbe5f3 !important;
+}
+html[data-theme="dark"] .fable-settings-page [class*="text-slate-500"],
+html[data-theme="dark"] .fable-settings-page [class*="text-slate-400"] {
+  color: #91a1b8 !important;
+}
+html[data-theme="dark"] .fable-settings-page input,
+html[data-theme="dark"] .fable-settings-page select,
+html[data-theme="dark"] .fable-settings-page textarea {
+  color: #edf4ff !important;
+  background-color: #0b1728 !important;
+  border-color: rgba(148,163,184,.22) !important;
+}
+html[data-theme="dark"] .fable-settings-page option {
+  color: #edf4ff;
+  background: #111d30;
+}
+html[data-theme="dark"] .fable-settings-page button:hover {
+  background-color: rgba(255,255,255,.055);
+}
+html[data-theme="dark"] .fable-settings-page button[class*="bg-emerald-600"],
+html[data-theme="dark"] .fable-settings-page button[class*="bg-emerald-500"] {
+  background-color: #07966f !important;
+  color: #fff !important;
+}
+html[data-theme="dark"] .fable-settings-page [class*="bg-emerald-50"] {
+  background-color: rgba(16,185,129,.13) !important;
+  color: #72edc5 !important;
+}
+html[data-theme="dark"] .fable-settings-page [class*="bg-rose-50"] {
+  background-color: rgba(244,63,94,.13) !important;
+}
+html[data-theme="dark"] .fable-settings-page [class*="text-rose-600"] { color: #fda4af !important; }
+html[data-theme="dark"] .fable-settings-page [class*="bg-slate-100"] {
+  background-color: rgba(148,163,184,.13) !important;
+  color: #aab8cb !important;
+}
+html[data-theme="dark"] .fable-settings-page a,
+html[data-theme="dark"] .fable-settings-page header > a {
+  color: #dbe5f3;
+  background-color: #17263c !important;
+}
+html[data-theme="dark"] .fable-settings-page [role="switch"] { background-color: #334155; }
+html[data-theme="dark"] .fable-settings-page [role="switch"][aria-checked="true"] { background-color: #10b981; }
