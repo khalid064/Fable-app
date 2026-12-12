@@ -4,10 +4,11 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { getSupabase } from "@/lib/supabase";
+import FableLogo from "./fable-logo";
 import { useThemePreference } from "@/lib/theme-context";
 import {
   LayoutDashboard, ChartNoAxesCombined, PiggyBank, Trash2,
-  Settings2, Sun, Moon, MoreHorizontal, X, LogOut, Wallet, ChevronDown, Plus,
+  Settings2, Sun, Moon, MoreHorizontal, X, LogOut, ChevronDown, Plus,
 } from "lucide-react";
 
 const primaryItems = [
@@ -58,7 +59,7 @@ export default function AppNavigation() {
 
   return <>
     <aside className="fable-desktop-rail fixed inset-y-0 left-0 z-40 hidden w-[76px] flex-col items-center border-r border-slate-200/70 bg-white/90 py-5 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-[#0b1222]/95 lg:flex">
-      <Link href={isDemo ? "/demo" : "/"} aria-label="FABLE home" className="mb-8 grid h-11 w-11 place-items-center rounded-2xl bg-[#52e0b5] text-[#07151a] shadow-lg shadow-[#52e0b5]/20"><Wallet size={22}/></Link>
+      <Link href={isDemo ? "/demo" : "/"} aria-label="FABLE home" className="mb-8 grid h-11 w-11 place-items-center rounded-2xl bg-[#52e0b5] text-[#07151a] shadow-lg shadow-[#52e0b5]/20"><FableLogo size={28}/></Link>
       <nav className="flex w-full flex-1 flex-col items-center gap-2">
         {primaryItems.map(item => {
           const href = hrefFor(item)!;
