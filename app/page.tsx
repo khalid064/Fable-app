@@ -27,7 +27,7 @@ type Transaction = {
 };
 
 const STORAGE_KEY = "finora-transactions-v1";
-const monthKey = (date: তারিখ) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+const monthKey = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
 
 
 
@@ -149,10 +149,10 @@ export default function হোম() {
   const savingsGoalNames = useMemo(() => new Map(savingsGoals.map((goal) => [goal.id, goal.name])), [savingsGoals]);
 
   const balanceSnapshot = useMemo(() => {
-    const today = new তারিখ();
+    const today = new Date();
     const month = monthKey(today);
     const year = String(today.getFullYear());
-    const previousMonth = monthKey(new তারিখ(today.getFullYear(), today.getMonth() - 1, 1));
+    const previousMonth = monthKey(new Date(today.getFullYear(), today.getMonth() - 1, 1));
     const previousYear = String(today.getFullYear() - 1);
     const inPeriod = (date: string) => balancePeriod === "all" ||
       (balancePeriod === "month" ? date.slice(0, 7) === month : date.slice(0, 4) === year);
@@ -176,13 +176,13 @@ export default function হোম() {
   }, [transactions, balancePeriod]);
 
   const monthlyFlow = useMemo(() => {
-    const now = new তারিখ();
+    const now = new Date();
     return Array.from({ length: 7 }, (_, index) => {
-      const date = new তারিখ(now.getFullYear(), now.getMonth() - 6 + index, 1);
+      const date = new Date(now.getFullYear(), now.getMonth() - 6 + index, 1);
       const key = monthKey(date);
       const monthItems = transactions.filter((item) => item.date.slice(0, 7) === key);
       return {
-        month: date.toLocaleতারিখString("en", { month: "short" }),
+        month: date.toLocaleDateString("en", { month: "short" }),
         income: monthItems.filter((item) => item.kind === "income").reduce((sum, item) => sum + item.amount, 0),
         expense: monthItems.filter((item) => item.kind === "expense").reduce((sum, item) => sum + item.amount, 0),
       };
@@ -194,9 +194,9 @@ export default function হোম() {
     [transactions],
   );
   const maxFlow = Math.max(1, ...monthlyFlow.flatMap((item) => [item.income, item.expense]));
-  const now = new তারিখ();
+  const now = new Date();
   const currentMonth = monthKey(now);
-  const previousMonth = monthKey(new তারিখ(now.getFullYear(), now.getMonth() - 1, 1));
+  const previousMonth = monthKey(new Date(now.getFullYear(), now.getMonth() - 1, 1));
   const monthlyব্যয়Summary = useMemo(() => {
     const currentব্যয়s = transactions.filter((item) => item.kind === "expense" && item.date.slice(0, 7) === currentMonth);
     const previousব্যয়s = transactions.filter((item) => item.kind === "expense" && item.date.slice(0, 7) === previousMonth);
@@ -213,7 +213,7 @@ export default function হোম() {
     };
   }, [transactions, currentMonth, previousMonth]);
   const maxব্যয়বিভাগ = Math.max(1, ...monthlyব্যয়Summary.categories.map((item) => item.amount));
-  const todayLabel = now.toLocaleতারিখString("en", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+  const todayLabel = now.toLocaleDateString("en", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
 
   const stats = [
     { label: "মোট আয়", value: formatMoney(totals.income), icon: ArrowDownLeft, tone: "blue" },
@@ -221,13 +221,13 @@ export default function হোম() {
     { label: "Total savings", value: formatMoney(savingsSummary.totalসংরক্ষণd), icon: PiggyBank, tone: "mint" },
   ];
 
-  const localতারিখKey = (date: তারিখ) => {
+  const localতারিখKey = (date: Date) => {
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, "0");
-    const day = String(date.getতারিখ()).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
     return `${year}-${month}-${day}`;
   };
-  const todayKey = localতারিখKey(new তারিখ());
+  const todayKey = localতারিখKey(new Date());
   const todayActivity = useMemo(() => {
     const tx = transactions.filter((item) => item.date === todayKey).map((item) => ({
       id: `tx-${item.id}`, title: item.title, subtitle: item.category,
@@ -337,14 +337,14 @@ export default function হোম() {
           <div className="mb-3 flex items-center justify-between"><div><h2 className="fable-primary text-[15px] font-bold">সংক্ষিপ্ত বিবরণ</h2><p className="fable-muted mt-0.5 text-[11px]">আপনার সর্বশেষ ৬টি রেকর্ড</p></div><Link href="/transactions" className="fable-link text-[11px] font-bold">সব দেখুন <ChevronRight className="inline" size={14}/></Link></div>
           {filteredStatement.length ? <div className="divide-y fable-divide">{filteredStatement.map((item) => <div key={item.id} className="flex items-center gap-3 py-3">
             <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${item.type === "income" || item.type === "saving" ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-300" : "bg-rose-500/10 text-rose-600 dark:text-rose-300"}`}>{item.type === "saving" ? <PiggyBank size={16}/> : item.type === "income" ? <ArrowDownLeft size={16}/> : <ArrowUpRight size={16}/>}</span>
-            <div className="min-w-0 flex-1"><p className="fable-primary truncate text-[12px] font-semibold">{item.title}</p><p className="fable-muted mt-0.5 text-[10px]">{item.subtitle} · {new তারিখ(item.date + "T00:00:00").toLocaleতারিখString("en", { day: "numeric", month: "short" })}</p></div>
+            <div className="min-w-0 flex-1"><p className="fable-primary truncate text-[12px] font-semibold">{item.title}</p><p className="fable-muted mt-0.5 text-[10px]">{item.subtitle} · {new Date(item.date + "T00:00:00").toLocaleDateString("en", { day: "numeric", month: "short" })}</p></div>
             <strong className={`shrink-0 text-[12px] font-bold ${item.type === "income" || item.type === "saving" ? "text-emerald-600 dark:text-emerald-300" : "fable-primary"}`}>{item.type === "income" || item.type === "saving" ? "+" : "−"}{formatMoney(item.amount)}</strong>
           </div>)}</div> : <p className="fable-muted py-7 text-center text-xs">{searchQuery ? "No matching records found." : "No statement records yet."}</p>}
         </section>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="fable-panel rounded-[22px] p-4">
-            <div className="mb-3 flex items-center justify-between"><div><h2 className="fable-primary text-sm font-bold">মাসিক ব্যয়</h2><p className="fable-muted mt-0.5 text-[10px]">{now.toLocaleতারিখString("en", { month: "long" })} overview</p></div><ChartNoAxesCombined className="fable-link" size={19}/></div>
+            <div className="mb-3 flex items-center justify-between"><div><h2 className="fable-primary text-sm font-bold">মাসিক ব্যয়</h2><p className="fable-muted mt-0.5 text-[10px]">{now.toLocaleDateString("en", { month: "long" })} overview</p></div><ChartNoAxesCombined className="fable-link" size={19}/></div>
             <p className="fable-primary text-2xl font-bold">{ready ? formatMoney(monthlyব্যয়Summary.total) : "—"}</p>
             <p className="fable-muted mt-1 text-[10px]">মোট ব্যয় this month</p>
             {monthlyব্যয়Summary.categories.slice(0, 3).map((item) => <div key={item.name} className="mt-3"><div className="mb-1 flex justify-between gap-2 text-[10px]"><span className="fable-muted truncate">{item.name}</span><span className="fable-primary">{formatMoney(item.amount)}</span></div><div className="fable-progress-track h-1.5 overflow-hidden rounded-full"><div className="h-full rounded-full bg-[#22c99a]" style={{width: (item.amount / maxব্যয়বিভাগ * 100) + "%"}}/></div></div>)}
