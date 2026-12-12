@@ -40,7 +40,7 @@ export default function SignupPage() {
     try {
       const { data,error } = await getSupabase().auth.signUp({
         email:email.trim(), password,
-        options:{ data:{ full_name:name.trim(), username:cleanUsername } },
+        options:{ data:{ full_name:name.trim(), username:cleanUsername, preferred_language:"bn", currency:"BDT" } },
       });
       if (error) throw error;
       if (data.session) router.replace("/");
