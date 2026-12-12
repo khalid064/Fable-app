@@ -125,7 +125,7 @@ export default function BudgetsPage() {
     if(error)setError(error.message);else await loadData(month);
   }
 
-  return <main className="min-h-screen px-4 py-5 sm:px-7 lg:px-10 lg:py-8 lg:pl-24">
+  return <main className="budget-planner-page min-h-screen px-4 py-5 sm:px-7 lg:px-10 lg:py-8 lg:pl-24">
       <AppNavigation />{!ready && <PageLoader />}<div className="mx-auto max-w-6xl">
     <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
       <div><Link href="/" aria-label="Back" title="Back" className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-emerald-400/40 dark:hover:bg-emerald-400/10 dark:hover:text-emerald-300"><ArrowLeft size={18}/></Link><div className="flex items-center gap-3"><div className="grid h-11 w-11 place-items-center rounded-xl bg-[#52e0b5] text-[#07151a]"><ChartNoAxesCombined size={23} strokeWidth={2.2}/></div><div><p className="text-xs font-semibold tracking-[0.2em] text-[#72edc5]">FABLE</p><h1 className="text-2xl font-semibold sm:text-3xl">Budget Planner</h1></div></div><p className="mt-3 text-sm text-slate-400">মাসিক সীমা নির্ধারণ করুন এবং বিভাগ অনুযায়ী ব্যয় দেখুন।</p></div>
