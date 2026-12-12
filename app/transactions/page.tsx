@@ -12,7 +12,7 @@ import { useCurrency } from "@/lib/currency-context";
 
 type Kind = "income" | "expense" | "transfer";
 type Category = { id: string; name: string; type: Kind };
-type Transaction = { id: string; title: string; amount: number; kind: Kind; category: string; category_id: string | null; date: string; note: string; time: string; tags: string[]; deleted_at: string | null };
+type Transaction = { id: string; title: string; amount: number; kind: Kind; category: string; category_id: string | null; date: string; note: string; tags: string[]; deleted_at: string | null };
 type SavingsActivity = { id: string; title: string; amount: number; date: string; note: string; goalId: string; entryType: "deposit" | "withdrawal" };
 type Activity = { id: string; title: string; amount: number; category: string; date: string; kind: "income" | "expense" | "transfer" | "savings"; note: string; source: "transaction" | "savings"; entryType?: "deposit" | "withdrawal" };
 const defaults: Record<Kind, string[]> = {
@@ -21,14 +21,12 @@ const defaults: Record<Kind, string[]> = {
   transfer: ["Account transfer"],
 };
 const today = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
-const nowTime = () => new Date().toTimeString().slice(0,5);
-const blank = () => ({ title: "", amount: "", kind: "expense" as Kind, category: "Food", date: today(), time: nowTime(), note: "", tags: [] as string[] });
-const encodeDescription = (value: {title:string;note:string;time:string;tags:string[]}) =>
-  [value.title.trim(), value.note.trim() ? "[[FABLE_NOTE]]"+value.note.trim() : "", "[[FABLE_TIME]]"+value.time, value.tags.length ? "[[FABLE_TAGS]]"+value.tags.join("|") : ""].filter(Boolean).join("\\n");
+const blank = () => ({ title: "", amount: "", kind: "expense" as Kind, category: "Food", date: today(), note: "", tags: [] as string[] });
+const encodeDescription = (value: {title:string;note:string;tags:string[]}) =>
+  [value.title.trim(), value.note.trim() ? "[[FABLE_NOTE]]"+value.note.trim() : "", value.tags.length ? "[[FABLE_TAGS]]"+value.tags.join("|") : ""].filter(Boolean).join("\\n");
 const decodeDescription = (raw:string) => {
   const lines=raw.split("\\n"); const title=lines.shift() || "Transaction";
   return {title,note:lines.find(x=>x.startsWith("[[FABLE_NOTE]]"))?.replace("[[FABLE_NOTE]]","") || "",
-    time:lines.find(x=>x.startsWith("[[FABLE_TIME]]"))?.replace("[[FABLE_TIME]]","") || nowTime(),
     tags:lines.find(x=>x.startsWith("[[FABLE_TAGS]]"))?.replace("[[FABLE_TAGS]]","").split("|").filter(Boolean) || []};
 };
 
@@ -86,7 +84,7 @@ export default function লেনদেনPage() {
         id: row.id, title: decoded.title, amount: Number(row.amount),
         kind: row.type, category_id: row.category_id,
         category: catRows.find(c => c.id === row.category_id)?.name ?? "Uncategorized",
-        date: row.transaction_date, note: decoded.note, time: decoded.time, tags: decoded.tags,
+        date: row.transaction_date, note: decoded.note, tags: decoded.tags,
         deleted_at: row.deleted_at ?? null,
       };
     }));
@@ -134,7 +132,7 @@ export default function লেনদেনPage() {
   function openNew() { setForm(blank()); setEditingId(null); setShowForm(true); }
   function editItem(item: Transaction) {
     if (!rateReady) return;
-    setForm({ ...blank(), title: item.title, amount: String(fromBase(item.amount)), kind: item.kind, category: item.category, date: item.date, note: item.note, time: item.time, tags: item.tags });
+    setForm({ ...blank(), title: item.title, amount: String(fromBase(item.amount)), kind: item.kind, category: item.category, date: item.date, note: item.note, tags: item.tags });
     setEditingId(item.id); setShowForm(true);
   }
   function changeKind(kind: Kind) { setForm(v => ({ ...v, kind, category: defaults[kind][0] })); }
@@ -215,7 +213,6 @@ export default function লেনদেনPage() {
                 <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400">Category<select value={form.category} onChange={e=>setForm(v=>({...v,category:e.target.value}))} className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm text-slate-900 dark:border-white/10 dark:bg-[#142033] dark:text-white">{defaults[form.kind].map(c=><option key={c}>{c}</option>)}</select></label>
                 <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400">Date<input required type="date" value={form.date} onChange={e=>setForm(v=>({...v,date:e.target.value}))} className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm text-slate-900 dark:border-white/10 dark:bg-white/[0.045] dark:text-white"/></label>
               </div>
-              <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400">Time<input type="time" value={form.time} onChange={e=>setForm(v=>({...v,time:e.target.value}))} className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm text-slate-900 dark:border-white/10 dark:bg-white/[0.045] dark:text-white"/></label>
               <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400">নোট / বিবরণ যোগ করুন<textarea rows={2} maxLength={240} value={form.note} onChange={e=>setForm(v=>({...v,note:e.target.value}))} placeholder="Add a little context…" className="mt-1.5 w-full resize-none rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 dark:border-white/10 dark:bg-white/[0.045] dark:text-white"/></label>
               <div><p className="mb-2 text-xs font-semibold text-slate-500 dark:text-slate-400">Tags</p><div className="flex flex-wrap items-center gap-2">{form.tags.map(tag=><button key={tag} type="button" onClick={()=>setForm(v=>({...v,tags:v.tags.filter(t=>t!==tag)}))} className="rounded-full bg-emerald-100 px-3 py-1.5 text-xs font-semibold text-emerald-800 dark:bg-emerald-400/10 dark:text-[#72edc5]">#{tag} ×</button>)}<button type="button" onClick={()=>{const tag=window.prompt("Enter a tag (without #)")?.trim().replace(/^#/,"").replace(/\s+/g,"");if(tag&&!form.tags.includes(tag))setForm(v=>({...v,tags:[...v.tags,tag].slice(0,8)}));}} className="rounded-full border border-dashed border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-500 dark:border-white/20 dark:text-slate-300">＋ ট্যাগ যোগ করুন</button></div></div>
             </div>
