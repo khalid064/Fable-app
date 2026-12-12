@@ -956,6 +956,19 @@ html[data-theme="light"] .fable-analytics .fable-analytics-card [class*="text-sl
 }
 
 
+/* Keep the quick-add button's white border clean in light mode; remove the browser's blue focus ring. */
+.fable-mobile-nav-item.fable-quick-add,
+.fable-mobile-nav-item.fable-quick-add:focus,
+.fable-mobile-nav-item.fable-quick-add:focus-visible {
+  outline: none;
+  box-shadow: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.fable-quick-add-icon:focus,
+.fable-quick-add-icon:focus-visible {
+  outline: none;
+}
+
 /* Refined floating quick-add action */
 @media (max-width: 1023px) {
   .fable-mobile-nav { min-height: 70px; }
