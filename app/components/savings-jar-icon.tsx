@@ -4,28 +4,24 @@ type SavingsJarIconProps = { size?: number; className?: string };
 
 export default function SavingsJarIcon({ size = 20, className = "" }: SavingsJarIconProps) {
   return (
-    <svg
-      aria-hidden="true"
-      width={size}
-      height={size}
-      viewBox="0 0 32 32"
-      fill="none"
-      className={className}
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      {/* Growing plant */}
-      <path d="M16 22.5V10.8" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
-      <path d="M15.8 15.5C10.8 15.5 8.1 12.8 8 8.2c4.8-.1 7.7 2.2 7.8 7.3Z" fill="currentColor" fillOpacity=".82"/>
-      <path d="M16.2 12.8c.2-4.8 3.1-7.5 8-7.4-.1 4.7-2.9 7.4-8 7.4Z" fill="currentColor"/>
-      <path d="M16 10.7c1.1-1.4 2.5-2.5 4.2-3.3" stroke="#E9FFF7" strokeOpacity=".75" strokeWidth="1" strokeLinecap="round"/>
-      {/* Gold coin stack */}
-      <path d="M8 24.1c0-1.2 3.6-2.2 8-2.2s8 1 8 2.2v3.2c0 1.2-3.6 2.2-8 2.2s-8-1-8-2.2v-3.2Z" fill="#EAB84F"/>
-      <ellipse cx="16" cy="24.1" rx="8" ry="2.2" fill="#FFD978" stroke="#B98528" strokeWidth=".9"/>
-      <path d="M9 26.3c1.5.8 4.1 1.2 7 1.2s5.5-.4 7-1.2" stroke="#B98528" strokeWidth=".8" strokeLinecap="round"/>
-      <path d="M10.5 21.1c.7-1 3-1.7 5.5-1.7s4.8.7 5.5 1.7" stroke="#B98528" strokeWidth=".9" strokeLinecap="round"/>
-      <path d="M12.5 24.1h7" stroke="#B98528" strokeWidth=".9" strokeLinecap="round" opacity=".75"/>
-      {/* Small growth accent */}
-      <path d="M5.2 16.5h2.2M6.3 15.4v2.2" stroke="#EAB84F" strokeWidth="1.3" strokeLinecap="round"/>
+    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 32 32" fill="none" className={className} xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="fable-wallet-body" x1="7" y1="10" x2="25" y2="29" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#49D49B"/><stop offset="1" stopColor="#078B62"/>
+        </linearGradient>
+        <linearGradient id="fable-wallet-flap" x1="5" y1="11" x2="26" y2="21" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#65E4B1"/><stop offset="1" stopColor="#16A879"/>
+        </linearGradient>
+      </defs>
+      <circle cx="22.2" cy="8.2" r="5.4" fill="#F5C34F" stroke="#D99A24" strokeWidth="1"/>
+      <circle cx="22.2" cy="8.2" r="3.9" stroke="#FFE59A" strokeWidth=".8"/>
+      <path d="M22.2 5.5v5.4M20.8 6.7h2a1.05 1.05 0 0 1 0 2.1h-1.2a1.05 1.05 0 0 0 0 2.1h2" stroke="#A66C17" strokeWidth="1" strokeLinecap="round"/>
+      <path d="M6 11.2c0-1.5 1.2-2.7 2.7-2.7h15.1c1.5 0 2.7 1.2 2.7 2.7v14.1c0 1.5-1.2 2.7-2.7 2.7H8.7C7.2 28 6 26.8 6 25.3V11.2Z" fill="url(#fable-wallet-body)" stroke="#087A58" strokeWidth="1"/>
+      <path d="M6.2 13.2c0-1.3 1.1-2.4 2.4-2.4h17.1c.9 0 1.6.7 1.6 1.6v4.1h-5.1c-1.9 0-3.4 1.5-3.4 3.4s1.5 3.4 3.4 3.4h5.1v1.1c0 .9-.7 1.6-1.6 1.6H8.6c-1.3 0-2.4-1.1-2.4-2.4V13.2Z" fill="url(#fable-wallet-flap)" stroke="#087A58" strokeWidth=".8"/>
+      <path d="M19.8 16.5h6.4c1.1 0 2 .9 2 2v3.2c0 1.1-.9 2-2 2h-6.4c-1.1 0-2-.9-2-2v-3.2c0-1.1.9-2 2-2Z" fill="#159B70" stroke="#087A58" strokeWidth=".8"/>
+      <circle cx="21.4" cy="20.1" r="2.15" fill="#FFD65D" stroke="#B98220" strokeWidth=".8"/>
+      <circle cx="20.8" cy="19.5" r=".65" fill="#FFF0B5" opacity=".9"/>
+      <path d="M9 12.3h7.5" stroke="#C5FFE9" strokeWidth="1" strokeLinecap="round" opacity=".7"/>
     </svg>
   );
 }
