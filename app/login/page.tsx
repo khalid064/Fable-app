@@ -4,7 +4,8 @@ import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getSupabase } from "@/lib/supabase";
-import { ArrowRight, Eye, EyeOff, Fingerprint, LockKeyhole, Mail, ShieldCheck, Wallet } from "lucide-react";
+import FableLogo from "../components/fable-logo";
+import { ArrowRight, Eye, EyeOff, Fingerprint, LockKeyhole, Mail, ShieldCheck } from "lucide-react";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -59,7 +60,7 @@ export default function LoginPage() {
       <div className="fable-auth-glow fable-auth-glow-a"/><div className="fable-auth-glow fable-auth-glow-b"/>
       <section className="fable-auth-shell">
         <Link href="/" className="fable-auth-brand">
-          <span className="fable-auth-mark"><Wallet size={23}/></span>
+          <span className="fable-auth-mark"><FableLogo size={30}/></span>
           <span><strong>FABLE</strong><small>SMART MONEY MANAGER</small></span>
         </Link>
         <div className="fable-auth-heading">
