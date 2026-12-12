@@ -15,11 +15,11 @@ import { useCurrency, type CurrencyCode } from "@/lib/currency-context";
 import { useThemePreference, type ThemePreference } from "@/lib/theme-context";
 
 const currencies = [
-  { code: "BDT", label: "BDT (৳) · Bangladeshi Taka" },
-  { code: "USD", label: "USD ($) · US Dollar" },
-  { code: "INR", label: "INR (₹) · Indian Rupee" },
-  { code: "EUR", label: "EUR (€) · Euro" },
-  { code: "GBP", label: "GBP (£) · British Pound" },
+  { code: "BDT", label: "BDT (৳) · বাংলাদেশি টাকা" },
+  { code: "USD", label: "USD ($) · মার্কিন ডলার" },
+  { code: "INR", label: "INR (₹) · ভারতীয় রুপি" },
+  { code: "EUR", label: "EUR (€) · ইউরো" },
+  { code: "GBP", label: "GBP (£) · ব্রিটিশ পাউন্ড" },
 ] as const;
 
 type ToggleProps = { checked: boolean; onChange: (v: boolean) => void; label: string };
@@ -90,7 +90,7 @@ export default function SettingsPage() {
       } catch {}
       if (active) setReady(true);
     }
-    load().catch((e) => { if (active) { setError(e instanceof Error ? e.message : "Could not load account settings."); setReady(true); } });
+    load().catch((e) => { if (active) { setError(e instanceof Error ? e.message : "অ্যাকাউন্ট সেটিংস লোড করা যায়নি।"); setReady(true); } });
     return () => { active = false; };
   }, [router]);
 
@@ -101,13 +101,13 @@ export default function SettingsPage() {
     const { data: updatedProfile, error: profileError } = await supabase.from("profiles")
       .update({ full_name: fullName.trim(), currency }).eq("id", userId).select("id").maybeSingle();
     if (profileError || !updatedProfile) {
-      setError(profileError?.message || "Profile record not found. Please sign out and sign in again, then retry.");
+      setError(profileError?.message || "প্রোফাইল পাওয়া যায়নি। সাইন আউট করে আবার সাইন ইন করে চেষ্টা করুন।");
       setBusy(false); return;
     }
     setGlobalCurrency(currency);
     const { error: authError } = await supabase.auth.updateUser({ data: { full_name: fullName.trim(), username } });
-    if (authError) setError("Profile saved, but account display details could not be refreshed: " + authError.message);
-    else { setMessage("Profile and currency preferences saved."); setEditName(false); }
+    if (authError) setError("প্রোফাইল সংরক্ষিত হয়েছে, তবে অ্যাকাউন্টের তথ্য আপডেট করা যায়নি: " + authError.message);
+    else { setMessage("প্রোফাইল ও মুদ্রার পছন্দ সংরক্ষণ করা হয়েছে।"); setEditName(false); }
     setBusy(false);
   }
 
@@ -125,7 +125,7 @@ export default function SettingsPage() {
     const { data, error: exportError } = await getSupabase().from("transactions")
       .select("id,type,amount,description,transaction_date,deleted_at").eq("user_id", userId)
       .is("deleted_at", null).order("transaction_date", { ascending: false });
-    if (exportError) { setError("Could not export transactions: " + exportError.message); return; }
+    if (exportError) { setError("লেনদেন এক্সপোর্ট করা যায়নি: " + exportError.message); return; }
     const rows = [["তারিখ", "ধরন", "পরিমাণ (BDT)", "বিবরণ"], ...(data || []).map((r: any) => [
       r.transaction_date || "", r.type || "", String(r.amount ?? ""),
       String(r.description || "").replaceAll(String.fromCharCode(13), " ").replaceAll(String.fromCharCode(10), " "),
@@ -134,13 +134,13 @@ export default function SettingsPage() {
     const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob); const a = document.createElement("a");
     a.href = url; a.download = "fable-financial-data.csv"; a.click(); URL.revokeObjectURL(url);
-    setMessage("Your CSV export has been prepared.");
+    setMessage("আপনার CSV ফাইল তৈরি হয়েছে।");
   }
 
   async function resetPassword() {
     if (!email) return;
     const { error: resetError } = await getSupabase().auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + "/login" });
-    if (resetError) setError(resetError.message); else setMessage("Password reset link sent to your email.");
+    if (resetError) setError(resetError.message); else setMessage("পাসওয়ার্ড রিসেট লিংক আপনার ইমেইলে পাঠানো হয়েছে।");
   }
   async function logout() {
     setBusy(true);
@@ -151,16 +151,16 @@ export default function SettingsPage() {
 
   const initials = (fullName || username || email || "F").trim().slice(0, 1).toUpperCase();
   const memberSince = createdAt ? new Date(createdAt).toLocaleDateString("bn-BD", { month: "short", year: "numeric" }) : "—";
-  const themeLabel = theme === "system" ? "Light Mode (Auto)" : theme === "light" ? "Light Mode" : "Dark Mode";
+  const themeLabel = theme === "system" ? "Light Mode (Auto)" : theme === "light" ? "লাইট মোড" : "ডার্ক মোড";
 
   return <main className="fable-settings-page min-h-screen bg-[#f6f7f8] px-3 pb-28 pt-4 text-slate-800 sm:px-6 sm:pt-7 lg:pl-24">
     <AppNavigation/>
     {!ready && <PageLoader/>}
     <div className="mx-auto max-w-2xl">
       <header className="mb-5 flex items-center gap-3">
-        <Link href="/" aria-label="Back to dashboard" className="grid h-9 w-9 place-items-center rounded-xl bg-white text-slate-600 shadow-sm"><ArrowLeft size={18}/></Link>
+        <Link href="/" aria-label="ড্যাশবোর্ডে ফিরে যান" className="grid h-9 w-9 place-items-center rounded-xl bg-white text-slate-600 shadow-sm"><ArrowLeft size={18}/></Link>
         <div className="min-w-0 flex-1"><h1 className="text-[20px] font-bold tracking-tight text-slate-900">Settings &amp; Profile</h1><p className="text-[10px] font-semibold tracking-[.15em] text-slate-400">FABLE SMART MONEY MANAGER</p></div>
-        <button type="button" onClick={() => setEditName(v => !v)} className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm">{editName ? "Cancel" : "Edit"}</button>
+        <button type="button" onClick={() => setEditName(v => !v)} className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm">{editName ? "বাতিল" : "সম্পাদনা"}</button>
       </header>
 
       {error && <div role="alert" className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700">{error}</div>}
@@ -171,12 +171,12 @@ export default function SettingsPage() {
           <div className="relative grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-emerald-100 to-cyan-100 text-xl font-bold text-emerald-800">{initials}
             <span className="absolute -right-1 -top-1 grid h-5 w-5 place-items-center rounded-full border-2 border-white bg-emerald-500 text-white"><BadgeCheck size={11}/></span>
           </div>
-          <div className="min-w-0 flex-1"><h2 className="truncate text-base font-bold text-slate-900">{fullName || username || "FABLE Member"}</h2><p className="truncate text-xs text-slate-500">{email}</p><span className="mt-1 inline-flex rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">FABLE Member</span></div>
+          <div className="min-w-0 flex-1"><h2 className="truncate text-base font-bold text-slate-900">{fullName || username || "FABLE সদস্য"}</h2><p className="truncate text-xs text-slate-500">{email}</p><span className="mt-1 inline-flex rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">FABLE Member</span></div>
         </div>
         {editName && <div className="mt-4 space-y-3 border-t border-slate-100 pt-4">
           <label className="block text-[11px] font-semibold text-slate-500">Display name<input value={fullName} onChange={e=>setFullName(e.target.value)} maxLength={80} className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-emerald-400"/></label>
           <div className="rounded-xl bg-slate-50 px-3 py-2.5 text-xs text-slate-500">Username · @{username || "not set"} <span className="float-right">Email verified by sign-in</span></div>
-          <button type="button" onClick={saveProfile} disabled={busy || !fullName.trim()} className="w-full rounded-xl bg-emerald-600 py-3 text-xs font-bold text-white disabled:opacity-50">{busy ? "Saving…" : "Save profile"}</button>
+          <button type="button" onClick={saveProfile} disabled={busy || !fullName.trim()} className="w-full rounded-xl bg-emerald-600 py-3 text-xs font-bold text-white disabled:opacity-50">{busy ? "সংরক্ষণ হচ্ছে…" : "প্রোফাইল সংরক্ষণ"}</button>
         </div>}
         <div className="mt-4 grid grid-cols-3 divide-x divide-slate-100 border-t border-slate-100 pt-4">
           <div className="px-1"><p className="text-[9px] uppercase tracking-wide text-slate-400">Member since</p><p className="mt-1 text-xs font-bold text-slate-700">{memberSince}</p></div>
@@ -185,35 +185,35 @@ export default function SettingsPage() {
         </div>
       </section>
 
-      <Section title="Account & Security">
-        <Row icon={UserRound} title="Personal information" subtitle="Update your display name and account identity" onClick={() => setEditName(v => !v)}/>
-        <Row icon={LockKeyhole} title="Password & sign-in security" subtitle="Send a secure password reset link" onClick={resetPassword}/>
-        <Row icon={ShieldCheck} title="Biometric ID & two-factor authentication" subtitle="Additional sign-in protection · Not available yet" right={<span className="rounded-full bg-slate-100 px-2 py-1 text-[9px] font-semibold text-slate-400">Coming soon</span>}/>
-        <Row icon={Bell} title="Notification preferences" subtitle="Alerts, daily digest and monthly reports"/>
+      <Section title="অ্যাকাউন্ট ও নিরাপত্তা">
+        <Row icon={UserRound} title="ব্যক্তিগত তথ্য" subtitle="আপনার প্রদর্শিত নাম ও অ্যাকাউন্টের তথ্য আপডেট করুন" onClick={() => setEditName(v => !v)}/>
+        <Row icon={LockKeyhole} title="পাসওয়ার্ড ও সাইন-ইন নিরাপত্তা" subtitle="নিরাপদ পাসওয়ার্ড রিসেট লিংক পাঠান" onClick={resetPassword}/>
+        <Row icon={ShieldCheck} title="বায়োমেট্রিক ও দ্বি-স্তর নিরাপত্তা" subtitle="অতিরিক্ত সুরক্ষা · এখনো চালু হয়নি" right={<span className="rounded-full bg-slate-100 px-2 py-1 text-[9px] font-semibold text-slate-400">Coming soon</span>}/>
+        <Row icon={Bell} title="নোটিফিকেশন পছন্দ" subtitle="সতর্কতা, দৈনিক সারাংশ ও মাসিক প্রতিবেদন"/>
         <div className="space-y-0 border-t border-slate-100 bg-slate-50/60 px-4">
-          {([["alerts","Transaction alerts"],["digest","Daily digest"],["reports","Monthly reports"]] as const).map(([key,label])=><div key={key} className="flex min-h-11 items-center justify-between gap-3 border-b border-slate-100 last:border-0"><span className="text-xs text-slate-600">{label}</span><Toggle label={label} checked={notifications[key]} onChange={v=>updateNotifications({...notifications,[key]:v})}/></div>)}
+          {([["alerts","লেনদেনের সতর্কতা"],["digest","দৈনিক সারাংশ"],["reports","মাসিক প্রতিবেদন"]] as const).map(([key,label])=><div key={key} className="flex min-h-11 items-center justify-between gap-3 border-b border-slate-100 last:border-0"><span className="text-xs text-slate-600">{label}</span><Toggle label={label} checked={notifications[key]} onChange={v=>updateNotifications({...notifications,[key]:v})}/></div>)}
           <p className="py-2 text-[10px] text-slate-400">Preferences are saved on this device. Push/email delivery controls are not connected yet.</p>
         </div>
       </Section>
 
-      <Section title="Preferences">
+      <Section title="পছন্দসমূহ">
         <Row icon={Globe2} title="মুদ্রা ও ভাষা" subtitle="বাংলা · ডিফল্ট অ্যাপ ভাষা" right={<select aria-label="Currency" value={currency} onChange={e=>{setCurrency(e.target.value as CurrencyCode);}} className="max-w-[145px] rounded-lg border-0 bg-slate-50 py-2 pl-2 pr-1 text-right text-[11px] font-semibold text-slate-600 outline-none">{currencies.map(c=><option key={c.code} value={c.code}>{c.code} ({c.code==="BDT"?"৳":c.code==="USD"?"$":c.code==="INR"?"₹":c.code==="EUR"?"€":"£"})</option>)}</select>}/>
-        <div className="px-4 pb-3"><p className="text-[10px] leading-4 text-slate-400">{rateLoading ? "Loading exchange rates…" : rateError || (rateDate ? "Daily reference exchange rates loaded." : "Currency display preference.")} {rateDate ? "Rate date: " + rateDate : ""}</p><button type="button" onClick={saveProfile} disabled={busy || currency===globalCurrency && !editName} className="mt-2 rounded-lg bg-emerald-50 px-3 py-2 text-[11px] font-bold text-emerald-700 disabled:opacity-40">{busy ? "Saving…" : "Save currency"}</button></div>
-        <Row icon={Palette} title="Appearance" subtitle="Choose your preferred app theme" right={<select aria-label="Theme" value={theme} onChange={e=>setTheme(e.target.value as ThemePreference)} className="max-w-[135px] rounded-lg border-0 bg-slate-50 py-2 pl-2 pr-1 text-right text-[11px] font-semibold text-slate-600 outline-none"><option value="system">Light (Auto)</option><option value="light">Light Mode</option><option value="dark">Dark Mode</option></select>}/>
-        <Row icon={CalendarDays} title="Budget cycle & rollover" subtitle="Monthly budget start and unused balance"/>
-        <div className="bg-slate-50/60 px-4 py-3"><label className="flex items-center justify-between gap-3 text-xs text-slate-600">Budget starts on<select value={cycleDay} onChange={e=>updateBudget({rollover,cycleDay:e.target.value})} className="rounded-lg border border-slate-200 bg-white px-2 py-2 text-xs font-semibold"><option value="1">1st of every month</option><option value="5">5th of every month</option><option value="15">15th of every month</option><option value="25">25th of every month</option></select></label><div className="mt-3 flex items-center justify-between gap-3"><span className="text-xs text-slate-600">Roll over unused budget</span><Toggle label="Roll over unused budget" checked={rollover} onChange={v=>updateBudget({rollover:v,cycleDay})}/></div><p className="mt-2 text-[10px] text-slate-400">Saved as a preference on this device; budget calculations currently remain calendar-month based.</p></div>
-        <Row icon={Sparkles} title="FABLE AI Insights" subtitle="Personalized saving recommendations" right={<Toggle label="FABLE AI Insights" checked={aiInsights} onChange={v=>{setAiInsights(v);try{localStorage.setItem("fable-ai-insights",String(v));}catch{}}}/>}/>
+        <div className="px-4 pb-3"><p className="text-[10px] leading-4 text-slate-400">{rateLoading ? "মুদ্রার বিনিময় হার লোড হচ্ছে…" : rateError || (rateDate ? "আজকের রেফারেন্স বিনিময় হার লোড হয়েছে।" : "মুদ্রা প্রদর্শনের পছন্দ।")} {rateDate ? "Rate date: " + rateDate : ""}</p><button type="button" onClick={saveProfile} disabled={busy || currency===globalCurrency && !editName} className="mt-2 rounded-lg bg-emerald-50 px-3 py-2 text-[11px] font-bold text-emerald-700 disabled:opacity-40">{busy ? "সংরক্ষণ হচ্ছে…" : "মুদ্রা সংরক্ষণ"}</button></div>
+        <Row icon={Palette} title="অ্যাপের চেহারা" subtitle="আপনার পছন্দের থিম নির্বাচন করুন" right={<select aria-label="থিম" value={theme} onChange={e=>setTheme(e.target.value as ThemePreference)} className="max-w-[135px] rounded-lg border-0 bg-slate-50 py-2 pl-2 pr-1 text-right text-[11px] font-semibold text-slate-600 outline-none"><option value="system">Light (Auto)</option><option value="light">Light Mode</option><option value="dark">Dark Mode</option></select>}/>
+        <Row icon={CalendarDays} title="বাজেট চক্র ও অবশিষ্ট অর্থ" subtitle="মাসিক বাজেট শুরুর দিন ও অব্যবহৃত অর্থ"/>
+        <div className="bg-slate-50/60 px-4 py-3"><label className="flex items-center justify-between gap-3 text-xs text-slate-600">Budget starts on<select value={cycleDay} onChange={e=>updateBudget({rollover,cycleDay:e.target.value})} className="rounded-lg border border-slate-200 bg-white px-2 py-2 text-xs font-semibold"><option value="1">1st of every month</option><option value="5">5th of every month</option><option value="15">15th of every month</option><option value="25">25th of every month</option></select></label><div className="mt-3 flex items-center justify-between gap-3"><span className="text-xs text-slate-600">Roll over unused budget</span><Toggle label="অব্যবহৃত বাজেট পরের মাসে যোগ করুন" checked={rollover} onChange={v=>updateBudget({rollover:v,cycleDay})}/></div><p className="mt-2 text-[10px] text-slate-400">Saved as a preference on this device; budget calculations currently remain calendar-month based.</p></div>
+        <Row icon={Sparkles} title="FABLE AI পরামর্শ" subtitle="ব্যক্তিগত সঞ্চয়ের পরামর্শ" right={<Toggle label="FABLE AI পরামর্শ" checked={aiInsights} onChange={v=>{setAiInsights(v);try{localStorage.setItem("fable-ai-insights",String(v));}catch{}}}/>}/>
       </Section>
 
-      <Section title="Data & Support">
-        <Row icon={Download} title="Export financial data" subtitle="Download your transactions as a CSV file" onClick={exportCsv}/>
-        <Row icon={FileSpreadsheet} title="Excel & PDF reports" subtitle="Additional export formats are not available yet" right={<span className="rounded-full bg-slate-100 px-2 py-1 text-[9px] font-semibold text-slate-400">Coming soon</span>}/>
-        <Row icon={CircleHelp} title="Help & support" subtitle="Support options and common questions" onClick={() => setShowSecurityInfo(v=>!v)}/>
+      <Section title="তথ্য ও সহায়তা">
+        <Row icon={Download} title="আর্থিক তথ্য এক্সপোর্ট" subtitle="আপনার লেনদেন CSV ফাইলে ডাউনলোড করুন" onClick={exportCsv}/>
+        <Row icon={FileSpreadsheet} title="Excel ও PDF প্রতিবেদন" subtitle="অন্য এক্সপোর্ট ফরম্যাট এখনো চালু হয়নি" right={<span className="rounded-full bg-slate-100 px-2 py-1 text-[9px] font-semibold text-slate-400">Coming soon</span>}/>
+        <Row icon={CircleHelp} title="সাহায্য ও সহায়তা" subtitle="সহায়তার উপায় ও সাধারণ প্রশ্ন" onClick={() => setShowSecurityInfo(v=>!v)}/>
         {showSecurityInfo && <div className="bg-slate-50 px-4 py-3 text-xs leading-5 text-slate-500">For account access issues, use the password reset option above. More help resources will be added here.</div>}
-        <Row icon={ShieldCheck} title="Terms & privacy" subtitle="Privacy and account data information" onClick={() => setShowSecurityInfo(v=>!v)}/>
+        <Row icon={ShieldCheck} title="শর্তাবলি ও গোপনীয়তা" subtitle="গোপনীয়তা ও অ্যাকাউন্টের তথ্য" onClick={() => setShowSecurityInfo(v=>!v)}/>
       </Section>
 
-      <button type="button" onClick={logout} disabled={busy} className="mb-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-rose-100 bg-rose-50 text-sm font-bold text-rose-600 transition hover:bg-rose-100 disabled:opacity-50"><LogOut size={17}/>{busy ? "Signing out…" : "Log Out"}</button>
+      <button type="button" onClick={logout} disabled={busy} className="mb-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-rose-100 bg-rose-50 text-sm font-bold text-rose-600 transition hover:bg-rose-100 disabled:opacity-50"><LogOut size={17}/>{busy ? "সাইন আউট হচ্ছে…" : "সাইন আউট"}</button>
       <p className="pb-5 text-center text-[10px] text-slate-400">FABLE SMART MONEY MANAGER · Your finances, clearly.</p>
     </div>
   </main>;
