@@ -5,16 +5,17 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { getSupabase } from "@/lib/supabase";
 import FableLogo from "./fable-logo";
+import SavingsJarIcon from "./savings-jar-icon";
 import { useThemePreference } from "@/lib/theme-context";
 import {
-  LayoutDashboard, ChartNoAxesCombined, PiggyBank, Trash2,
+  LayoutDashboard, ChartNoAxesCombined, Trash2,
   Settings2, Sun, Moon, MoreHorizontal, X, LogOut, ChevronDown, Plus,
 } from "lucide-react";
 
 const primaryItems = [
   { label: "Home", href: "/", demo: "/demo", icon: LayoutDashboard },
   { label: "Analytics", href: "/analytics", demo: "/demo/analytics", icon: ChartNoAxesCombined },
-  { label: "Savings", href: "/savings", demo: "/demo/savings", icon: PiggyBank },
+  { label: "Savings", href: "/savings", demo: "/demo/savings", icon: SavingsJarIcon },
   { label: "Settings", href: "/settings", demo: "/login", icon: Settings2 },
 ];
 
