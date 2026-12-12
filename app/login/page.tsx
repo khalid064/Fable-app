@@ -9,8 +9,8 @@ import { ArrowRight, Eye, EyeOff, Fingerprint, LockKeyhole, Mail, ShieldCheck, W
 export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
+  const [password, setপাসওয়ার্ড] = useState("");
+  const [showপাসওয়ার্ড, setShowপাসওয়ার্ড] = useState(false);
   const [remember, setRemember] = useState(true);
   const [resetMode, setResetMode] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -26,16 +26,16 @@ export default function LoginPage() {
     try {
       const supabase = getSupabase();
       if (resetMode) {
-        const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: window.location.origin + "/login" });
+        const { error } = await supabase.auth.resetপাসওয়ার্ডForEmail(email.trim(), { redirectTo: window.location.origin + "/login" });
         if (error) throw error;
-        setMessage("Password reset link sent. Check your email inbox.");
+        setMessage("পাসওয়ার্ড পরিবর্তনের লিংক আপনার ইমেইলে পাঠানো হয়েছে।");
       } else {
-        const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+        const { error } = await supabase.auth.signInWithপাসওয়ার্ড({ email: email.trim(), password });
         if (error) throw error;
         router.replace("/");
       }
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Something went wrong. Please try again.");
+      setMessage(error instanceof Error ? error.message : "সমস্যা হয়েছে। আবার চেষ্টা করুন।");
       setMessageError(true);
     } finally { setBusy(false); }
   }
@@ -49,7 +49,7 @@ export default function LoginPage() {
       });
       if (error) throw error;
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Social sign-in is not available right now.");
+      setMessage(error instanceof Error ? error.message : "এই মুহূর্তে সোশ্যাল সাইন-ইন পাওয়া যাচ্ছে না।");
       setMessageError(true); setBusy(false);
     }
   }
@@ -63,30 +63,30 @@ export default function LoginPage() {
           <span><strong>FABLE</strong><small>SMART MONEY MANAGER</small></span>
         </Link>
         <div className="fable-auth-heading">
-          <span className="fable-auth-kicker">YOUR MONEY, IN HARMONY</span>
-          <h1>{resetMode ? "Reset your password" : "Welcome Back"} {!resetMode && <span>👋</span>}</h1>
-          <p>{resetMode ? "Enter your account email and we’ll send you a secure reset link." : "Good to see you again. Sign in to pick up where you left off."}</p>
+          <span className="fable-auth-kicker">আপনার অর্থ, আপনার নিয়ন্ত্রণে</span>
+          <h1>{resetMode ? "পাসওয়ার্ড রিসেট করুন" : "আবার স্বাগতম"} {!resetMode && <span>👋</span>}</h1>
+          <p>{resetMode ? "আপনার অ্যাকাউন্টের ইমেইল দিন, আমরা নিরাপদ রিসেট লিংক পাঠাব।" : "আবার আপনাকে পেয়ে ভালো লাগছে। আপনার অ্যাকাউন্টে প্রবেশ করুন।"}</p>
         </div>
         <form onSubmit={submit} className="fable-auth-form">
-          <label className="fable-auth-label">Email address
+          <label className="fable-auth-label">ইমেইল ঠিকানা
             <span className="fable-auth-input-wrap"><Mail size={18}/><input type="email" required autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com"/></span>
           </label>
-          {!resetMode && <label className="fable-auth-label">Password
-            <span className="fable-auth-input-wrap"><LockKeyhole size={18}/><input type={showPassword?"text":"password"} required autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Enter your password"/><button type="button" className="fable-auth-eye" onClick={()=>setShowPassword(v=>!v)} aria-label={showPassword?"Hide password":"Show password"}>{showPassword?<EyeOff size={18}/>:<Eye size={18}/>}</button></span>
+          {!resetMode && <label className="fable-auth-label">পাসওয়ার্ড
+            <span className="fable-auth-input-wrap"><LockKeyhole size={18}/><input type={showপাসওয়ার্ড?"text":"password"} required autoComplete="current-password" value={password} onChange={e=>setপাসওয়ার্ড(e.target.value)} placeholder="পাসওয়ার্ড লিখুন"/><button type="button" className="fable-auth-eye" onClick={()=>setShowপাসওয়ার্ড(v=>!v)} aria-label={showপাসওয়ার্ড?"পাসওয়ার্ড লুকান":"পাসওয়ার্ড দেখুন"}>{showপাসওয়ার্ড?<EyeOff size={18}/>:<Eye size={18}/>}</button></span>
           </label>}
-          {!resetMode && <div className="fable-auth-options"><label className="fable-auth-check"><input type="checkbox" checked={remember} onChange={e=>setRemember(e.target.checked)}/><span/>Remember me</label><button type="button" className="fable-auth-text-link" onClick={()=>{setResetMode(true);setMessage("");}}>Forgot Password?</button></div>}
+          {!resetMode && <div className="fable-auth-options"><label className="fable-auth-check"><input type="checkbox" checked={remember} onChange={e=>setRemember(e.target.checked)}/><span/>আমাকে মনে রাখুন</label><button type="button" className="fable-auth-text-link" onClick={()=>{setResetMode(true);setMessage("");}}>Forgot পাসওয়ার্ড?</button></div>}
           {message && <p role="status" className={messageError?"fable-auth-message is-error":"fable-auth-message"}>{message}</p>}
-          <button disabled={busy} className="fable-auth-primary">{busy ? "Please wait…" : resetMode ? "Send reset link" : "Sign In"} <ArrowRight size={18}/></button>
-          {resetMode && <button type="button" className="fable-auth-back" onClick={()=>{setResetMode(false);setMessage("");}}>Back to sign in</button>}
+          <button disabled={busy} className="fable-auth-primary">{busy ? "অপেক্ষা করুন…" : resetMode ? "রিসেট লিংক পাঠান" : "সাইন ইন"} <ArrowRight size={18}/></button>
+          {resetMode && <button type="button" className="fable-auth-back" onClick={()=>{setResetMode(false);setMessage("");}}>সাইন ইন-এ ফিরে যান</button>}
         </form>
         {!resetMode && <>
-          <div className="fable-auth-biometric"><span className="fable-auth-bio-icon"><Fingerprint size={21}/></span><span><strong>Quick sign in</strong><small>Face ID & fingerprint <b>Coming soon</b></small></span><ShieldCheck size={17} className="fable-auth-bio-shield"/></div>
-          <div className="fable-auth-divider"><span/>or continue with<span/></div>
+          <div className="fable-auth-biometric"><span className="fable-auth-bio-icon"><Fingerprint size={21}/></span><span><strong>দ্রুত সাইন ইন</strong><small>ফেস আইডি ও ফিঙ্গারপ্রিন্ট <b>শীঘ্রই আসছে</b></small></span><ShieldCheck size={17} className="fable-auth-bio-shield"/></div>
+          <div className="fable-auth-divider"><span/>অথবা এভাবে চালিয়ে যান<span/></div>
           <div className="fable-auth-social"><button type="button" disabled={busy} onClick={()=>social("google")}><b className="fable-google-g">G</b>Google</button><button type="button" disabled={busy} onClick={()=>social("apple")}><b className="fable-apple">●</b>Apple</button></div>
-          <p className="fable-auth-switch">Don’t have an account? <Link href="/signup">Sign Up</Link></p>
-          <Link href="/demo" className="fable-auth-demo">Explore FABLE in Demo Mode <ArrowRight size={14}/></Link>
+          <p className="fable-auth-switch">অ্যাকাউন্ট নেই? <Link href="/signup">নিবন্ধন করুন</Link></p>
+          <Link href="/demo" className="fable-auth-demo">ডেমো মোডে FABLE দেখুন <ArrowRight size={14}/></Link>
         </>}
-        <p className="fable-auth-footnote"><ShieldCheck size={13}/> Your financial data stays private to your account.</p>
+        <p className="fable-auth-footnote"><ShieldCheck size={13}/> আপনার আর্থিক তথ্য আপনার অ্যাকাউন্টেই সুরক্ষিত থাকে।</p>
       </section>
     </main>
   );
