@@ -11,27 +11,18 @@ export default function FableLogo({ size = 28, className = "" }: FableLogoProps)
       fill="none"
       className={className}
       role="img"
-      aria-label="FABLE"
+      aria-label="FABLE leaf mark"
       xmlns="http://www.w3.org/2000/svg"
     >
-      {/* Solid-color monogram avoids SVG gradient ID conflicts across repeated logos. */}
+      {/* Minimal leaf mark; the FABLE wordmark carries the brand name. */}
       <path
-        d="M27 86V19H76M27 50H64"
-        stroke="#20B88A"
-        strokeWidth="15"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-
-      {/* Leaf accent attached to the top arm of the F. */}
-      <path
-        d="M65 20C68 8 81 4 93 9C90 22 80 29 65 20Z"
+        d="M18 77C18 39 43 12 83 13C84 52 59 82 18 77Z"
         fill="#35C99A"
       />
       <path
-        d="M69 20C76 16 83 12 89 11"
+        d="M24 72C40 55 57 39 77 22"
         stroke="#E4FFF5"
-        strokeWidth="2.8"
+        strokeWidth="5"
         strokeLinecap="round"
       />
     </svg>
