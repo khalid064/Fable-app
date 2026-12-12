@@ -6,15 +6,15 @@ import { useEffect, useState } from "react";
 import { getSupabase } from "@/lib/supabase";
 import { useThemePreference } from "@/lib/theme-context";
 import {
-  LayoutDashboard, ReceiptText, ChartNoAxesCombined, PiggyBank, Trash2,
-  Settings2, Sun, Moon, MoreHorizontal, X, LogOut, Wallet, ChevronDown,
+  LayoutDashboard, ChartNoAxesCombined, PiggyBank, Trash2,
+  Settings2, Sun, Moon, MoreHorizontal, X, LogOut, Wallet, ChevronDown, Plus,
 } from "lucide-react";
 
 const primaryItems = [
   { label: "Home", href: "/", demo: "/demo", icon: LayoutDashboard },
-  { label: "Activity", href: "/transactions", demo: "/demo/transactions", icon: ReceiptText },
-  { label: "Budgets", href: "/budgets", demo: "/demo/budgets", icon: ChartNoAxesCombined },
+  { label: "Analytics", href: "/analytics", demo: "/demo/analytics", icon: ChartNoAxesCombined },
   { label: "Savings", href: "/savings", demo: "/demo/savings", icon: PiggyBank },
+  { label: "Settings", href: "/settings", demo: "/login", icon: Settings2 },
 ];
 
 export default function AppNavigation() {
@@ -94,9 +94,9 @@ export default function AppNavigation() {
           <span>{item.label}</span>
         </Link>;
       })}
-      <button type="button" onClick={() => setMoreOpen(true)} className={`fable-mobile-nav-item ${moreOpen ? "is-active" : ""}`} aria-expanded={moreOpen}>
-        <span className="fable-mobile-nav-icon"><MoreHorizontal size={21}/></span><span>More</span>
-      </button>
+      <Link href={isDemo ? "/demo/transactions" : "/transactions"} className="fable-mobile-nav-item fable-quick-add" aria-label="Quick add transaction">
+        <span className="fable-quick-add-icon"><Plus size={22}/></span><span>Add</span>
+      </Link>
     </nav>
 
     {moreOpen && <div className="fable-more-overlay lg:hidden" role="presentation">
@@ -107,6 +107,7 @@ export default function AppNavigation() {
           <div><p className="text-base font-semibold">More</p><p className="mt-0.5 text-xs text-slate-500">{username} · FABLE Account</p></div>
           <button onClick={() => setMoreOpen(false)} aria-label="Close" className="grid h-9 w-9 place-items-center rounded-full bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-slate-300"><X size={18}/></button>
         </div>
+        <Link href={isDemo ? "/login" : "/budgets"} onClick={() => setMoreOpen(false)} className="fable-more-row"><ChartNoAxesCombined size={19}/><span>Budget Planner</span></Link>
         <Link href={isDemo ? "/login" : "/trash"} onClick={() => setMoreOpen(false)} className="fable-more-row"><Trash2 size={19}/><span>Trash & recovery</span></Link>
         <Link href={isDemo ? "/login" : "/settings"} onClick={() => setMoreOpen(false)} className="fable-more-row"><Settings2 size={19}/><span>Settings</span></Link>
         <button onClick={() => setTheme(theme === "dark" ? "light" : "dark")} className="fable-more-row"><span className="grid h-5 w-5 place-items-center">{theme === "dark" ? <Sun size={19}/> : <Moon size={19}/>}</span><span>Switch to {theme === "dark" ? "light" : "dark"} theme</span></button>
