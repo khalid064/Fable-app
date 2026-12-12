@@ -32,7 +32,7 @@ const monthKey = (date: Date) => `${date.getFullYear()}-${String(date.getMonth()
 
 
 
-export default function হোম() {
+export default function Home() {
   const router = useRouter();
   const [transactions, setলেনদেন] = useState<Transaction[]>([]);
   const [savingsGoals, setSavingsGoals] = useState<SavingsGoal[]>([]);
@@ -105,7 +105,7 @@ export default function হোম() {
     });
     return {
       goals,
-      totalসংরক্ষণd: goals.reduce((sum, goal) => sum + goal.saved, 0),
+      totalSavings: goals.reduce((sum, goal) => sum + goal.saved, 0),
       totalTarget: goals.reduce((sum, goal) => sum + goal.target_amount, 0),
       recent: savingsEntries.slice(0, 3),
     };
@@ -154,8 +154,8 @@ export default function হোম() {
 
   const stats = [
     { label: "Total balance", value: money(totals.balance), icon: Wallet, tone: "mint" },
-    { label: "মোট আয়", value: money(totals.income), icon: ArrowDownLeft, tone: "blue" },
-    { label: "মোট ব্যয়", value: money(totals.expense), icon: ArrowUpRight, tone: "orange" },
+    { label: "Total Income", value: money(totals.income), icon: ArrowDownLeft, tone: "blue" },
+    { label: "Total Expense", value: money(totals.expense), icon: ArrowUpRight, tone: "orange" },
     { label: "নিট নগদ প্রবাহ", value: money(totals.balance), icon: Target, tone: "purple" },
   ];
 
@@ -175,7 +175,7 @@ export default function হোম() {
             <Link onClick={()=>setSidebarOpen(false)} href="/demo" className="flex items-center gap-3 rounded-xl bg-[#52e0b5]/10 px-3 py-3 text-sm font-semibold text-[#72edc5]"><LayoutDashboard size={18}/> সারসংক্ষেপ</Link>
             <Link onClick={()=>setSidebarOpen(false)} href="/demo/transactions" className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-300 hover:bg-white/[0.05]"><ReceiptText size={18}/> লেনদেন</Link>
             <Link onClick={()=>setSidebarOpen(false)} href="/demo/budgets" className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-300 hover:bg-white/[0.05]"><ChartNoAxesCombined size={18}/> বাজেট পরিকল্পনা</Link>
-            <Link onClick={()=>setSidebarOpen(false)} href="/demo/savings" className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-300 hover:bg-white/[0.05]"><Target size={18}/> সঞ্চয়ের লক্ষ্য</Link>
+            <Link onClick={()=>setSidebarOpen(false)} href="/demo/savings" className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-300 hover:bg-white/[0.05]"><Target size={18}/> Savingsের লক্ষ্য</Link>
             <Link onClick={()=>setSidebarOpen(false)} href="/demo/trash" className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-300 hover:bg-white/[0.05]"><Trash2 size={18}/> Trash <span className="ml-auto rounded-md bg-white/[0.06] px-2 py-0.5 text-[10px] text-slate-500">পুনরুদ্ধার</span></Link>
           </nav>
           <div className="mt-8 rounded-2xl border border-[#52e0b5]/15 bg-[#52e0b5]/[0.06] p-4">
@@ -184,8 +184,8 @@ export default function হোম() {
             <p className="mt-3 text-[10px] text-slate-500">AI পরামর্শ — শীঘ্রই আসছে</p>
           </div>
           <div className="mt-auto space-y-1 border-t border-white/[0.07] pt-5">
-            <div className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-500"><Settings2 size={18}/> সেটিংস · Coming soon</div>
-            <div className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-500"><CircleHelp size={18}/> সাহায্য ও সহায়তা</div>
+            <div className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-500"><Settings2 size={18}/> Settings · Coming soon</div>
+            <div className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-500"><CircleHelp size={18}/> Help & Support</div>
             <button onClick={()=>{setSidebarOpen(false);router.push("/login");}} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm text-red-300 hover:bg-red-400/10"><LogOut size={18}/> সাইন আউট</button>
             <div className="flex items-center gap-3 px-3 pt-3"><div className="grid h-9 w-9 place-items-center rounded-full bg-indigo-400/20 text-sm font-bold text-indigo-200">F</div><div><div className="text-sm font-medium">{accountUsername}</div><div className="text-xs text-slate-500">Fable Account</div></div></div>
           </div>
@@ -238,7 +238,7 @@ export default function হোম() {
 
           <div className="finora-card rounded-2xl p-5 sm:p-6">
             <div className="flex items-center justify-between"><div><h2 className="font-semibold">এই মাসের ব্যয়</h2><p className="mt-1 text-xs text-slate-500">Monthly spending breakdown</p></div><span className="text-xs text-slate-500">{now.toLocaleDateString("en", { month: "long" })}</span></div>
-            <div className="my-5"><strong className="text-3xl font-semibold">{ready ? money(monthlyব্যয়Summary.total) : "—"}</strong><p className="mt-1 text-xs text-slate-500">মোট ব্যয় recorded this month</p>
+            <div className="my-5"><strong className="text-3xl font-semibold">{ready ? money(monthlyব্যয়Summary.total) : "—"}</strong><p className="mt-1 text-xs text-slate-500">Total Expense recorded this month</p>
               {ready && monthlyব্যয়Summary.change !== null && <p className={`mt-2 text-xs font-medium ${monthlyব্যয়Summary.change > 0 ? "text-orange-300" : monthlyব্যয়Summary.change < 0 ? "text-[#72edc5]" : "text-slate-400"}`}>{monthlyব্যয়Summary.change > 0 ? "↑" : monthlyব্যয়Summary.change < 0 ? "↓" : "→"} {Math.abs(monthlyব্যয়Summary.change).toFixed(1)}% {monthlyব্যয়Summary.change > 0 ? "more" : monthlyব্যয়Summary.change < 0 ? "less" : "same"} than last month</p>}
               {ready && monthlyব্যয়Summary.change === null && <p className="mt-2 text-xs text-slate-500">No previous-month expenses to compare</p>}
             </div>
@@ -263,11 +263,11 @@ export default function হোম() {
             )}
           </div>
           <div className="finora-card rounded-2xl p-5 sm:p-6">
-            <div className="mb-5 flex items-center justify-between"><div><h2 className="font-semibold">সঞ্চয়ের সারসংক্ষেপ</h2><p className="mt-1 text-xs text-slate-500">Your goals and latest activity</p></div><PiggyBank className="text-[#52e0b5]" size={20} /></div>
+            <div className="mb-5 flex items-center justify-between"><div><h2 className="font-semibold">Savingsের সারসংক্ষেপ</h2><p className="mt-1 text-xs text-slate-500">Your goals and latest activity</p></div><PiggyBank className="text-[#52e0b5]" size={20} /></div>
             {!savingsReady ? <div className="py-10 text-center text-sm text-slate-500">Loading savings summary…</div> : savingsSummary.goals.length === 0 ? <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-5"><Target className="text-[#52e0b5]" size={25} /><p className="mt-3 text-sm font-medium">No savings goals yet</p><p className="mt-2 text-xs leading-5 text-slate-500">Create a goal and add deposits to see your progress here.</p><Link href="/savings" className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#52e0b5] px-4 py-2.5 text-sm font-bold text-[#07151a]">Create savings goal <ArrowUpRight size={15}/></Link></div> : <>
-              <div className="grid grid-cols-2 gap-3"><div className="rounded-xl bg-[#52e0b5]/[0.07] p-3"><p className="text-[11px] text-slate-400">মোট সঞ্চয়</p><p className="mt-1 text-lg font-semibold text-[#72edc5]">{money(savingsSummary.totalসংরক্ষণd)}</p></div><div className="rounded-xl bg-white/[0.04] p-3"><p className="text-[11px] text-slate-400">মোট লক্ষ্য</p><p className="mt-1 text-lg font-semibold">{money(savingsSummary.totalTarget)}</p></div></div>
+              <div className="grid grid-cols-2 gap-3"><div className="rounded-xl bg-[#52e0b5]/[0.07] p-3"><p className="text-[11px] text-slate-400">মোট Savings</p><p className="mt-1 text-lg font-semibold text-[#72edc5]">{money(savingsSummary.totalSavings)}</p></div><div className="rounded-xl bg-white/[0.04] p-3"><p className="text-[11px] text-slate-400">মোট লক্ষ্য</p><p className="mt-1 text-lg font-semibold">{money(savingsSummary.totalTarget)}</p></div></div>
               <div className="mt-5 space-y-4">{savingsSummary.goals.slice(0,3).map((goal) => <div key={goal.id}><div className="mb-2 flex items-center justify-between gap-3"><span className="truncate text-sm font-medium">{goal.name}</span><span className="shrink-0 text-xs text-slate-400">{Math.round(goal.percent)}%</span></div><div className="h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-[#52e0b5] transition-all" style={{width: goal.percent + "%"}}/></div><div className="mt-1 flex justify-between text-[11px] text-slate-500"><span>{money(goal.saved)} saved</span><span>{money(goal.target_amount)} target</span></div></div>)}</div>
-              {savingsSummary.recent.length > 0 && <div className="mt-5 border-t border-white/[0.07] pt-4"><p className="mb-2 text-xs font-semibold text-slate-400">সাম্প্রতিক সঞ্চয়ের কার্যক্রম</p><div className="space-y-2">{savingsSummary.recent.map((entry) => <div key={entry.id} className="flex items-center justify-between gap-3 text-xs"><span className="min-w-0 truncate text-slate-400">{savingsGoalNames.get(entry.goal_id) ?? "Savings goal"} · {new Date(entry.entry_date + "T00:00:00").toLocaleDateString("en", {day:"numeric",month:"short"})}</span><strong className={entry.entry_type === "deposit" ? "text-[#72edc5]" : "text-orange-200"}>{entry.entry_type === "deposit" ? "+" : "−"}{money(entry.amount)}</strong></div>)}</div></div>}
+              {savingsSummary.recent.length > 0 && <div className="mt-5 border-t border-white/[0.07] pt-4"><p className="mb-2 text-xs font-semibold text-slate-400">সাম্প্রতিক Savingsের কার্যক্রম</p><div className="space-y-2">{savingsSummary.recent.map((entry) => <div key={entry.id} className="flex items-center justify-between gap-3 text-xs"><span className="min-w-0 truncate text-slate-400">{savingsGoalNames.get(entry.goal_id) ?? "Savings goal"} · {new Date(entry.entry_date + "T00:00:00").toLocaleDateString("en", {day:"numeric",month:"short"})}</span><strong className={entry.entry_type === "deposit" ? "text-[#72edc5]" : "text-orange-200"}>{entry.entry_type === "deposit" ? "+" : "−"}{money(entry.amount)}</strong></div>)}</div></div>}
               <Link href="/savings" className="mt-5 inline-flex items-center gap-2 text-xs font-semibold text-[#72edc5]">View full savings details <ArrowUpRight size={14}/></Link>
             </>}
           </div>
