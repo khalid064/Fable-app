@@ -37,7 +37,7 @@ export default function TrashPage() {
 
   async function loadTrash() {
     setUserId("demo");
-    const now=new তারিখ().toISOString();
+    const now=new Date().toISOString();
     setItems([
       {id:"demo-trash-tx",kind:"transaction",title:"Old subscription",subtitle:"ব্যয় · Bills · 2026-11-20",amount:499,deletedAt:now},
       {id:"demo-trash-budget",kind:"budget",title:"Shopping",subtitle:"Budget · 2026-11",amount:2500,deletedAt:now},
@@ -110,7 +110,7 @@ export default function TrashPage() {
         {!ready ? <div className="finora-card rounded-2xl p-12 text-center text-sm text-slate-400">ট্র্যাশ লোড হচ্ছে…</div> : visible.length === 0 ? <div className="finora-card rounded-2xl px-5 py-16 text-center"><ShieldCheck className="mx-auto text-[#52e0b5]" size={32}/><h2 className="mt-4 font-semibold">ট্র্যাশ খালি</h2><p className="mt-2 text-sm text-slate-500">Items you move to Trash will appear here for recovery.</p></div> : <section className="finora-card overflow-hidden rounded-2xl divide-y divide-white/[0.06]">
           {visible.map((item) => <article key={item.kind + item.id} className="flex flex-wrap items-center gap-3 p-4 sm:p-5">
             <div className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${item.kind === "transaction" ? "bg-blue-400/10 text-blue-200" : item.kind === "budget" ? "bg-orange-400/10 text-orange-200" : "bg-[#52e0b5]/10 text-[#72edc5]"}`}>{item.kind === "transaction" ? <ArrowUpRight size={18}/> : item.kind === "budget" ? <Wallet size={18}/> : <PiggyBank size={18}/>}</div>
-            <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{item.title}</p><p className="mt-1 text-xs text-slate-500">{item.subtitle} · Deleted {new তারিখ(item.deletedAt).toLocaleতারিখString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</p></div>
+            <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{item.title}</p><p className="mt-1 text-xs text-slate-500">{item.subtitle} · Deleted {new Date(item.deletedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</p></div>
             <div className="text-right"><p className="text-sm font-semibold">{money(item.amount)}</p><p className="text-[10px] uppercase tracking-wider text-slate-500">{item.kind === "goal" ? "Target" : item.kind}</p></div>
             <div className="flex gap-2"><button disabled={busy} onClick={() => restoreItem(item)} className="rounded-xl border border-[#52e0b5]/20 px-3 py-2 text-xs font-semibold text-[#72edc5] disabled:opacity-40">Restore</button><button disabled={busy} onClick={() => { setPendingDelete(item); setDeletePhrase(""); }} className="rounded-xl border border-red-400/20 px-3 py-2 text-xs text-red-300 disabled:opacity-40">Delete permanently</button></div>
           </article>)}
