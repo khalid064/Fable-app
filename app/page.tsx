@@ -10,7 +10,7 @@ import PageLoader from "./components/page-loader";
 import { useCurrency } from "@/lib/currency-context";
 import {
   ArrowDownLeft, ArrowUpRight, Bell, ChartNoAxesCombined, ChevronDown,
-  CircleHelp, Layoutড্যাশবোর্ড, Plus, ReceiptText, Search, সেটিংস2,
+  CircleHelp, LayoutDashboard, Plus, ReceiptText, Search, Settings2,
   ShieldCheck, Sparkles, Target, Wallet, PiggyBank, Menu, X, Trash2, LogOut, Eye, EyeOff, CalendarDays, ChevronRight,
 } from "lucide-react";
 
