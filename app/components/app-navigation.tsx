@@ -11,10 +11,10 @@ import {
 } from "lucide-react";
 
 const primaryItems = [
-  { label: "হোম", href: "/", demo: "/demo", icon: LayoutDashboard },
-  { label: "বিশ্লেষণ", href: "/analytics", demo: "/demo/analytics", icon: ChartNoAxesCombined },
-  { label: "সঞ্চয়", href: "/savings", demo: "/demo/savings", icon: PiggyBank },
-  { label: "সেটিংস", href: "/settings", demo: "/login", icon: Settings2 },
+  { label: "Home", href: "/", demo: "/demo", icon: LayoutDashboard },
+  { label: "Analytics", href: "/analytics", demo: "/demo/analytics", icon: ChartNoAxesCombined },
+  { label: "Savings", href: "/savings", demo: "/demo/savings", icon: PiggyBank },
+  { label: "Settings", href: "/settings", demo: "/login", icon: Settings2 },
 ];
 
 export default function AppNavigation() {
@@ -24,7 +24,7 @@ export default function AppNavigation() {
   const { theme, setTheme } = useThemePreference();
   const [moreOpen, setMoreOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
-  const [username, setUsername] = useState(isDemo ? "ডেমো ব্যবহারকারী" : "আপনার অ্যাকাউন্ট");
+  const [username, setUsername] = useState(isDemo ? "Demo User" : "Your Account");
 
   useEffect(() => {
     if (isDemo) return;
@@ -66,7 +66,7 @@ export default function AppNavigation() {
           return <Link key={item.label} href={href} title={item.label} aria-label={item.label} className={`group relative grid h-11 w-11 place-items-center rounded-xl transition-all ${isActive(href) ? "bg-[#52e0b5] text-[#07151a] shadow-md shadow-[#52e0b5]/20" : "text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-white"}`}><Icon size={19}/><span className="pointer-events-none absolute left-[62px] z-50 rounded-lg bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-white opacity-0 shadow-lg transition group-hover:opacity-100">{item.label}</span></Link>;
         })}
       </nav>
-      <button onClick={() => setTheme(theme === "dark" ? "light" : "dark")} title="থিম পরিবর্তন করুন" className="grid h-11 w-11 place-items-center rounded-xl text-slate-500 transition hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-white/10">{theme === "dark" ? <Sun size={19}/> : <Moon size={19}/>}</button>
+      <button onClick={() => setTheme(theme === "dark" ? "light" : "dark")} title="Change theme" className="grid h-11 w-11 place-items-center rounded-xl text-slate-500 transition hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-white/10">{theme === "dark" ? <Sun size={19}/> : <Moon size={19}/>}</button>
     </aside>
 
     <div className="fixed right-5 top-4 z-50 hidden items-center gap-2 lg:flex">
@@ -77,14 +77,14 @@ export default function AppNavigation() {
         </button>
         {profileOpen && <div className="absolute right-0 mt-2 w-52 rounded-xl border border-slate-200 bg-white p-2 shadow-xl dark:border-white/10 dark:bg-[#111b2d]">
           <p className="truncate px-3 py-2 text-sm font-semibold text-slate-800 dark:text-white">{username}</p>
-          <Link href={isDemo ? "/login" : "/settings"} onClick={() => setProfileOpen(false)} className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/5"><Settings2 size={16}/> সেটিংস</Link>
+          <Link href={isDemo ? "/login" : "/settings"} onClick={() => setProfileOpen(false)} className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/5"><Settings2 size={16}/> Settings</Link>
           <Link href={isDemo ? "/login" : "/trash"} onClick={() => setProfileOpen(false)} className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/5"><Trash2 size={16}/> ট্র্যাশ ও পুনরুদ্ধার</Link>
           <button onClick={signOut} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-red-500 hover:bg-red-50 dark:hover:bg-red-500/10"><LogOut size={16}/>{isDemo ? "ডেমো থেকে বের হন" : "সাইন আউট"}</button>
         </div>}
       </div>
     </div>
 
-    <nav aria-label="প্রধান নেভিগেশন" className="fable-mobile-nav lg:hidden">
+    <nav aria-label="Main navigation" className="fable-mobile-nav lg:hidden">
       {primaryItems.map(item => {
         const href = hrefFor(item)!;
         const Icon = item.icon;
@@ -94,14 +94,14 @@ export default function AppNavigation() {
           <span>{item.label}</span>
         </Link>;
       })}
-      <Link href={isDemo ? "/demo/transactions" : "/transactions?quickAdd=1"} className="fable-mobile-nav-item fable-quick-add" aria-label="দ্রুত লেনদেন যোগ করুন">
+      <Link href={isDemo ? "/demo/transactions" : "/transactions?quickAdd=1"} className="fable-mobile-nav-item fable-quick-add" aria-label="Quick add transaction">
         <span className="fable-quick-add-icon"><Plus size={22}/></span><span>যোগ</span>
       </Link>
     </nav>
 
     {moreOpen && <div className="fable-more-overlay lg:hidden" role="presentation">
       <button className="fable-more-backdrop" onClick={() => setMoreOpen(false)} aria-label="Close menu"/>
-      <section className="fable-more-sheet" role="dialog" aria-modal="true" aria-label="আরও অপশন">
+      <section className="fable-more-sheet" role="dialog" aria-modal="true" aria-label="More options">
         <div className="fable-sheet-handle"/>
         <div className="flex items-center justify-between px-1 pb-3">
           <div><p className="text-base font-semibold">আরও</p><p className="mt-0.5 text-xs text-slate-500">{username} · FABLE Account</p></div>
@@ -109,7 +109,7 @@ export default function AppNavigation() {
         </div>
         <Link href={isDemo ? "/login" : "/budgets"} onClick={() => setMoreOpen(false)} className="fable-more-row"><ChartNoAxesCombined size={19}/><span>বাজেট পরিকল্পনা</span></Link>
         <Link href={isDemo ? "/login" : "/trash"} onClick={() => setMoreOpen(false)} className="fable-more-row"><Trash2 size={19}/><span>Trash & recovery</span></Link>
-        <Link href={isDemo ? "/login" : "/settings"} onClick={() => setMoreOpen(false)} className="fable-more-row"><Settings2 size={19}/><span>সেটিংস</span></Link>
+        <Link href={isDemo ? "/login" : "/settings"} onClick={() => setMoreOpen(false)} className="fable-more-row"><Settings2 size={19}/><span>Settings</span></Link>
         <button onClick={() => setTheme(theme === "dark" ? "light" : "dark")} className="fable-more-row"><span className="grid h-5 w-5 place-items-center">{theme === "dark" ? <Sun size={19}/> : <Moon size={19}/>}</span><span>{theme === "dark" ? "লাইট" : "ডার্ক"} মোড চালু করুন</span></button>
         <button onClick={signOut} className="fable-more-row is-danger"><LogOut size={19}/><span>{isDemo ? "ডেমো থেকে বের হন" : "সাইন আউট"}</span></button>
       </section>
