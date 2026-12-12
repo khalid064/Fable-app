@@ -311,7 +311,7 @@ export default function Home() {
             </div>
             <p className="mt-5 text-[11px] font-medium opacity-75">বর্তমান ব্যালেন্স</p>
             <strong className="fable-balance-hero mt-1 block">{ready ? (balanceVisible ? formatMoney(totals.balance) : "••••••••") : "—"}</strong>
-            <p className="mt-2 max-w-[290px] text-[10px] leading-relaxed opacity-70">Calculated from your recorded income and expenses — not a live bank balance.</p>
+            
             <div className="mt-5 grid grid-cols-3 gap-2 border-t border-white/20 pt-4">
               <div className="min-w-0"><div className="flex items-center gap-1.5 text-[10px] opacity-75"><ArrowDownLeft size={13}/> আয়</div><p className="mt-1 truncate text-[13px] font-bold">{ready ? (balanceVisible ? formatMoney(totals.income) : "••••••") : "—"}</p></div>
               <div className="min-w-0 border-l border-white/15 pl-3"><div className="flex items-center gap-1.5 text-[10px] opacity-75"><ArrowUpRight size={13}/> ব্যয়</div><p className="mt-1 truncate text-[13px] font-bold">{ready ? (balanceVisible ? formatMoney(totals.expense) : "••••••") : "—"}</p></div>
