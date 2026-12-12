@@ -1,11 +1,12 @@
 "use client";
 
 import AppNavigation from "../components/app-navigation";
+import SavingsJarIcon from "../components/savings-jar-icon";
 
 import Link from "next/link";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowDownLeft, ArrowLeft, ArrowUpRight, CirclePlus, Pencil, Trash2, Wallet, Target, X, LogOut, PiggyBank, TrendingUp, CalendarDays, Sparkles, Settings2 } from "lucide-react";
+import { ArrowDownLeft, ArrowLeft, ArrowUpRight, CirclePlus, Pencil, Trash2, Wallet, Target, X, LogOut, TrendingUp, CalendarDays, Sparkles, Settings2 } from "lucide-react";
 import { getSupabase } from "@/lib/supabase";
 import PageLoader from "../components/page-loader";
 import { useCurrency } from "@/lib/currency-context";
@@ -146,7 +147,7 @@ export default function SavingsPage() {
       <header className="mb-6 flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
           <Link href="/" aria-label="Back to Home" className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl border border-white/10 bg-white/[0.04] text-slate-300"><ArrowLeft size={19}/></Link>
-          <div className="min-w-0"><h1 className="truncate text-xl font-bold tracking-tight sm:text-2xl">Savings ও লক্ষ্য</h1><p className="mt-0.5 text-[11px] font-semibold tracking-[.16em] text-[#72edc5]">FABLE SMART MONEY MANAGER</p></div>
+          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#52e0b5]/15 text-[#20b98b]"><SavingsJarIcon size={23}/></div><div className="min-w-0"><h1 className="truncate text-xl font-bold tracking-tight sm:text-2xl">Savings ও লক্ষ্য</h1><p className="mt-0.5 text-[11px] font-semibold tracking-[.16em] text-[#72edc5]">FABLE SMART MONEY MANAGER</p></div>
         </div>
         <button onClick={openNewGoal} className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#22c99a] to-[#0faeaa] px-3 text-xs font-extrabold text-[#06251c] shadow-lg shadow-emerald-500/15 sm:px-4 sm:text-sm"><CirclePlus size={17}/> Create Goal</button>
       </header>
