@@ -151,14 +151,14 @@ export default function SettingsPage() {
 
   const initials = (fullName || username || email || "F").trim().slice(0, 1).toUpperCase();
   const memberSince = createdAt ? new Date(createdAt).toLocaleDateString("bn-BD", { month: "short", year: "numeric" }) : "—";
-  const themeLabel = theme === "system" ? "Light Mode (Auto)" : theme === "light" ? "লাইট মোড" : "ডার্ক মোড";
+  const themeLabel = theme === "system" ? "Light Mode (Auto)" : theme === "light" ? "Light Mode" : "Dark Mode";
 
   return <main className="fable-settings-page min-h-screen bg-[#f6f7f8] px-3 pb-28 pt-4 text-slate-800 sm:px-6 sm:pt-7 lg:pl-24">
     <AppNavigation/>
     {!ready && <PageLoader/>}
     <div className="mx-auto max-w-2xl">
       <header className="mb-5 flex items-center gap-3">
-        <Link href="/" aria-label="ড্যাশবোর্ডে ফিরে যান" className="grid h-9 w-9 place-items-center rounded-xl bg-white text-slate-600 shadow-sm"><ArrowLeft size={18}/></Link>
+        <Link href="/" aria-label="Back to Dashboard" className="grid h-9 w-9 place-items-center rounded-xl bg-white text-slate-600 shadow-sm"><ArrowLeft size={18}/></Link>
         <div className="min-w-0 flex-1"><h1 className="text-[20px] font-bold tracking-tight text-slate-900">Settings &amp; Profile</h1><p className="text-[10px] font-semibold tracking-[.15em] text-slate-400">FABLE SMART MONEY MANAGER</p></div>
         <button type="button" onClick={() => setEditName(v => !v)} className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm">{editName ? "Cancel" : "Edit"}</button>
       </header>
