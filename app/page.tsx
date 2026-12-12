@@ -298,7 +298,7 @@ export default function Home() {
         </div>}
 
         <div className="mb-4 flex items-center justify-between">
-          <div><p className="fable-muted text-xs">{todayLabel}</p><h2 className="fable-primary mt-1 text-xl font-bold tracking-tight">আপনার সারসংক্ষেপ</h2></div>
+          <div><p className="fable-muted text-xs">{todayLabel}</p><h2 className="fable-primary mt-1 text-xl font-bold tracking-tight">Dashboard</h2></div>
           <Link href="/transactions" className="fable-quick-add inline-flex h-10 items-center gap-2 rounded-xl px-3 text-xs font-bold"><Plus size={16}/> নতুন যোগ করুন</Link>
         </div>
 
