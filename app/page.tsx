@@ -351,7 +351,7 @@ export default function হোম() {
             <Link href="/budgets" className="fable-link mt-4 inline-flex text-[11px] font-bold">Budget planner <ChevronRight size={14}/></Link>
           </div>
           <div className="fable-panel rounded-[22px] p-4">
-            <div className="mb-3 flex items-center justify-between"><div><h2 className="fable-primary text-sm font-bold">Savings goals</h2><p className="fable-muted mt-0.5 text-[10px]">এক নজরে আপনার অগ্রগতি</p></div><PiggyBank className="fable-link" size={19}/></div>
+            <div className="mb-3 flex items-center justify-between"><div><h2 className="fable-primary text-sm font-bold">সঞ্চয়ের লক্ষ্য</h2><p className="fable-muted mt-0.5 text-[10px]">এক নজরে আপনার অগ্রগতি</p></div><PiggyBank className="fable-link" size={19}/></div>
             <p className="fable-primary text-2xl font-bold">{savingsReady ? formatMoney(savingsSummary.totalসংরক্ষণd) : "—"}</p><p className="fable-muted mt-1 text-[10px]">মোট সঞ্চয় so far</p>
             {savingsSummary.goals.slice(0, 2).map((goal) => <div key={goal.id} className="mt-3"><div className="mb-1 flex justify-between gap-2 text-[10px]"><span className="fable-primary truncate">{goal.name}</span><span className="fable-muted">{Math.round(goal.percent)}%</span></div><div className="fable-progress-track h-1.5 overflow-hidden rounded-full"><div className="h-full rounded-full bg-[#22c99a]" style={{width: goal.percent + "%"}}/></div></div>)}
             <Link href="/savings" className="fable-link mt-4 inline-flex text-[11px] font-bold">Savings details <ChevronRight size={14}/></Link>
