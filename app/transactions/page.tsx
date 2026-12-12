@@ -12,7 +12,7 @@ import { useCurrency } from "@/lib/currency-context";
 
 type Kind = "income" | "expense" | "transfer";
 type Category = { id: string; name: string; type: Kind };
-type Transaction = { id: string; title: string; amount: number; kind: Kind; category: string; category_id: string | null; date: string; note: string; deleted_at: string | null };
+type Transaction = { id: string; title: string; amount: number; kind: Kind; category: string; category_id: string | null; date: string; note: string; time: string; tags: string[]; deleted_at: string | null };
 const defaults: Record<Kind, string[]> = {
   income: ["Salary", "Freelance", "Business", "Gift", "Other income"],
   expense: ["Food", "Transport", "Shopping", "Bills", "Health", "Education", "Entertainment", "Other expense"],
@@ -68,12 +68,16 @@ export default function TransactionsPage() {
     setCategories(catRows);
     const { data: rows, error: txError } = await supabase.from("transactions").select("id,category_id,type,amount,description,transaction_date,deleted_at").order("transaction_date", { ascending: false });
     if (txError) throw txError;
-    setItems((rows ?? []).map((row: any) => ({
-      id: row.id, title: decodeDescription(row.description || "Transaction").title, amount: Number(row.amount),
-      kind: row.type, category_id: row.category_id,
-      category: catRows.find(c => c.id === row.category_id)?.name ?? "Uncategorized",
-      date: row.transaction_date, note: decodeDescription(row.description || "").note, deleted_at: row.deleted_at ?? null,
-    })));
+    setItems((rows ?? []).map((row: any) => {
+      const decoded = decodeDescription(row.description || "Transaction");
+      return {
+        id: row.id, title: decoded.title, amount: Number(row.amount),
+        kind: row.type, category_id: row.category_id,
+        category: catRows.find(c => c.id === row.category_id)?.name ?? "Uncategorized",
+        date: row.transaction_date, note: decoded.note, time: decoded.time, tags: decoded.tags,
+        deleted_at: row.deleted_at ?? null,
+      };
+    }));
     setReady(true);
   }
 
@@ -118,8 +122,7 @@ export default function TransactionsPage() {
   function openNew() { setForm(blank()); setEditingId(null); setShowForm(true); }
   function editItem(item: Transaction) {
     if (!rateReady) return;
-    const decoded=decodeDescription(items.find(x=>x.id===item.id)?.title || item.title);
-    setForm({ ...blank(), title: item.title, amount: String(fromBase(item.amount)), kind: item.kind, category: item.category, date: item.date, note: item.note, time: decoded.time, tags: decoded.tags });
+    setForm({ ...blank(), title: item.title, amount: String(fromBase(item.amount)), kind: item.kind, category: item.category, date: item.date, note: item.note, time: item.time, tags: item.tags });
     setEditingId(item.id); setShowForm(true);
   }
   function changeKind(kind: Kind) { setForm(v => ({ ...v, kind, category: defaults[kind][0] })); }
