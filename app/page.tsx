@@ -29,6 +29,7 @@ type Transaction = {
 
 const STORAGE_KEY = "finora-transactions-v1";
 const monthKey = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+const transactionTitle = (raw: string) => raw.split(/\\\\n|\\r?\\n/).find((line) => !/^\\[\\[FABLE_(NOTE|TIME|TAGS)\\]\\]/.test(line))?.trim() || "Transaction";
 
 
 
@@ -106,7 +107,7 @@ export default function Home() {
       if (!active) return;
       setলেনদেন((rows ?? []).map((row: any) => ({
         id: row.id,
-        title: row.description || "Transaction",
+        title: transactionTitle(row.description || "Transaction"),
         amount: Number(row.amount),
         kind: row.type,
         category: categoryNames.get(row.category_id) ?? "Uncategorized",
