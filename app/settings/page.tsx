@@ -41,7 +41,7 @@ export default function SettingsPage() {
  const [error,setError]=useState(""),[message,setMessage]=useState(""),[userId,setUserId]=useState(""),[email,setEmail]=useState(""),[verified,setVerified]=useState(false);
  const [username,setUsername]=useState(""),[name,setName]=useState(""),[phone,setPhone]=useState(""),[dial,setDial]=useState("+880"),[birth,setBirth]=useState(""),[country,setCountry]=useState("Bangladesh"),[address,setAddress]=useState(""),[avatar,setAvatar]=useState("");
  const [currency,setCurrency]=useState<CurrencyCode>(globalCurrency),[search,setSearch]=useState(""),[numberFormat,setNumberFormat]=useState("bn-BD"),[dateFormat,setDateFormat]=useState("DD/MM/YYYY");
- const [notices,setNotices]=useState<NoticePrefs>(defaults),[hideBalances,setHideBalances]=useState(false),[device,setDevice]=useState("Current browser");
+ const [notices,setNotices]=useState<NoticePrefs>(defaults),[device,setDevice]=useState("Current browser");
  const [newPassword,setNewPassword]=useState(""),[confirmPassword,setConfirmPassword]=useState(""),[showPassword,setShowPassword]=useState(false);
  const [mfaId,setMfaId]=useState(""),[mfaQr,setMfaQr]=useState(""),[mfaSecret,setMfaSecret]=useState(""),[mfaCode,setMfaCode]=useState(""),[mfaEnabled,setMfaEnabled]=useState(false);
  const [avatarBusy,setAvatarBusy]=useState(false);
@@ -54,7 +54,7 @@ export default function SettingsPage() {
    const u=data.user,m=u.user_metadata||{};
    setUserId(u.id);setEmail(u.email||"");setVerified(Boolean(u.email_confirmed_at));setUsername(String(m.username||""));setName(String(m.full_name||""));
    setPhone(String(m.phone_contact||""));setDial(String(m.phone_country_code||"+880"));setBirth(String(m.birth_date||""));setCountry(String(m.country||"Bangladesh"));setAddress(String(m.address||""));setAvatar(String(m.avatar_url||""));
-   try{const n=localStorage.getItem("fable-notification-preferences-v2");if(n)setNotices({...defaults,...JSON.parse(n)});setHideBalances(localStorage.getItem("fable-hide-balances")==="true");const nf=localStorage.getItem("fable-number-format");if(nf)setNumberFormat(nf);const df=localStorage.getItem("fable-date-format");if(df)setDateFormat(df);}catch{}
+   try{const n=localStorage.getItem("fable-notification-preferences-v2");if(n)setNotices({...defaults,...JSON.parse(n)});const nf=localStorage.getItem("fable-number-format");if(nf)setNumberFormat(nf);const df=localStorage.getItem("fable-date-format");if(df)setDateFormat(df);}catch{}
    const factors=await supabase.auth.mfa.listFactors();if(active&&!factors.error)setMfaEnabled(Boolean(factors.data.totp?.some((f:any)=>f.status==="verified")));
    if(active){setDevice(navigator.userAgent.includes("Android")?"Android Device":navigator.userAgent.includes("iPhone")?"iPhone / iPad":"Web Browser");setReady(true);}
   }
@@ -64,8 +64,13 @@ export default function SettingsPage() {
  function notice(text:string,isError=false){setMessage(isError?"":text);setError(isError?text:"");}
  async function saveProfile(){
   if(!name.trim()){notice("Full Name লিখুন।",true);return;}setBusy(true);notice("");
-  const {error:e}=await getSupabase().auth.updateUser({data:{full_name:name.trim(),phone_contact:phone.trim(),phone_country_code:dial,birth_date:birth,country:country.trim(),address:address.trim()}});
-  if(e)notice(e.message,true);else notice("Personal Information সংরক্ষণ হয়েছে।");setBusy(false);
+  const supabase=getSupabase();
+  const {error:e}=await supabase.auth.updateUser({data:{full_name:name.trim(),username:username.trim(),phone_contact:phone.trim(),phone_country_code:dial,birth_date:birth,country:country.trim(),address:address.trim()}});
+  if(e){notice(e.message,true);setBusy(false);return;}
+  const {error:profileError}=await supabase.from("profiles").update({full_name:name.trim()}).eq("id",userId);
+  if(profileError)notice("Account metadata সংরক্ষিত হয়েছে, তবে Profile table update হয়নি: "+profileError.message,true);
+  else notice("Personal Information সংরক্ষণ হয়েছে।");
+  setBusy(false);
  }
  async function updateEmail(){
   if(!email.trim())return;setBusy(true);notice("");
@@ -138,7 +143,7 @@ export default function SettingsPage() {
      {mfaQr&&<div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-950"><p className="text-xs font-bold text-slate-700 dark:text-slate-200">Authenticator app-এ QR scan করুন</p><img src={mfaQr} alt="Authenticator QR code" className="mx-auto my-3 h-40 w-40 rounded-lg bg-white p-2"/><p className="break-all text-center text-[10px] text-slate-500">Manual key: {mfaSecret}</p><div className="mt-3 flex gap-2"><input value={mfaCode} onChange={e=>setMfaCode(e.target.value.replace(/\D/g,"").slice(0,6))} inputMode="numeric" placeholder="6-digit code" className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm tracking-[.3em] text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-white"/><button type="button" onClick={verifyMfa} disabled={busy||mfaCode.length!==6} className="rounded-lg bg-emerald-600 px-3 text-xs font-bold text-white">Verify</button></div></div>}
      <p className="mt-2 text-[10px] text-slate-400">SMS 2FA ও Biometric unlock এই Web version-এ এখনো সংযুক্ত নয়।</p>
     </Panel>
-    <Panel title="Privacy & Permissions"><PrefRow icon={EyeOff} title="Hide Account Balances" subtitle="এই Device-এ preference হিসেবে সংরক্ষণ" right={<Toggle label="Hide Account Balances" checked={hideBalances} onChange={v=>{setHideBalances(v);try{localStorage.setItem("fable-hide-balances",String(v));}catch{}}}/>}/><PrefRow icon={Camera} title="Camera Permission" subtitle="Photo upload-এর সময় Browser permission চাইবে" right={<span className="text-[10px] text-slate-400">When needed</span>}/></Panel>
+    <Panel title="Privacy & Permissions"><PrefRow icon={EyeOff} title="Hide Account Balances" subtitle="Dashboard ও সব page-এ balance masking integration বাকি" right={<span className="rounded-full bg-slate-100 px-2 py-1 text-[9px] font-bold text-slate-500 dark:bg-slate-800 dark:text-slate-300">Coming soon</span>}/><PrefRow icon={Camera} title="Camera Permission" subtitle="Photo upload-এর সময় Browser permission চাইবে" right={<span className="text-[10px] text-slate-400">When needed</span>}/></Panel>
     <Panel title="Device & Session"><PrefRow icon={MonitorSmartphone} title="Current Session" subtitle={device+" · Current browser"} right={<span className="rounded-full bg-emerald-50 px-2 py-1 text-[9px] font-bold text-emerald-700">Active</span>}/><p className="mt-2 text-[10px] leading-4 text-slate-400">সব Device-এর পূর্ণ তালিকা এবং নির্দিষ্ট Session revoke করার UI এখনো সংযুক্ত নয়।</p></Panel>
    </>}
    {tab==="notifications"&&<>
