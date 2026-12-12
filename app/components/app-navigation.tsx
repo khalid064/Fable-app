@@ -49,8 +49,8 @@ export default function AppNavigation() {
     router.replace("/login");
   };
   return <>
-    <aside className="fixed inset-y-0 left-0 z-40 hidden w-[76px] flex-col items-center border-r border-slate-200/70 bg-white/90 py-5 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-[#0b1222]/95 lg:flex">
-      <Link href={isDemo ? "/demo" : "/"} aria-label="FABLE home" className="mb-8 grid h-11 w-11 place-items-center rounded-2xl bg-[#52e0b5] text-[#07151a] shadow-lg shadow-[#52e0b5]/20"><Wallet size={22}/></Link>
+    <aside className="fixed left-5 top-1/2 z-40 hidden h-[min(78vh,680px)] w-[68px] -translate-y-1/2 flex-col items-center rounded-[26px] bg-[#0866e8] py-5 shadow-xl shadow-blue-900/25 lg:flex">
+      <Link href={isDemo ? "/demo" : "/"} aria-label="FABLE home" className="mb-8 grid h-11 w-11 place-items-center rounded-2xl bg-white/15 text-white shadow-inner"><Wallet size={22}/></Link>
       <nav className="flex w-full flex-1 flex-col items-center gap-2">
         {items.filter(item => activeHref(item)).map(item => {
           const Icon = item.icon;
@@ -58,7 +58,7 @@ export default function AppNavigation() {
         })}
       </nav>
       <div className="flex flex-col items-center gap-2">
-        <button onClick={() => setTheme(theme === "dark" ? "light" : "dark")} title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} className="grid h-11 w-11 place-items-center rounded-xl text-slate-500 transition hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-white/10">{theme === "dark" ? <Sun size={19}/> : <Moon size={19}/>}</button>
+        <button onClick={() => setTheme(theme === "dark" ? "light" : "dark")} title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} className="grid h-11 w-11 place-items-center rounded-xl text-white/85 transition hover:bg-white/15 hover:text-white">{theme === "dark" ? <Sun size={19}/> : <Moon size={19}/>}</button>
       </div>
     </aside>
     <div className="fixed right-4 top-4 z-50 hidden items-center gap-2 lg:flex">
