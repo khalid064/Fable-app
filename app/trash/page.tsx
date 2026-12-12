@@ -1,11 +1,12 @@
 "use client";
 
 import AppNavigation from "../components/app-navigation";
+import SavingsJarIcon from ../components/savings-jar-icon;
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Trash2, RotateCcw, Wallet, PiggyBank, ArrowDownLeft, ArrowUpRight, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Trash2, RotateCcw, Wallet, ArrowDownLeft, ArrowUpRight, ShieldCheck } from "lucide-react";
 import { getSupabase } from "@/lib/supabase";
 import PageLoader from "../components/page-loader";
 import { useCurrency } from "@/lib/currency-context";
@@ -179,7 +180,7 @@ export default function TrashPage() {
         <div className="mb-5 grid gap-3 sm:grid-cols-3">
           <div className="finora-card rounded-2xl p-4"><div className="flex items-center gap-2 text-sm text-slate-400"><ArrowDownLeft size={16}/> লেনদেন</div><p className="mt-2 text-2xl font-semibold">{counts.transaction}</p></div>
           <div className="finora-card rounded-2xl p-4"><div className="flex items-center gap-2 text-sm text-slate-400"><Wallet size={16}/> Budgets</div><p className="mt-2 text-2xl font-semibold">{counts.budget}</p></div>
-          <div className="finora-card rounded-2xl p-4"><div className="flex items-center gap-2 text-sm text-slate-400"><PiggyBank size={16}/> সঞ্চয়ের লক্ষ্য</div><p className="mt-2 text-2xl font-semibold">{counts.goal}</p></div>
+          <div className="finora-card rounded-2xl p-4"><div className="flex items-center gap-2 text-sm text-slate-400"><SavingsJarIcon size={16}/> সঞ্চয়ের লক্ষ্য</div><p className="mt-2 text-2xl font-semibold">{counts.goal}</p></div>
         </div>
 
         {error && <p role="alert" className="mb-5 rounded-xl border border-red-400/20 bg-red-400/10 p-3 text-sm text-red-200">{error}</p>}
@@ -189,7 +190,7 @@ export default function TrashPage() {
 
         {!ready ? <div className="finora-card rounded-2xl p-12 text-center text-sm text-slate-400">ট্র্যাশ লোড হচ্ছে…</div> : visible.length === 0 ? <div className="finora-card rounded-2xl px-5 py-16 text-center"><ShieldCheck className="mx-auto text-[#52e0b5]" size={32}/><h2 className="mt-4 font-semibold">ট্র্যাশ খালি</h2><p className="mt-2 text-sm text-slate-500">ট্র্যাশে সরানো তথ্য এখানে দেখা যাবে।</p></div> : <section className="finora-card overflow-hidden rounded-2xl divide-y divide-white/[0.06]">
           {visible.map((item) => <article key={item.kind + item.id} className="flex flex-wrap items-center gap-3 p-4 sm:p-5">
-            <div className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${item.kind === "transaction" ? "bg-blue-400/10 text-blue-200" : item.kind === "budget" ? "bg-orange-400/10 text-orange-200" : "bg-[#52e0b5]/10 text-[#72edc5]"}`}>{item.kind === "transaction" ? <ArrowUpRight size={18}/> : item.kind === "budget" ? <Wallet size={18}/> : <PiggyBank size={18}/>}</div>
+            <div className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${item.kind === "transaction" ? "bg-blue-400/10 text-blue-200" : item.kind === "budget" ? "bg-orange-400/10 text-orange-200" : "bg-[#52e0b5]/10 text-[#72edc5]"}`}>{item.kind === "transaction" ? <ArrowUpRight size={18}/> : item.kind === "budget" ? <Wallet size={18}/> : <SavingsJarIcon size={18}/>}</div>
             <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{item.title}</p><p className="mt-1 text-xs text-slate-500">{item.subtitle} · Deleted {new Date(item.deletedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</p></div>
             <div className="text-right"><p className="text-sm font-semibold">{formatMoney(item.amount)}</p><p className="text-[10px] uppercase tracking-wider text-slate-500">{item.kind === "goal" ? "Target" : item.kind}</p></div>
             <div className="flex gap-2"><button disabled={busy} onClick={() => restoreItem(item)} className="rounded-xl border border-[#52e0b5]/20 px-3 py-2 text-xs font-semibold text-[#72edc5] disabled:opacity-40">পুনরুদ্ধার</button><button disabled={busy} onClick={() => { setPendingDelete(item); setDeletePhrase(""); }} className="rounded-xl border border-red-400/20 px-3 py-2 text-xs text-red-300 disabled:opacity-40">স্থায়ীভাবে মুছুন</button></div>
