@@ -41,6 +41,7 @@ export default function লেনদেনPage() {
   const [form, setForm] = useState(blank());
   const [editingId, setEditingId] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
+  const [amountPadOpen, setAmountPadOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [kindFilter, setKindFilter] = useState("all");
   const [pendingDelete, setPendingDelete] = useState<Transaction | null>(null);
@@ -182,7 +183,7 @@ export default function লেনদেনPage() {
 
       {error && <p role="alert" className="mb-5 rounded-xl border border-red-400/20 bg-red-400/10 p-3 text-sm text-red-200">{error}</p>}
       {showForm && <div className="fixed inset-0 z-[100] flex items-stretch justify-center bg-[#f4f7fb] text-slate-900 dark:bg-[#08111f] dark:text-white sm:items-center sm:bg-slate-950/80 sm:p-4 sm:backdrop-blur-sm" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)closeForm();}}>
-        <form onSubmit={saveItem} role="dialog" aria-modal="true" aria-labelledby="transaction-form-title" className="relative flex h-[100dvh] w-full max-w-xl flex-col overflow-hidden bg-[#f4f7fb] dark:bg-[#08111f] sm:h-auto sm:max-h-[92dvh] sm:rounded-[28px] sm:border sm:border-white/10 sm:shadow-2xl">
+        <form onSubmit={saveItem} role="dialog" aria-modal="true" aria-labelledby="transaction-form-title" className="relative flex h-[100dvh] w-full max-w-xl flex-col overflow-hidden bg-[#f4f7fb] dark:bg-[#08111f] sm:h-auto sm:max-h-[92dvh] sm:rounded-[28px] sm:border sm:border-white/10 sm:shadow-2xl" onPointerDown={e=>{if(!(e.target as HTMLElement).closest("[data-amount-entry]"))setAmountPadOpen(false);}}>
           <div className="flex items-center justify-between border-b border-slate-200/80 px-5 pb-3 pt-[max(14px,env(safe-area-inset-top))] dark:border-white/10 sm:px-6 sm:pt-5">
             <button type="button" onClick={closeForm} aria-label="Close" className="grid h-10 w-10 place-items-center rounded-full bg-slate-200/70 text-slate-700 dark:bg-white/10 dark:text-slate-200"><X size={20}/></button>
             <div className="text-center"><h2 id="transaction-form-title" className="text-base font-bold">{editingId ? "লেনদেন Edit" : "Add Transaction"}</h2><p className="text-[10px] font-semibold tracking-[.22em] text-emerald-600 dark:text-[#72edc5]">FABLE</p></div>
@@ -194,7 +195,7 @@ export default function লেনদেনPage() {
             </div>
             <div className="py-7 text-center">
               <p className="mb-2 text-xs font-semibold uppercase tracking-[.18em] text-slate-500 dark:text-slate-400">Enter amount · {currency} / {symbol}</p>
-              <div className="flex items-center justify-center gap-2"><span className="text-3xl font-medium text-emerald-600 dark:text-[#72edc5]">{symbol}</span><input aria-label="Transaction amount" inputMode="decimal" value={form.amount} onChange={e=>setForm(v=>({...v,amount:e.target.value.replace(/[^0-9.]/g,"")}))} placeholder="0.00" className="w-[min(70vw,280px)] border-0 bg-transparent p-0 text-center text-5xl font-extrabold tracking-tight text-slate-900 outline-none placeholder:text-slate-300 focus:ring-0 dark:text-white dark:placeholder:text-slate-700"/></div>
+              <div data-amount-entry className="flex items-center justify-center gap-2"><span className="text-3xl font-medium text-emerald-600 dark:text-[#72edc5]">{symbol}</span><input aria-label="Transaction amount" inputMode="none" onFocus={()=>setAmountPadOpen(true)} value={form.amount} onChange={e=>setForm(v=>({...v,amount:e.target.value.replace(/[^0-9.]/g,"")}))} placeholder="0.00" className="w-[min(70vw,280px)] border-0 bg-transparent p-0 text-center text-5xl font-extrabold tracking-tight text-slate-900 outline-none placeholder:text-slate-300 focus:ring-0 dark:text-white dark:placeholder:text-slate-700"/></div>
               <div className="mt-5 flex flex-wrap justify-center gap-2">{[5,10,20,50,100].map(n=><button key={n} type="button" onClick={()=>setForm(v=>({...v,amount:String((Number(v.amount)||0)+n)}))} className="rounded-full border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-600 active:scale-95 dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-300">+{symbol}{n}</button>)}<button type="button" onClick={()=>setForm(v=>({...v,amount:""}))} className="rounded-full border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-bold text-rose-600 dark:border-rose-400/20 dark:bg-rose-400/10 dark:text-rose-300">মুছুন</button></div>
             </div>
             <div className="space-y-3">
@@ -209,7 +210,7 @@ export default function লেনদেনPage() {
             </div>
           </div>
           <div className="border-t border-slate-200/80 bg-white/90 px-5 pb-[max(14px,env(safe-area-inset-bottom))] pt-3 dark:border-white/10 dark:bg-[#0c1728]/95 sm:px-6">
-            <div className="grid grid-cols-3 gap-2">{["1","2","3","4","5","6","7","8","9",".","0","⌫"].map(key=><button key={key} type="button" onClick={()=>setForm(v=>({...v,amount:key==="⌫"?v.amount.slice(0,-1):key==="."?(v.amount.includes(".")?v.amount:v.amount+"."):(v.amount==="0"?key:v.amount+key)}))} className="h-10 rounded-xl bg-slate-100 text-lg font-semibold text-slate-700 active:bg-emerald-100 dark:bg-white/[0.055] dark:text-slate-100 dark:active:bg-emerald-400/20">{key}</button>)}</div>
+            {amountPadOpen && <div data-amount-entry className="grid grid-cols-3 gap-2">{["1","2","3","4","5","6","7","8","9",".","0","⌫"].map(key=><button key={key} type="button" onPointerDown={e=>e.preventDefault()} onClick={()=>setForm(v=>({...v,amount:key==="⌫"?v.amount.slice(0,-1):key==="."?(v.amount.includes(".")?v.amount:v.amount+"."):(v.amount==="0"?key:v.amount+key)}))} className="h-10 rounded-xl bg-slate-100 text-lg font-semibold text-slate-700 active:bg-emerald-100 dark:bg-white/[0.055] dark:text-slate-100 dark:active:bg-emerald-400/20">{key}</button>)}</div>
             <button type="submit" disabled={!ready || rateLoading || !rateReady || !form.title.trim() || !form.amount || !Number.isFinite(Number(form.amount)) || Number(form.amount)<=0} className="mt-3 flex min-h-12 w-full items-center justify-center rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-500 px-4 py-3 text-sm font-extrabold text-white shadow-lg shadow-emerald-700/20 disabled:opacity-40 dark:from-[#23c99a] dark:to-[#0b9878] dark:text-[#04271d]">{editingId ? "Save Changes" : `Add ${form.kind==="expense"?"Expense":form.kind==="income"?"Income":"Transfer"} · ${formatMoney(toBase(Number(form.amount)||0))}`}</button>
           </div>
         </form>
