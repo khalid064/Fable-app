@@ -7,6 +7,8 @@ export type CurrencyCode = "BDT" | "USD" | "INR" | "EUR" | "GBP";
 type DailyRates = { date: string; bdt: Record<string, number>; cachedAt?: number };
 type CurrencyContextValue = {
   currency: CurrencyCode;
+  numberLocale: "bn-BD" | "en-BD";
+  setNumberLocale: (locale: "bn-BD" | "en-BD") => void;
   setCurrency: (code: CurrencyCode) => void;
   formatMoney: (amountInBDT: number) => string;
   fromBase: (amountInBDT: number) => number;
@@ -25,10 +27,24 @@ const locales: Record<CurrencyCode, string> = { BDT: "bn-BD", USD: "bn-BD", INR:
 
 export function CurrencyProvider({ children }: { children: ReactNode }) {
   const [currency, setCurrencyState] = useState<CurrencyCode>("BDT");
+  const [numberLocale, setNumberLocaleState] = useState<"bn-BD" | "en-BD">("bn-BD");
   const [rates, setRates] = useState<Record<string, number>>({ BDT: 1 });
   const [rateDate, setRateDate] = useState("");
   const [rateLoading, setRateLoading] = useState(true);
   const [rateError, setRateError] = useState("");
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem("fable-number-format");
+      if (saved === "bn-BD" || saved === "en-BD") setNumberLocaleState(saved);
+    } catch {}
+    const onNumberFormatChange = (event: Event) => {
+      const next = (event as CustomEvent).detail;
+      if (next === "bn-BD" || next === "en-BD") setNumberLocaleState(next);
+    };
+    window.addEventListener("fable-number-format-change", onNumberFormatChange);
+    return () => window.removeEventListener("fable-number-format-change", onNumberFormatChange);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -102,12 +118,12 @@ export function CurrencyProvider({ children }: { children: ReactNode }) {
     const formatMoney = (amount: number) => {
       const converted = fromBase(amount);
       if (!Number.isFinite(converted)) return "Rate unavailable";
-      return new Intl.NumberFormat(locales[currency], {
+      return new Intl.NumberFormat(numberLocale, {
         style: "currency", currency, maximumFractionDigits: currency === "BDT" ? 0 : 2,
       }).format(converted);
     };
-    return { currency, setCurrency: setCurrencyState, formatMoney, fromBase, toBase, symbol: symbols[currency], rateDate, rateLoading, rateReady, rateError };
-  }, [currency, rates, rateDate, rateLoading, rateError]);
+    return { currency, setCurrency: setCurrencyState, numberLocale, setNumberLocale: setNumberLocaleState, formatMoney, fromBase, toBase, symbol: symbols[currency], rateDate, rateLoading, rateReady, rateError };
+  }, [currency, numberLocale, rates, rateDate, rateLoading, rateError]);
 
   return <CurrencyContext.Provider value={value}>{children}</CurrencyContext.Provider>;
 }
