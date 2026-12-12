@@ -587,3 +587,63 @@ html[data-theme="dark"] .fable-settings-page header > a {
 }
 html[data-theme="dark"] .fable-settings-page [role="switch"] { background-color: #334155; }
 html[data-theme="dark"] .fable-settings-page [role="switch"][aria-checked="true"] { background-color: #10b981; }
+
+
+/* FABLE branded finance sync experience */
+.fable-sync-screen { z-index: 250; background: radial-gradient(ellipse at 50% 42%,rgba(29,190,145,.15),transparent 23rem),radial-gradient(ellipse at 85% 8%,rgba(94,91,220,.12),transparent 25rem),#080f1d; }
+.fable-sync-wrap { max-width: 480px; }
+.fable-sync-brand { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.fable-sync-wordmark { color:#f3fff9; font-size:20px; font-weight:900; letter-spacing:.24em; }
+.fable-sync-brand-status { display:flex; align-items:center; gap:7px; color:#91a7bb; font-size:8px; font-weight:800; letter-spacing:.14em; }
+.fable-sync-live-dot { width:6px;height:6px;border-radius:50%;background:#52e0b5;box-shadow:0 0 12px #52e0b5;animation:fableSyncPulse 1.5s infinite; }
+.fable-sync-hero { position:relative; display:grid; place-items:center; height:285px; margin:9px 0 4px; isolation:isolate; }
+.fable-piggy-glow { position:absolute;width:170px;height:170px;border-radius:50%;background:rgba(48,220,166,.17);filter:blur(36px); }
+.fable-piggy { position:relative;z-index:2;width:205px;filter:drop-shadow(0 18px 25px rgba(0,0,0,.25));animation:fablePigFloat 3.2s ease-in-out infinite; }
+.fable-orbit { position:absolute; width:205px;height:205px;border:1px solid rgba(91,231,192,.35);border-radius:50%;box-shadow:0 0 22px rgba(82,224,181,.07),inset 0 0 20px rgba(82,224,181,.035); }
+.fable-orbit:after { content:"";position:absolute;top:17px;left:34px;width:7px;height:7px;border-radius:50%;background:#a5ffe1;box-shadow:0 0 13px #52e0b5; }
+.fable-orbit-one { width:220px;height:220px;animation:fableOrbit 11s linear infinite; }
+.fable-orbit-two { width:258px;height:172px;transform:rotate(-31deg);border-color:rgba(131,121,255,.28);animation:fableOrbitReverse 15s linear infinite; }
+.fable-orbit-three { width:285px;height:130px;transform:rotate(48deg);border-style:dashed;border-color:rgba(82,224,181,.18);animation:fableOrbit 21s linear infinite; }
+.fable-particle { position:absolute;z-index:3;color:#9bffe0;text-shadow:0 0 15px rgba(82,224,181,.8);animation:fableParticleFloat 2.8s ease-in-out infinite; }
+.fable-particle-one { top:35px;left:20%;font-size:18px; }
+.fable-particle-two { top:67px;right:17%;font-size:17px;color:#ffe29a;animation-delay:-.8s; }
+.fable-particle-three { bottom:44px;left:22%;font-size:22px;animation-delay:-1.4s; }
+.fable-particle-four { right:22%;bottom:30px;font-size:14px;animation-delay:-.4s; }
+.fable-orbit-coin { position:absolute;z-index:3;display:grid;place-items:center;width:25px;height:25px;border:1px solid rgba(255,222,133,.7);border-radius:50%;background:linear-gradient(145deg,#fff0ae,#bd7d1c);color:#80500d;font-size:13px;font-weight:900;box-shadow:0 0 17px rgba(255,198,72,.25);animation:fableCoinBob 3s ease-in-out infinite; }
+.fable-orbit-coin-one { top:42px;right:25%; }
+.fable-orbit-coin-two { bottom:48px;left:23%;animation-delay:-1.3s; }
+.fable-sync-progress { margin:0 auto 20px;max-width:370px; }
+.fable-sync-progress-label { display:flex;justify-content:space-between;color:#dce9f0;font-size:11px;font-weight:700; }
+.fable-sync-indicator { color:#6fe5bd;font-size:8px;letter-spacing:.15em; }
+.fable-sync-progress-track { height:5px;margin-top:11px;overflow:hidden;border-radius:99px;background:rgba(255,255,255,.1); }
+.fable-sync-progress-track span { display:block;width:38%;height:100%;border-radius:99px;background:linear-gradient(90deg,#27b98b,#9bffdc);box-shadow:0 0 13px rgba(82,224,181,.65);animation:fableSyncIndeterminate 1.7s ease-in-out infinite; }
+.fable-sync-stage { margin-top:11px;color:#f2fff9;font-size:13px;font-weight:700;text-align:center;min-height:20px; }
+.fable-sync-detail { margin-top:5px;color:#8fa2b8;font-size:10px;text-align:center; }
+.fable-sync-rotate { display:inline-block;color:#6fe5bd;animation:fableOrbit 2s linear infinite; }
+.fable-sync-preview { padding:12px 13px;border:1px solid rgba(148,163,184,.12);border-radius:16px;background:rgba(18,31,51,.58);opacity:.62; }
+.fable-sync-preview-heading { display:flex;justify-content:space-between; }
+.fable-sync-preview-heading span,.fable-sync-preview-heading i,.fable-sync-preview-cards div,.fable-sync-preview-chart span { display:block;border-radius:6px;background:rgba(211,229,239,.13); }
+.fable-sync-preview-heading span { width:88px;height:7px; }.fable-sync-preview-heading i { width:44px;height:7px; }
+.fable-sync-preview-cards { display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px; }
+.fable-sync-preview-cards div { height:44px;border:1px solid rgba(255,255,255,.045); }
+.fable-sync-preview-chart { height:55px;display:flex;align-items:flex-end;gap:9px;margin-top:9px;padding:8px;border:1px solid rgba(255,255,255,.05);border-radius:9px; }
+.fable-sync-preview-chart span { align-self:flex-start;width:54px;height:6px;margin-right:auto; }
+.fable-sync-preview-chart i { width:8%;height:var(--h,50%);border-radius:3px 3px 0 0;background:linear-gradient(#52e0b5,rgba(82,224,181,.12)); }
+.fable-sync-preview-chart i:nth-of-type(1){--h:35%}.fable-sync-preview-chart i:nth-of-type(2){--h:65%}.fable-sync-preview-chart i:nth-of-type(3){--h:48%}.fable-sync-preview-chart i:nth-of-type(4){--h:80%}.fable-sync-preview-chart i:nth-of-type(5){--h:58%}.fable-sync-preview-chart i:nth-of-type(6){--h:90%}.fable-sync-preview-chart i:nth-of-type(7){--h:68%}.fable-sync-preview-chart i:nth-of-type(8){--h:76%}
+.fable-sync-trust { display:flex;align-items:center;justify-content:center;gap:7px;margin-top:17px;color:#74869b;font-size:8px;letter-spacing:.025em; }
+.fable-sync-trust i { width:3px;height:3px;border-radius:50%;background:#52e0b5; }
+.fable-sync-lock { color:#67dfb7;font-size:13px; }
+html[data-theme="light"] .fable-sync-screen { background:radial-gradient(ellipse at 50% 42%,rgba(29,190,145,.13),transparent 23rem),#f2f6fb; }
+html[data-theme="light"] .fable-sync-wordmark,html[data-theme="light"] .fable-sync-progress-label,html[data-theme="light"] .fable-sync-stage { color:#172033; }
+html[data-theme="light"] .fable-sync-preview { background:rgba(255,255,255,.72);border-color:rgba(51,65,85,.13); }
+html[data-theme="light"] .fable-sync-preview-heading span,html[data-theme="light"] .fable-sync-preview-heading i,html[data-theme="light"] .fable-sync-preview-cards div { background:rgba(51,65,85,.13); }
+html[data-theme="light"] .fable-sync-trust,html[data-theme="light"] .fable-sync-detail,html[data-theme="light"] .fable-sync-brand-status { color:#64748b; }
+@keyframes fablePigFloat { 0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-9px) rotate(1deg)} }
+@keyframes fableOrbit { to{transform:rotate(360deg)} }
+@keyframes fableOrbitReverse { to{transform:rotate(-360deg)} }
+@keyframes fableParticleFloat { 0%,100%{transform:translateY(0) scale(.9);opacity:.65}50%{transform:translateY(-10px) scale(1.15);opacity:1} }
+@keyframes fableCoinBob { 0%,100%{transform:translateY(0) rotateY(0)}50%{transform:translateY(-8px) rotateY(180deg)} }
+@keyframes fableSyncPulse { 50%{opacity:.35;box-shadow:0 0 3px #52e0b5} }
+@keyframes fableSyncIndeterminate { 0%{transform:translateX(-120%)}100%{transform:translateX(280%)} }
+@media(max-width:390px) { .fable-sync-hero{height:255px}.fable-orbit-three{width:255px}.fable-sync-trust{font-size:7px;gap:5px}.fable-piggy{width:185px} }
+@media(prefers-reduced-motion:reduce) { .fable-piggy,.fable-orbit,.fable-particle,.fable-orbit-coin,.fable-sync-live-dot,.fable-sync-progress-track span,.fable-sync-rotate{animation:none!important}.fable-sync-progress-track span{width:70%} }
