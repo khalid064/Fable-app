@@ -976,19 +976,19 @@ html[data-theme="light"] .fable-analytics .fable-analytics-card [class*="text-sl
     border-radius: 17px;
     background: linear-gradient(145deg,#75f0ca 0%,#36c99e 100%);
     color: #063c30;
-    box-shadow: 0 8px 20px rgba(24,174,132,.30), 0 2px 5px rgba(15,23,42,.10);
+    box-shadow: 0 3px 8px rgba(15,23,42,.12);
     transition: transform .18s ease, box-shadow .18s ease;
   }
   .fable-quick-add:active .fable-quick-add-icon {
     transform: scale(.93);
-    box-shadow: 0 4px 10px rgba(24,174,132,.24);
+    box-shadow: 0 2px 5px rgba(15,23,42,.12);
   }
   .fable-quick-add-icon svg { width: 23px; height: 23px; stroke-width: 2.5; }
   html[data-theme="dark"] .fable-quick-add-icon {
-    border-color: #111b2d;
+    border-color: rgba(255,255,255,.96);
     background: linear-gradient(145deg,#79f2d0 0%,#38c99f 100%);
     color: #062d25;
-    box-shadow: 0 8px 22px rgba(36,211,166,.22), 0 2px 7px rgba(0,0,0,.28);
+    box-shadow: 0 3px 8px rgba(0,0,0,.22);
   }
   html[data-theme="dark"] .fable-mobile-nav-item.fable-quick-add { color: #8af0d0; }
 }
