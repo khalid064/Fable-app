@@ -1,7 +1,7 @@
 "use client";
 
 import AppNavigation from "../../components/app-navigation";
-import SavingsJarIcon from ../../components/savings-jar-icon;
+import SavingsJarIcon from "../../components/savings-jar-icon";
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
