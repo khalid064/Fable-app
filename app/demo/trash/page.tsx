@@ -84,7 +84,7 @@ export default function TrashPage() {
       <div className="mx-auto max-w-5xl">
         <header className="mb-8 flex flex-wrap items-start justify-between gap-4">
           <div>
-            <Link href="/demo" className="mb-4 inline-flex items-center gap-2 text-sm text-slate-400 hover:text-[#72edc5]"><ArrowLeft size={16}/> ড্যাশবোর্ড</Link>
+            <Link href="/demo" aria-label="Back" title="Back" className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-emerald-400/40 dark:hover:bg-emerald-400/10 dark:hover:text-emerald-300"><ArrowLeft size={18}/></Link>
             <div className="flex items-center gap-3">
               <div className="grid h-11 w-11 place-items-center rounded-xl bg-[#52e0b5] text-[#07151a]"><Trash2 size={22}/></div>
               <div><p className="text-xs font-semibold tracking-[0.2em] text-[#72edc5]">FABLE · ACCOUNT</p><h1 className="text-2xl font-semibold sm:text-3xl">কেন্দ্রীয় ট্র্যাশ</h1></div>
