@@ -298,7 +298,7 @@ export default function Home() {
         </div>}
 
         <div className="mb-4 flex items-center justify-between">
-          <div><p className="fable-muted text-xs">{todayLabel}</p><h2 className="fable-primary mt-1 text-xl font-bold tracking-tight">Dashboard</h2></div>
+          <div><p className="fable-muted text-xs">{todayLabel}</p><h2 className="fable-primary fable-page-title mt-1 tracking-tight">Dashboard</h2></div>
           <Link href="/transactions" className="fable-quick-add inline-flex h-10 items-center gap-2 rounded-xl px-3 text-xs font-bold"><Plus size={16}/> নতুন যোগ করুন</Link>
         </div>
 
@@ -310,7 +310,7 @@ export default function Home() {
               <button type="button" onClick={() => setBalanceVisible((value) => !value)} aria-label={balanceVisible ? "Hide balance" : "Show balance"} className="grid h-9 w-9 place-items-center rounded-full border border-white/20 bg-white/10">{balanceVisible ? <Eye size={17}/> : <EyeOff size={17}/>}</button>
             </div>
             <p className="mt-5 text-[11px] font-medium opacity-75">বর্তমান ব্যালেন্স</p>
-            <strong className="mt-1 block break-all text-[clamp(28px,8vw,36px)] font-bold leading-tight tracking-[-.045em]">{ready ? (balanceVisible ? formatMoney(totals.balance) : "••••••••") : "—"}</strong>
+            <strong className="fable-balance-hero mt-1 block">{ready ? (balanceVisible ? formatMoney(totals.balance) : "••••••••") : "—"}</strong>
             <p className="mt-2 max-w-[290px] text-[10px] leading-relaxed opacity-70">Calculated from your recorded income and expenses — not a live bank balance.</p>
             <div className="mt-5 grid grid-cols-3 gap-2 border-t border-white/20 pt-4">
               <div className="min-w-0"><div className="flex items-center gap-1.5 text-[10px] opacity-75"><ArrowDownLeft size={13}/> আয়</div><p className="mt-1 truncate text-[13px] font-bold">{ready ? (balanceVisible ? formatMoney(totals.income) : "••••••") : "—"}</p></div>
@@ -334,7 +334,7 @@ export default function Home() {
         </section>
 
         <section className="fable-panel mb-5 rounded-[22px] p-4">
-          <div className="mb-3 flex items-center justify-between"><div><h2 className="fable-primary text-[15px] font-bold">Dashboard</h2><p className="fable-muted mt-0.5 text-[11px]">আপনার সর্বশেষ ৬টি রেকর্ড</p></div><Link href="/transactions" className="fable-link text-[11px] font-bold">View all <ChevronRight className="inline" size={14}/></Link></div>
+          <div className="mb-3 flex items-center justify-between"><div><h2 className="fable-primary fable-card-title">Dashboard</h2><p className="fable-muted mt-0.5 text-[11px]">আপনার সর্বশেষ ৬টি রেকর্ড</p></div><Link href="/transactions" className="fable-link text-[11px] font-bold">View all <ChevronRight className="inline" size={14}/></Link></div>
           {filteredStatement.length ? <div className="divide-y fable-divide">{filteredStatement.map((item) => <div key={item.id} className="flex items-center gap-3 py-3">
             <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${item.type === "income" || item.type === "saving" ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-300" : "bg-rose-500/10 text-rose-600 dark:text-rose-300"}`}>{item.type === "saving" ? <PiggyBank size={16}/> : item.type === "income" ? <ArrowDownLeft size={16}/> : <ArrowUpRight size={16}/>}</span>
             <div className="min-w-0 flex-1"><p className="fable-primary truncate text-[12px] font-semibold">{item.title}</p><p className="fable-muted mt-0.5 text-[10px]">{item.subtitle} · {new Date(item.date + "T00:00:00").toLocaleDateString("en", { day: "numeric", month: "short" })}</p></div>
