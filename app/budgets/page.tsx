@@ -41,7 +41,7 @@ export default function BudgetsPage() {
     if (authError || !auth.user) { router.replace("/login"); return; }
     setUserId(auth.user.id);
     const start = monthStart(selectedMonth);
-    const endতারিখ = new তারিখ(Number(selectedMonth.slice(0,4)), Number(selectedMonth.slice(5,7)), 1);
+    const endতারিখ = new Date(Number(selectedMonth.slice(0,4)), Number(selectedMonth.slice(5,7)), 1);
     const end = `${endতারিখ.getFullYear()}-${String(endতারিখ.getMonth()+1).padStart(2,"0")}-01`;
     const [catResult, budgetResult, expenseResult] = await Promise.all([
       supabase.from("categories").select("id,name").eq("type","expense").order("name"),
@@ -85,7 +85,7 @@ export default function BudgetsPage() {
   }),[budgets,categories,expenses]);
   const totalBudget=rows.reduce((s,b)=>s+b.amount,0);
   const totalSpent=rows.reduce((s,b)=>s+b.spent,0);
-  const monthLabel=new তারিখ(Number(month.slice(0,4)),Number(month.slice(5,7))-1,1).toLocaleতারিখString("en",{month:"long",year:"numeric"});
+  const monthLabel=new Date(Number(month.slice(0,4)),Number(month.slice(5,7))-1,1).toLocaleDateString("en",{month:"long",year:"numeric"});
 
   function openNew(){setEditingId(null);setবিভাগId(categories.find(c=>!budgets.some(b=>b.category_id===c.id))?.id??categories[0]?.id??"");setপরিমাণ("");setShowForm(true);}
   function openEdit(b:Budget){if(!rateReady)return;setEditingId(b.id);setবিভাগId(b.category_id??"");setপরিমাণ(String(fromBase(b.amount)));setShowForm(true);}
