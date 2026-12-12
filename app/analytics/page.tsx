@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import {
   CartesianGrid, Cell, Line, LineChart, Pie, PieChart, ResponsiveContainer,
-  Tooltip, XAxis, YAxis,
+  Tooltip, XAxis, YAxis, ReferenceDot,
 } from "recharts";
 import { getSupabase } from "@/lib/supabase";
 import PageLoader from "../components/page-loader";
@@ -156,7 +156,7 @@ export default function AnalyticsPage(){
         </section>
         <section className="fable-analytics-card mb-5 rounded-2xl p-4 sm:p-5">
           <div className="mb-4 flex items-center justify-between"><div><h2 className="font-semibold">Spending trend</h2><p className="fable-analytics-muted mt-1 text-[11px]">Weekly expense totals · {monthLabel}</p></div><LineChartIcon size={19} className="text-[#52e0b5]"/></div>
-          {monthExpenses.length===0?<div className="grid h-48 place-items-center text-center"><div><LineChartIcon className="mx-auto fable-analytics-muted" size={26}/><p className="mt-2 text-sm font-medium">No spending data yet</p><p className="fable-analytics-muted mt-1 text-xs">Your weekly trend will appear after you add expenses.</p></div></div>:<ResponsiveContainer width="100%" height={210}><LineChart data={weeklyTrend} margin={{top:8,right:8,left:-20,bottom:0}}><CartesianGrid strokeDasharray="3 3" stroke="currentColor" opacity={.12}/><XAxis dataKey="week" tick={{fontSize:10,fill:"currentColor"}} axisLine={false} tickLine={false}/><YAxis tick={{fontSize:10,fill:"currentColor"}} axisLine={false} tickLine={false}/><Tooltip formatter={(v:any)=>formatMoney(Number(v))}/><Line type="monotone" dataKey="spent" stroke="#52e0b5" strokeWidth={3} dot={{r:4,fill:"#52e0b5"}} activeDot={{r:6}}/></LineChart></ResponsiveContainer>}
+          {monthExpenses.length===0?<div className="grid h-48 place-items-center text-center"><div><LineChartIcon className="mx-auto fable-analytics-muted" size={26}/><p className="mt-2 text-sm font-medium">No spending data yet</p><p className="fable-analytics-muted mt-1 text-xs">Your weekly trend will appear after you add expenses.</p></div></div>:<ResponsiveContainer width="100%" height={210}><LineChart data={weeklyTrend} margin={{top:8,right:8,left:-20,bottom:0}}><CartesianGrid strokeDasharray="3 3" stroke="currentColor" opacity={.12}/><XAxis dataKey="week" tick={{fontSize:10,fill:"currentColor"}} axisLine={false} tickLine={false}/><YAxis tick={{fontSize:10,fill:"currentColor"}} axisLine={false} tickLine={false}/><Tooltip formatter={(v:any)=>formatMoney(Number(v))}/><Line type="monotone" dataKey="spent" stroke="#52e0b5" strokeWidth={3} dot={{r:4,fill:"#52e0b5"}} activeDot={{r:6}}/>{highestDay&&<ReferenceDot x={`Week ${Math.ceil(Number(highestDay[0].slice(8,10))/7)}`} y={highestDay[1]} r={6} fill="#f5b85b" stroke="#fff" strokeWidth={2} ifOverflow="extendDomain"/>}</LineChart></ResponsiveContainer>}
         </section>
         <section className="fable-analytics-card mb-5 rounded-2xl p-4 sm:p-5">
           <div className="mb-3 flex items-center justify-between"><div><h2 className="font-semibold">Top categories</h2><p className="fable-analytics-muted mt-1 text-[11px]">Where your money went</p></div><PieChartIcon size={19} className="text-[#52e0b5]"/></div>
