@@ -458,3 +458,17 @@ html[data-theme="dark"] .fable-link { color:#72edc5; }
   .fable-home { padding-top: max(16px, env(safe-area-inset-top)); }
   .fable-balance-card { border-radius:24px; }
 }
+
+
+/* FABLE analytics + five-slot mobile navigation */
+.fable-mobile-nav { grid-template-columns: repeat(5,minmax(0,1fr)); }
+.fable-quick-add { color:#087b5d; }
+.fable-quick-add-icon { display:grid; width:34px; height:30px; place-items:center; border-radius:11px; background:#52e0b5; color:#07151a; box-shadow:0 5px 14px rgba(82,224,181,.24); }
+html[data-theme="dark"] .fable-quick-add { color:#72edc5; }
+.fable-analytics { color:var(--text); }
+.fable-analytics-card { border:1px solid var(--line); background:var(--surface); box-shadow:0 12px 32px rgba(0,0,0,.06); }
+.fable-analytics-muted { color:var(--muted); }
+.fable-analytics-input { border:1px solid var(--line); background:var(--surface); color:var(--text); }
+.fable-analytics-tab { color:var(--muted); }
+.fable-analytics-tab[aria-selected="true"] { color:#0a9b73; border-color:#52e0b5; background:rgba(82,224,181,.10); }
+html[data-theme="dark"] .fable-analytics-tab[aria-selected="true"] { color:#72edc5; }
