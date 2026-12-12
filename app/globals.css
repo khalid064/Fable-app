@@ -850,3 +850,62 @@ html[data-theme="dark"] .fable-dots-mark { background:#102a28; }
 html[data-theme="dark"] .fable-dots-wordmark { color:#e9faf3; }
 html[data-theme="dark"] .fable-dots-message { color:#91aaa2; }
 @media (prefers-reduced-motion:reduce) { .fable-dots-loader,.fable-loading-dots i { animation:none !important; } }
+
+/* FABLE light theme: adaptive surfaces and readable text for Savings + Analytics mini-panels. */
+html[data-theme="light"] .fable-savings-summary {
+  color: #172033;
+  background:
+    radial-gradient(circle at 92% 4%, rgba(124,58,237,.08), transparent 34%),
+    linear-gradient(145deg, #ffffff 0%, #f0fbf7 58%, #e9f7f5 100%);
+  border-color: rgba(16,185,129,.2);
+  box-shadow: 0 14px 36px rgba(30,41,59,.07);
+}
+html[data-theme="light"] .fable-savings-ring > div {
+  background: #ffffff;
+}
+html[data-theme="light"] .fable-savings-ring strong { color: #172033; }
+html[data-theme="light"] .fable-savings-ring span { color: #64748b; }
+html[data-theme="light"] .fable-savings-goal {
+  color: #263449;
+  background: linear-gradient(145deg, #ffffff, #f8fbfd);
+  border-color: rgba(51,65,85,.14);
+  box-shadow: 0 12px 30px rgba(30,41,59,.065);
+}
+html[data-theme="light"] .fable-savings-summary [class*="text-white"],
+html[data-theme="light"] .fable-savings-goal [class*="text-white"],
+html[data-theme="light"] .fable-savings-goal [class*="text-slate-100"],
+html[data-theme="light"] .fable-savings-goal [class*="text-slate-200"] {
+  color: #263449 !important;
+}
+html[data-theme="light"] .fable-savings-summary [class*="text-slate-400"],
+html[data-theme="light"] .fable-savings-summary [class*="text-slate-500"],
+html[data-theme="light"] .fable-savings-goal [class*="text-slate-400"],
+html[data-theme="light"] .fable-savings-goal [class*="text-slate-500"] {
+  color: #64748b !important;
+}
+html[data-theme="light"] .fable-savings-summary [class*="border-white/"],
+html[data-theme="light"] .fable-savings-goal [class*="border-white/"] {
+  border-color: rgba(51,65,85,.13) !important;
+}
+html[data-theme="light"] .fable-savings-summary [class*="bg-white/"],
+html[data-theme="light"] .fable-savings-goal [class*="bg-white/"] {
+  background-color: rgba(15,23,42,.045) !important;
+}
+html[data-theme="light"] .fable-savings-goal input,
+html[data-theme="light"] .fable-savings-goal textarea,
+html[data-theme="light"] .fable-savings-goal select {
+  color: #172033 !important;
+  background: #ffffff !important;
+}
+html[data-theme="light"] .fable-analytics-card {
+  color: #172033;
+  background: linear-gradient(145deg,#ffffff,#f9fbfd);
+  border-color: rgba(51,65,85,.13);
+}
+html[data-theme="light"] .fable-analytics-card [class*="bg-white/"],
+html[data-theme="light"] .fable-analytics-card [class*="bg-[#0b1222]"] {
+  background-color: rgba(15,23,42,.045) !important;
+}
+html[data-theme="light"] .fable-analytics-card [class*="border-white/"] {
+  border-color: rgba(51,65,85,.14) !important;
+}
