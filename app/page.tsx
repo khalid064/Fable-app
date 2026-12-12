@@ -31,7 +31,7 @@ const monthKey = (date: Date) => `${date.getFullYear()}-${String(date.getMonth()
 
 
 
-export default function হোম() {
+export default function Home() {
   const router = useRouter();
   const { formatMoney } = useCurrency();
   const [transactions, setলেনদেন] = useState<Transaction[]>([]);
@@ -141,7 +141,7 @@ export default function হোম() {
     });
     return {
       goals,
-      totalসংরক্ষণd: goals.reduce((sum, goal) => sum + goal.saved, 0),
+      totalSavings: goals.reduce((sum, goal) => sum + goal.saved, 0),
       totalTarget: goals.reduce((sum, goal) => sum + goal.target_amount, 0),
       recent: savingsEntries.slice(0, 3),
     };
@@ -216,9 +216,9 @@ export default function হোম() {
   const todayLabel = now.toLocaleDateString("en", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
 
   const stats = [
-    { label: "মোট আয়", value: formatMoney(totals.income), icon: ArrowDownLeft, tone: "blue" },
-    { label: "মোট ব্যয়", value: formatMoney(totals.expense), icon: ArrowUpRight, tone: "orange" },
-    { label: "Total savings", value: formatMoney(savingsSummary.totalসংরক্ষণd), icon: PiggyBank, tone: "mint" },
+    { label: "Total Income", value: formatMoney(totals.income), icon: ArrowDownLeft, tone: "blue" },
+    { label: "Total Expense", value: formatMoney(totals.expense), icon: ArrowUpRight, tone: "orange" },
+    { label: "Total savings", value: formatMoney(savingsSummary.totalSavings), icon: PiggyBank, tone: "mint" },
   ];
 
   const localতারিখKey = (date: Date) => {
@@ -238,7 +238,7 @@ export default function হোম() {
       id: `sv-${entry.id}`, title: savingsGoalNames.get(entry.goal_id) || "Savings goal",
       subtitle: entry.note || "Savings activity", amount: entry.amount, date: entry.entry_date,
       type: entry.entry_type === "deposit" ? "saving" as const : "withdrawal" as const,
-      kindLabel: entry.entry_type === "deposit" ? "সংরক্ষণd" : "Withdrawn",
+      kindLabel: entry.entry_type === "deposit" ? "Savings" : "Withdrawn",
     }));
     return [...tx, ...savings].sort((a, b) => b.id.localeCompare(a.id));
   }, [transactions, savingsEntries, savingsGoalNames, todayKey]);
@@ -252,7 +252,7 @@ export default function হোম() {
       id: `sv-${entry.id}`, title: savingsGoalNames.get(entry.goal_id) || "Savings goal",
       subtitle: entry.note || "Savings activity", amount: entry.amount, date: entry.entry_date,
       type: entry.entry_type === "deposit" ? "saving" as const : "withdrawal" as const,
-      kindLabel: entry.entry_type === "deposit" ? "সংরক্ষণd" : "Withdrawn",
+      kindLabel: entry.entry_type === "deposit" ? "Savings" : "Withdrawn",
     }));
     return [...tx, ...savings].sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id)).slice(0, 6);
   }, [transactions, savingsEntries, savingsGoalNames]);
@@ -293,7 +293,7 @@ export default function হোম() {
         </div>}
 
         {notificationsOpen && <div className="fable-panel mb-4 rounded-2xl p-4">
-          <div className="mb-3 flex items-center justify-between"><div><h2 className="fable-primary text-sm font-bold">আজকের আপডেট</h2><p className="fable-muted mt-0.5 text-xs">আপনার সাম্প্রতিক আর্থিক কার্যক্রম</p></div><button onClick={() => setNotificationsOpen(false)} aria-label="Close updates" className="fable-muted"><X size={17}/></button></div>
+          <div className="mb-3 flex items-center justify-between"><div><h2 className="fable-primary text-sm font-bold">Today's Update</h2><p className="fable-muted mt-0.5 text-xs">আপনার সাম্প্রতিক আর্থিক কার্যক্রম</p></div><button onClick={() => setNotificationsOpen(false)} aria-label="Close updates" className="fable-muted"><X size={17}/></button></div>
           {todayActivity.length ? <div className="space-y-3">{todayActivity.slice(0, 4).map((item) => <div key={item.id} className="flex items-center justify-between gap-3 text-xs"><span className="fable-primary min-w-0 truncate">{item.title}<span className="fable-muted ml-2">{item.kindLabel}</span></span><strong className="fable-primary shrink-0">{formatMoney(item.amount)}</strong></div>)}</div> : <p className="fable-muted py-2 text-xs">আজ কোনো নতুন কার্যক্রম রেকর্ড হয়নি।</p>}
         </div>}
 
@@ -315,26 +315,26 @@ export default function হোম() {
             <div className="mt-5 grid grid-cols-3 gap-2 border-t border-white/20 pt-4">
               <div className="min-w-0"><div className="flex items-center gap-1.5 text-[10px] opacity-75"><ArrowDownLeft size={13}/> আয়</div><p className="mt-1 truncate text-[13px] font-bold">{ready ? (balanceVisible ? formatMoney(totals.income) : "••••••") : "—"}</p></div>
               <div className="min-w-0 border-l border-white/15 pl-3"><div className="flex items-center gap-1.5 text-[10px] opacity-75"><ArrowUpRight size={13}/> ব্যয়</div><p className="mt-1 truncate text-[13px] font-bold">{ready ? (balanceVisible ? formatMoney(totals.expense) : "••••••") : "—"}</p></div>
-              <div className="min-w-0 border-l border-white/15 pl-3"><div className="flex items-center gap-1.5 text-[10px] opacity-75"><PiggyBank size={13}/> Savings</div><p className="mt-1 truncate text-[13px] font-bold">{savingsReady ? (balanceVisible ? formatMoney(savingsSummary.totalসংরক্ষণd) : "••••••") : "—"}</p></div>
+              <div className="min-w-0 border-l border-white/15 pl-3"><div className="flex items-center gap-1.5 text-[10px] opacity-75"><PiggyBank size={13}/> Savings</div><p className="mt-1 truncate text-[13px] font-bold">{savingsReady ? (balanceVisible ? formatMoney(savingsSummary.totalSavings) : "••••••") : "—"}</p></div>
             </div>
           </div>
         </section>
 
         <section className="fable-panel mb-5 rounded-[22px] p-4">
-          <div className="mb-3 flex items-center justify-between"><div><h2 className="fable-primary text-[15px] font-bold">আজকের হিসাব</h2><p className="fable-muted mt-0.5 text-[11px]">সব লেনদেন and savings activity</p></div><span className="fable-count-chip rounded-full px-2.5 py-1 text-[10px] font-semibold">{todayActivity.length} activities</span></div>
+          <div className="mb-3 flex items-center justify-between"><div><h2 className="fable-primary text-[15px] font-bold">Today's Activity</h2><p className="fable-muted mt-0.5 text-[11px]">সব লেনদেন and savings activity</p></div><span className="fable-count-chip rounded-full px-2.5 py-1 text-[10px] font-semibold">{todayActivity.length} activities</span></div>
           <div className="mb-3 grid grid-cols-2 gap-2">
-            <div className="fable-soft-tile rounded-xl p-3"><p className="fable-muted text-[10px]">আয় today</p><p className="mt-1 text-sm font-bold text-emerald-600 dark:text-emerald-300">{formatMoney(todayআয়)}</p></div>
+            <div className="fable-soft-tile rounded-xl p-3"><p className="fable-muted text-[10px]">Income today</p><p className="mt-1 text-sm font-bold text-emerald-600 dark:text-emerald-300">{formatMoney(todayআয়)}</p></div>
             <div className="fable-soft-tile rounded-xl p-3"><p className="fable-muted text-[10px]">ব্যয়s today</p><p className="mt-1 text-sm font-bold text-rose-600 dark:text-rose-300">{formatMoney(todayব্যয়)}</p></div>
           </div>
           {todayActivity.length ? <div className="divide-y fable-divide">{todayActivity.map((item) => <div key={item.id} className="flex items-center gap-3 py-3">
             <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-[14px] ${item.type === "income" || item.type === "saving" ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-300" : "bg-rose-500/10 text-rose-600 dark:text-rose-300"}`}>{item.type === "income" ? <ArrowDownLeft size={18}/> : item.type === "expense" ? <ArrowUpRight size={18}/> : <PiggyBank size={18}/>}</span>
             <div className="min-w-0 flex-1"><p className="fable-primary truncate text-[13px] font-semibold">{item.title}</p><p className="fable-muted mt-0.5 truncate text-[10px]">{item.subtitle} · {item.kindLabel}</p></div>
             <strong className={`shrink-0 text-[12px] font-bold ${item.type === "income" || item.type === "saving" ? "text-emerald-600 dark:text-emerald-300" : "text-rose-600 dark:text-rose-300"}`}>{item.type === "income" || item.type === "saving" ? "+" : "−"}{formatMoney(item.amount)}</strong>
-          </div>)}</div> : <div className="py-7 text-center"><div className="fable-empty-icon mx-auto grid h-11 w-11 place-items-center rounded-2xl"><CalendarDays size={20}/></div><p className="fable-primary mt-3 text-xs font-semibold">আজ এখনো কোনো কার্যক্রম নেই</p><p className="fable-muted mt-1 text-[10px]">আপনার লেনদেন ও সঞ্চয়ের তথ্য এখানে দেখা যাবে।</p></div>}
+          </div>)}</div> : <div className="py-7 text-center"><div className="fable-empty-icon mx-auto grid h-11 w-11 place-items-center rounded-2xl"><CalendarDays size={20}/></div><p className="fable-primary mt-3 text-xs font-semibold">আজ এখনো কোনো কার্যক্রম নেই</p><p className="fable-muted mt-1 text-[10px]">আপনার লেনদেন ও Savingsের তথ্য এখানে দেখা যাবে।</p></div>}
         </section>
 
         <section className="fable-panel mb-5 rounded-[22px] p-4">
-          <div className="mb-3 flex items-center justify-between"><div><h2 className="fable-primary text-[15px] font-bold">সংক্ষিপ্ত বিবরণ</h2><p className="fable-muted mt-0.5 text-[11px]">আপনার সর্বশেষ ৬টি রেকর্ড</p></div><Link href="/transactions" className="fable-link text-[11px] font-bold">সব দেখুন <ChevronRight className="inline" size={14}/></Link></div>
+          <div className="mb-3 flex items-center justify-between"><div><h2 className="fable-primary text-[15px] font-bold">Dashboard</h2><p className="fable-muted mt-0.5 text-[11px]">আপনার সর্বশেষ ৬টি রেকর্ড</p></div><Link href="/transactions" className="fable-link text-[11px] font-bold">সব দেখুন <ChevronRight className="inline" size={14}/></Link></div>
           {filteredStatement.length ? <div className="divide-y fable-divide">{filteredStatement.map((item) => <div key={item.id} className="flex items-center gap-3 py-3">
             <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${item.type === "income" || item.type === "saving" ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-300" : "bg-rose-500/10 text-rose-600 dark:text-rose-300"}`}>{item.type === "saving" ? <PiggyBank size={16}/> : item.type === "income" ? <ArrowDownLeft size={16}/> : <ArrowUpRight size={16}/>}</span>
             <div className="min-w-0 flex-1"><p className="fable-primary truncate text-[12px] font-semibold">{item.title}</p><p className="fable-muted mt-0.5 text-[10px]">{item.subtitle} · {new Date(item.date + "T00:00:00").toLocaleDateString("en", { day: "numeric", month: "short" })}</p></div>
@@ -346,13 +346,13 @@ export default function হোম() {
           <div className="fable-panel rounded-[22px] p-4">
             <div className="mb-3 flex items-center justify-between"><div><h2 className="fable-primary text-sm font-bold">মাসিক ব্যয়</h2><p className="fable-muted mt-0.5 text-[10px]">{now.toLocaleDateString("en", { month: "long" })} overview</p></div><ChartNoAxesCombined className="fable-link" size={19}/></div>
             <p className="fable-primary text-2xl font-bold">{ready ? formatMoney(monthlyব্যয়Summary.total) : "—"}</p>
-            <p className="fable-muted mt-1 text-[10px]">মোট ব্যয় this month</p>
+            <p className="fable-muted mt-1 text-[10px]">Total Expense this month</p>
             {monthlyব্যয়Summary.categories.slice(0, 3).map((item) => <div key={item.name} className="mt-3"><div className="mb-1 flex justify-between gap-2 text-[10px]"><span className="fable-muted truncate">{item.name}</span><span className="fable-primary">{formatMoney(item.amount)}</span></div><div className="fable-progress-track h-1.5 overflow-hidden rounded-full"><div className="h-full rounded-full bg-[#22c99a]" style={{width: (item.amount / maxব্যয়বিভাগ * 100) + "%"}}/></div></div>)}
             <Link href="/budgets" className="fable-link mt-4 inline-flex text-[11px] font-bold">Budget planner <ChevronRight size={14}/></Link>
           </div>
           <div className="fable-panel rounded-[22px] p-4">
-            <div className="mb-3 flex items-center justify-between"><div><h2 className="fable-primary text-sm font-bold">সঞ্চয়ের লক্ষ্য</h2><p className="fable-muted mt-0.5 text-[10px]">এক নজরে আপনার অগ্রগতি</p></div><PiggyBank className="fable-link" size={19}/></div>
-            <p className="fable-primary text-2xl font-bold">{savingsReady ? formatMoney(savingsSummary.totalসংরক্ষণd) : "—"}</p><p className="fable-muted mt-1 text-[10px]">মোট সঞ্চয় so far</p>
+            <div className="mb-3 flex items-center justify-between"><div><h2 className="fable-primary text-sm font-bold">Savingsের লক্ষ্য</h2><p className="fable-muted mt-0.5 text-[10px]">এক নজরে আপনার অগ্রগতি</p></div><PiggyBank className="fable-link" size={19}/></div>
+            <p className="fable-primary text-2xl font-bold">{savingsReady ? formatMoney(savingsSummary.totalSavings) : "—"}</p><p className="fable-muted mt-1 text-[10px]">মোট Savings so far</p>
             {savingsSummary.goals.slice(0, 2).map((goal) => <div key={goal.id} className="mt-3"><div className="mb-1 flex justify-between gap-2 text-[10px]"><span className="fable-primary truncate">{goal.name}</span><span className="fable-muted">{Math.round(goal.percent)}%</span></div><div className="fable-progress-track h-1.5 overflow-hidden rounded-full"><div className="h-full rounded-full bg-[#22c99a]" style={{width: goal.percent + "%"}}/></div></div>)}
             <Link href="/savings" className="fable-link mt-4 inline-flex text-[11px] font-bold">Savings details <ChevronRight size={14}/></Link>
           </div>
