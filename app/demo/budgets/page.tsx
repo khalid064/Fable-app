@@ -13,7 +13,7 @@ type Budget = { id: string; category_id: string | null; amount: number; budget_m
 type ব্যয় = { category_id: string | null; amount: number; transaction_date: string };
 const money = (amount: number) => new Intl.NumberFormat("bn-BD", { style: "currency", currency: "BDT", maximumFractionDigits: 0 }).format(amount);
 const monthStart = (value: string) => value + "-01";
-const currentMonth = () => { const d = new তারিখ(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`; };
+const currentMonth = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`; };
 
 export default function BudgetsPage() {
   const router = useRouter();
@@ -43,8 +43,8 @@ export default function BudgetsPage() {
       {id:"demo-budget-2",category_id:"demo-transport",amount:3000,budget_month:start,deleted_at:null},
       {id:"demo-budget-3",category_id:"demo-bills",amount:4000,budget_month:start,deleted_at:null},
     ]);
-    const now = new তারিখ();
-    const date = (days:number) => { const d=new তারিখ(now); d.setতারিখ(d.getতারিখ()-days); return d.toISOString().slice(0,10); };
+    const now = new Date();
+    const date = (days:number) => { const d=new Date(now); d.setDate(d.getDate()-days); return d.toISOString().slice(0,10); };
     setব্যয়s([
       {category_id:"demo-food",amount:4200,transaction_date:date(2)},
       {category_id:"demo-transport",amount:900,transaction_date:date(4)},
@@ -76,7 +76,7 @@ export default function BudgetsPage() {
   }),[budgets,categories,expenses]);
   const totalBudget=rows.reduce((s,b)=>s+b.amount,0);
   const totalSpent=rows.reduce((s,b)=>s+b.spent,0);
-  const monthLabel=new তারিখ(Number(month.slice(0,4)),Number(month.slice(5,7))-1,1).toLocaleতারিখString("en",{month:"long",year:"numeric"});
+  const monthLabel=new Date(Number(month.slice(0,4)),Number(month.slice(5,7))-1,1).toLocaleDateString("en",{month:"long",year:"numeric"});
 
   function openNew(){setEditingId(null);setবিভাগId(categories.find(c=>!budgets.some(b=>b.category_id===c.id))?.id??categories[0]?.id??"");setপরিমাণ("");setShowForm(true);}
   function openEdit(b:Budget){setEditingId(b.id);setবিভাগId(b.category_id??"");setপরিমাণ(String(b.amount));setShowForm(true);}
@@ -92,7 +92,7 @@ export default function BudgetsPage() {
       if(before){setPendingEdit({id:editingId,payload:{user_id:"demo",category_id:categoryId,amount:value,budget_month:monthStart(month)},before});setEditPhrase("");closeForm();}
       return;
     }
-    setBudgets(v=>[...v,{id:"demo-budget-"+তারিখ.now(),category_id:categoryId,amount:value,budget_month:monthStart(month),deleted_at:null}]);
+    setBudgets(v=>[...v,{id:"demo-budget-"+Date.now(),category_id:categoryId,amount:value,budget_month:monthStart(month),deleted_at:null}]);
     closeForm();
   }
   async function confirmBudgetEdit(){
@@ -102,7 +102,7 @@ export default function BudgetsPage() {
   }
   async function moveBudgetToTrash(){
     if(!deleteTarget||deletePhrase!=="DELETE")return;
-    setBudgets(v=>v.map(b=>b.id===deleteTarget.id?{...b,deleted_at:new তারিখ().toISOString()}:b));
+    setBudgets(v=>v.map(b=>b.id===deleteTarget.id?{...b,deleted_at:new Date().toISOString()}:b));
     setDeleteTarget(null);setDeletePhrase("");
   }
   async function restoreBudget(id:string){setBudgets(v=>v.map(b=>b.id===id?{...b,deleted_at:null}:b));}
