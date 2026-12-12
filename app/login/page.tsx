@@ -1,65 +1,93 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { getSupabase } from "@/lib/supabase";
-import { Wallet, Mail, Lock, UserRound, Eye, EyeOff, PlayCircle } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, Fingerprint, LockKeyhole, Mail, ShieldCheck, Wallet } from "lucide-react";
 
 export default function LoginPage() {
   const router = useRouter();
-  const [mode, setMode] = useState<"login" | "signup">("login");
-  const [name, setName] = useState("");
-  const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [remember, setRemember] = useState(true);
+  const [resetMode, setResetMode] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [messageError, setMessageError] = useState(false);
 
   useEffect(() => {
-    const supabase = getSupabase();
-    supabase.auth.getSession().then(({ data }) => {
-      if (data.session) router.replace("/");
-    });
+    getSupabase().auth.getSession().then(({ data }) => { if (data.session) router.replace("/"); });
   }, [router]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setBusy(true); setMessage("");
+    event.preventDefault(); setBusy(true); setMessage(""); setMessageError(false);
     try {
       const supabase = getSupabase();
-      if (mode === "signup") {
-        const cleanUsername = username.trim().replace(/^@/, "");
-        if (!/^[a-zA-Z0-9_]{3,20}$/.test(cleanUsername)) throw new Error("Username must be 3–20 characters and use only letters, numbers or underscore.");
-        const { data, error } = await supabase.auth.signUp({ email: email.trim(), password, options: { data: { full_name: name.trim(), username: cleanUsername } } });
+      if (resetMode) {
+        const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: window.location.origin + "/login" });
         if (error) throw error;
-        if (data.session) router.replace("/");
-        else setMessage("Account created. Check your email to confirm, then sign in.");
+        setMessage("Password reset link sent. Check your email inbox.");
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
         if (error) throw error;
         router.replace("/");
       }
-    } catch (error) { setMessage(error instanceof Error ? error.message : "Something went wrong. Please try again."); }
-    finally { setBusy(false); }
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Something went wrong. Please try again.");
+      setMessageError(true);
+    } finally { setBusy(false); }
   }
 
-  return <main className="grid min-h-screen place-items-center px-4 py-10">
-    <section className="finora-card w-full max-w-md rounded-3xl p-6 sm:p-8">
-      <Link href="/" className="mb-8 inline-flex items-center gap-3"><span className="grid h-11 w-11 place-items-center rounded-xl bg-[#52e0b5] text-[#07151a]"><Wallet size={22}/></span><span><strong className="block text-xl tracking-[0.16em]">FABLE</strong><small className="text-[10px] tracking-[0.2em] text-slate-500">SMART MONEY MANAGER</small></span></Link>
-      <h1 className="text-2xl font-semibold">{mode === "login" ? "Welcome back" : "Create your account"}</h1>
-      <p className="mt-2 text-sm text-slate-400">{mode === "login" ? "Sign in to access your personal money dashboard." : "Create a secure account to keep your finances in sync."}</p>
-      <form onSubmit={submit} className="mt-7 space-y-4">
-        {mode === "signup" && <><label className="block text-xs font-medium text-slate-400">Username<span className="relative mt-2 block"><UserRound className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" size={17}/><input required minLength={3} maxLength={20} pattern="[A-Za-z0-9_]{3,20}" value={username} onChange={e=>setUsername(e.target.value.replace(/[^a-zA-Z0-9_]/g,""))} autoComplete="username" placeholder="e.g. khalid_01" className="w-full rounded-xl border border-white/10 bg-[#0b1222] py-3 pl-10 pr-3 text-sm text-white outline-none focus:border-[#52e0b5]/60"/></span><span className="mt-1 block text-[10px] text-slate-500">3–20 characters · letters, numbers and underscore</span></label><label className="block text-xs font-medium text-slate-400">Full name<span className="relative mt-2 block"><UserRound className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" size={17}/><input required value={name} onChange={e=>setName(e.target.value)} autoComplete="name" placeholder="Your name" className="w-full rounded-xl border border-white/10 bg-[#0b1222] py-3 pl-10 pr-3 text-sm text-white outline-none focus:border-[#52e0b5]/60"/></span></label></>}
-        <label className="block text-xs font-medium text-slate-400">Email address<span className="relative mt-2 block"><Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" size={17}/><input required type="email" value={email} onChange={e=>setEmail(e.target.value)} autoComplete="email" placeholder="you@example.com" className="w-full rounded-xl border border-white/10 bg-[#0b1222] py-3 pl-10 pr-3 text-sm text-white outline-none focus:border-[#52e0b5]/60"/></span></label>
-        <label className="block text-xs font-medium text-slate-400">Password<span className="relative mt-2 block"><Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" size={17}/><input required minLength={6} type={showPassword?"text":"password"} value={password} onChange={e=>setPassword(e.target.value)} autoComplete={mode==="login"?"current-password":"new-password"} placeholder="At least 6 characters" className="w-full rounded-xl border border-white/10 bg-[#0b1222] py-3 pl-10 pr-11 text-sm text-white outline-none focus:border-[#52e0b5]/60"/><button type="button" onClick={()=>setShowPassword(v=>!v)} aria-label={showPassword?"Hide password":"Show password"} className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400">{showPassword?<EyeOff size={17}/>:<Eye size={17}/>}</button></span></label>
-        {message&&<p role="status" className="rounded-xl border border-white/10 bg-white/[0.04] p-3 text-sm text-slate-300">{message}</p>}
-        <button disabled={busy} className="w-full rounded-xl bg-[#52e0b5] px-4 py-3 font-bold text-[#07151a] disabled:opacity-60">{busy?"Please wait…":mode==="login"?"Sign in":"Create account"}</button>
-      </form>
-      <p className="mt-6 text-center text-sm text-slate-400">{mode==="login"?"New to FABLE? ":"Already have an account? "}<button onClick={()=>{setMode(mode==="login"?"signup":"login");setMessage("");}} className="font-semibold text-[#72edc5]">{mode==="login"?"Create account":"Sign in"}</button></p>
-      <div className="my-5 flex items-center gap-3"><span className="h-px flex-1 bg-white/10"/><span className="text-[10px] uppercase tracking-widest text-slate-600">or explore first</span><span className="h-px flex-1 bg-white/10"/></div>
-      <Link href="/demo" className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#52e0b5]/25 bg-[#52e0b5]/[.06] px-4 py-3 text-sm font-semibold text-[#72edc5] hover:bg-[#52e0b5]/10"><PlayCircle size={17}/> Try Demo Mode</Link>
-      <p className="mt-6 text-center text-[11px] leading-5 text-slate-600">Your financial records are private to your account. Demo records stay in this browser and never enter your real account.</p>
-    </section>
-  </main>;
+  async function social(provider: "google" | "apple") {
+    setBusy(true); setMessage(""); setMessageError(false);
+    try {
+      const { error } = await getSupabase().auth.signInWithOAuth({
+        provider,
+        options: { redirectTo: window.location.origin + "/" },
+      });
+      if (error) throw error;
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Social sign-in is not available right now.");
+      setMessageError(true); setBusy(false);
+    }
+  }
+
+  return (
+    <main className="fable-auth-page">
+      <div className="fable-auth-glow fable-auth-glow-a"/><div className="fable-auth-glow fable-auth-glow-b"/>
+      <section className="fable-auth-shell">
+        <Link href="/" className="fable-auth-brand">
+          <span className="fable-auth-mark"><Wallet size={23}/></span>
+          <span><strong>FABLE</strong><small>SMART MONEY MANAGER</small></span>
+        </Link>
+        <div className="fable-auth-heading">
+          <span className="fable-auth-kicker">YOUR MONEY, IN HARMONY</span>
+          <h1>{resetMode ? "Reset your password" : "Welcome Back"} {!resetMode && <span>👋</span>}</h1>
+          <p>{resetMode ? "Enter your account email and we’ll send you a secure reset link." : "Good to see you again. Sign in to pick up where you left off."}</p>
+        </div>
+        <form onSubmit={submit} className="fable-auth-form">
+          <label className="fable-auth-label">Email address
+            <span className="fable-auth-input-wrap"><Mail size={18}/><input type="email" required autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com"/></span>
+          </label>
+          {!resetMode && <label className="fable-auth-label">Password
+            <span className="fable-auth-input-wrap"><LockKeyhole size={18}/><input type={showPassword?"text":"password"} required autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Enter your password"/><button type="button" className="fable-auth-eye" onClick={()=>setShowPassword(v=>!v)} aria-label={showPassword?"Hide password":"Show password"}>{showPassword?<EyeOff size={18}/>:<Eye size={18}/>}</button></span>
+          </label>}
+          {!resetMode && <div className="fable-auth-options"><label className="fable-auth-check"><input type="checkbox" checked={remember} onChange={e=>setRemember(e.target.checked)}/><span/>Remember me</label><button type="button" className="fable-auth-text-link" onClick={()=>{setResetMode(true);setMessage("");}}>Forgot Password?</button></div>}
+          {message && <p role="status" className={messageError?"fable-auth-message is-error":"fable-auth-message"}>{message}</p>}
+          <button disabled={busy} className="fable-auth-primary">{busy ? "Please wait…" : resetMode ? "Send reset link" : "Sign In"} <ArrowRight size={18}/></button>
+          {resetMode && <button type="button" className="fable-auth-back" onClick={()=>{setResetMode(false);setMessage("");}}>Back to sign in</button>}
+        </form>
+        {!resetMode && <>
+          <div className="fable-auth-biometric"><span className="fable-auth-bio-icon"><Fingerprint size={21}/></span><span><strong>Quick sign in</strong><small>Face ID & fingerprint <b>Coming soon</b></small></span><ShieldCheck size={17} className="fable-auth-bio-shield"/></div>
+          <div className="fable-auth-divider"><span/>or continue with<span/></div>
+          <div className="fable-auth-social"><button type="button" disabled={busy} onClick={()=>social("google")}><b className="fable-google-g">G</b>Google</button><button type="button" disabled={busy} onClick={()=>social("apple")}><b className="fable-apple">●</b>Apple</button></div>
+          <p className="fable-auth-switch">Don’t have an account? <Link href="/signup">Sign Up</Link></p>
+          <Link href="/demo" className="fable-auth-demo">Explore FABLE in Demo Mode <ArrowRight size={14}/></Link>
+        </>}
+        <p className="fable-auth-footnote"><ShieldCheck size={13}/> Your financial data stays private to your account.</p>
+      </section>
+    </main>
+  );
 }
