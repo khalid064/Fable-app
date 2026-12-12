@@ -65,7 +65,7 @@ export default function LoginPage() {
         <div className="fable-auth-heading">
           <span className="fable-auth-kicker">আপনার অর্থ, আপনার নিয়ন্ত্রণে</span>
           <h1>{resetMode ? "পাসওয়ার্ড রিসেট করুন" : "আবার স্বাগতম"} {!resetMode && <span>👋</span>}</h1>
-          <p>{resetMode ? "Your Accountের ইমেইল দিন, আমরা নিরাপদ রিসেট লিংক পাঠাব।" : "আবার আপনাকে পেয়ে ভালো লাগছে। Your Accountে প্রবেশ করুন।"}</p>
+          <p>{resetMode ? "আপনার Account-এর ইমেইল দিন, আমরা নিরাপদ রিসেট লিংক পাঠাব।" : "আবার আপনাকে পেয়ে ভালো লাগছে। আপনার Account-এ প্রবেশ করুন।"}</p>
         </div>
         <form onSubmit={submit} className="fable-auth-form">
           <label className="fable-auth-label">ইমেইল ঠিকানা
@@ -84,9 +84,9 @@ export default function LoginPage() {
           <div className="fable-auth-divider"><span/>অথবা এভাবে চালিয়ে যান<span/></div>
           <div className="fable-auth-social"><button type="button" disabled={busy} onClick={()=>social("google")}><b className="fable-google-g">G</b>Google</button><button type="button" disabled={busy} onClick={()=>social("apple")}><b className="fable-apple">●</b>Apple</button></div>
           <p className="fable-auth-switch">অ্যাকাউন্ট নেই? <Link href="/signup">Sign Up</Link></p>
-          <Link href="/demo" className="fable-auth-demo">Demo Modeে FABLE দেখুন <ArrowRight size={14}/></Link>
+          <Link href="/demo" className="fable-auth-demo">Demo Mode-এ FABLE দেখুন <ArrowRight size={14}/></Link>
         </>}
-        <p className="fable-auth-footnote"><ShieldCheck size={13}/> আপনার আর্থিক তথ্য Your Accountেই সুরক্ষিত থাকে।</p>
+        <p className="fable-auth-footnote"><ShieldCheck size={13}/> আপনার আর্থিক তথ্য Account-এ সুরক্ষিত থাকে।</p>
       </section>
     </main>
   );
