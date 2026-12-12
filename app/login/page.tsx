@@ -26,11 +26,11 @@ export default function LoginPage() {
     try {
       const supabase = getSupabase();
       if (resetMode) {
-        const { error } = await supabase.auth.resetপাসওয়ার্ডForEmail(email.trim(), { redirectTo: window.location.origin + "/login" });
+        const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: window.location.origin + "/login" });
         if (error) throw error;
         setMessage("পাসওয়ার্ড পরিবর্তনের লিংক আপনার ইমেইলে পাঠানো হয়েছে।");
       } else {
-        const { error } = await supabase.auth.signInWithপাসওয়ার্ড({ email: email.trim(), password });
+        const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
         if (error) throw error;
         router.replace("/");
       }
