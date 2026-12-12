@@ -126,7 +126,7 @@ export default function SettingsPage() {
       .select("id,type,amount,description,transaction_date,deleted_at").eq("user_id", userId)
       .is("deleted_at", null).order("transaction_date", { ascending: false });
     if (exportError) { setError("Could not export transactions: " + exportError.message); return; }
-    const rows = [["Date", "Type", "Amount (BDT)", "Description"], ...(data || []).map((r: any) => [
+    const rows = [["তারিখ", "ধরন", "পরিমাণ (BDT)", "বিবরণ"], ...(data || []).map((r: any) => [
       r.transaction_date || "", r.type || "", String(r.amount ?? ""),
       String(r.description || "").replaceAll(String.fromCharCode(13), " ").replaceAll(String.fromCharCode(10), " "),
     ])];
@@ -150,7 +150,7 @@ export default function SettingsPage() {
   }
 
   const initials = (fullName || username || email || "F").trim().slice(0, 1).toUpperCase();
-  const memberSince = createdAt ? new Date(createdAt).toLocaleDateString("en-US", { month: "short", year: "numeric" }) : "—";
+  const memberSince = createdAt ? new Date(createdAt).toLocaleDateString("bn-BD", { month: "short", year: "numeric" }) : "—";
   const themeLabel = theme === "system" ? "Light Mode (Auto)" : theme === "light" ? "Light Mode" : "Dark Mode";
 
   return <main className="fable-settings-page min-h-screen bg-[#f6f7f8] px-3 pb-28 pt-4 text-slate-800 sm:px-6 sm:pt-7 lg:pl-24">
@@ -197,7 +197,7 @@ export default function SettingsPage() {
       </Section>
 
       <Section title="Preferences">
-        <Row icon={Globe2} title="Currency & language" subtitle="English · App language" right={<select aria-label="Currency" value={currency} onChange={e=>{setCurrency(e.target.value as CurrencyCode);}} className="max-w-[145px] rounded-lg border-0 bg-slate-50 py-2 pl-2 pr-1 text-right text-[11px] font-semibold text-slate-600 outline-none">{currencies.map(c=><option key={c.code} value={c.code}>{c.code} ({c.code==="BDT"?"৳":c.code==="USD"?"$":c.code==="INR"?"₹":c.code==="EUR"?"€":"£"})</option>)}</select>}/>
+        <Row icon={Globe2} title="মুদ্রা ও ভাষা" subtitle="বাংলা · ডিফল্ট অ্যাপ ভাষা" right={<select aria-label="Currency" value={currency} onChange={e=>{setCurrency(e.target.value as CurrencyCode);}} className="max-w-[145px] rounded-lg border-0 bg-slate-50 py-2 pl-2 pr-1 text-right text-[11px] font-semibold text-slate-600 outline-none">{currencies.map(c=><option key={c.code} value={c.code}>{c.code} ({c.code==="BDT"?"৳":c.code==="USD"?"$":c.code==="INR"?"₹":c.code==="EUR"?"€":"£"})</option>)}</select>}/>
         <div className="px-4 pb-3"><p className="text-[10px] leading-4 text-slate-400">{rateLoading ? "Loading exchange rates…" : rateError || (rateDate ? "Daily reference exchange rates loaded." : "Currency display preference.")} {rateDate ? "Rate date: " + rateDate : ""}</p><button type="button" onClick={saveProfile} disabled={busy || currency===globalCurrency && !editName} className="mt-2 rounded-lg bg-emerald-50 px-3 py-2 text-[11px] font-bold text-emerald-700 disabled:opacity-40">{busy ? "Saving…" : "Save currency"}</button></div>
         <Row icon={Palette} title="Appearance" subtitle="Choose your preferred app theme" right={<select aria-label="Theme" value={theme} onChange={e=>setTheme(e.target.value as ThemePreference)} className="max-w-[135px] rounded-lg border-0 bg-slate-50 py-2 pl-2 pr-1 text-right text-[11px] font-semibold text-slate-600 outline-none"><option value="system">Light (Auto)</option><option value="light">Light Mode</option><option value="dark">Dark Mode</option></select>}/>
         <Row icon={CalendarDays} title="Budget cycle & rollover" subtitle="Monthly budget start and unused balance"/>
