@@ -1,11 +1,12 @@
 "use client";
 
 import AppNavigation from "../../components/app-navigation";
+import SavingsJarIcon from "../../components/savings-jar-icon";
 
 import Link from "next/link";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowDownLeft, ArrowLeft, ArrowUpRight, CirclePlus, Pencil, Trash2, Wallet, Target, X, LogOut, PiggyBank } from "lucide-react";
+import { ArrowDownLeft, ArrowLeft, ArrowUpRight, CirclePlus, Pencil, Trash2, Wallet, Target, X, LogOut } from "lucide-react";
 import PageLoader from "../../components/page-loader";
 
 type Goal = { id: string; name: string; target_amount: number; notes: string | null; created_at: string; deleted_at: string | null };
@@ -106,12 +107,12 @@ export default function SavingsPage() {
     <main className="min-h-screen px-4 py-5 sm:px-7 lg:px-10 lg:py-8 lg:pl-24">
       <AppNavigation />{!ready && <PageLoader />}<div className="mx-auto max-w-6xl">
       <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
-        <div><Link href="/demo" className="mb-4 inline-flex items-center gap-2 text-sm text-slate-400 hover:text-[#72edc5]"><ArrowLeft size={16}/> Dashboard</Link><div className="flex items-center gap-3"><div className="grid h-11 w-11 place-items-center rounded-xl bg-[#52e0b5] text-[#07151a]"><PiggyBank size={22}/></div><div><p className="text-xs font-semibold tracking-[0.2em] text-[#72edc5]">FABLE</p><h1 className="text-2xl font-semibold sm:text-3xl">সঞ্চয়ের Goal</h1></div></div><p className="mt-3 text-sm text-slate-400">পরিষ্কার Goal ও নিরাপদ হিসাবের মাধ্যমে সঞ্চয় গড়ে তুলুন।</p></div>
+        <div><Link href="/demo" className="mb-4 inline-flex items-center gap-2 text-sm text-slate-400 hover:text-[#72edc5]"><ArrowLeft size={16}/> Dashboard</Link><div className="flex items-center gap-3"><div className="grid h-11 w-11 place-items-center rounded-xl bg-[#52e0b5] text-[#07151a]"><SavingsJarIcon size={22}/></div><div><p className="text-xs font-semibold tracking-[0.2em] text-[#72edc5]">FABLE</p><h1 className="text-2xl font-semibold sm:text-3xl">সঞ্চয়ের Goal</h1></div></div><p className="mt-3 text-sm text-slate-400">পরিষ্কার Goal ও নিরাপদ হিসাবের মাধ্যমে সঞ্চয় গড়ে তুলুন।</p></div>
         <div className="flex gap-2"><button onClick={signOut} className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-3 py-3 text-sm text-slate-300"><LogOut size={16}/> Sign out</button><button onClick={openNewGoal} className="inline-flex items-center gap-2 rounded-xl bg-[#52e0b5] px-4 py-3 text-sm font-bold text-[#07151a]"><CirclePlus size={18}/> Goal তৈরি করুন</button></div>
       </header>
 
       <div className="mb-6 grid gap-4 sm:grid-cols-3">
-        <div className="finora-card rounded-2xl p-5"><div className="flex items-center gap-2 text-sm text-slate-400"><PiggyBank size={17}/> Total Savings</div><p className="mt-3 text-2xl font-semibold text-[#72edc5]">{ready ? money(totalসংরক্ষণd) : "—"}</p></div>
+        <div className="finora-card rounded-2xl p-5"><div className="flex items-center gap-2 text-sm text-slate-400"><SavingsJarIcon size={17}/> Total Savings</div><p className="mt-3 text-2xl font-semibold text-[#72edc5]">{ready ? money(totalসংরক্ষণd) : "—"}</p></div>
         <div className="finora-card rounded-2xl p-5"><div className="flex items-center gap-2 text-sm text-slate-400"><Target size={17}/> Total Goals</div><p className="mt-3 text-2xl font-semibold">{ready ? money(totalGoal) : "—"}</p></div>
         <div className="finora-card rounded-2xl p-5"><div className="flex items-center gap-2 text-sm text-slate-400"><Wallet size={17}/> সক্রিয় Goal</div><p className="mt-3 text-2xl font-semibold">{ready ? goals.length : "—"}</p></div>
       </div>
