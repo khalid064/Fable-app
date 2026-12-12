@@ -480,3 +480,39 @@ html[data-theme="dark"] .fable-analytics-tab[aria-selected="true"] { color:#72ed
 .fable-mobile-nav > .fable-quick-add { order:3; }
 html[data-theme="light"] .fable-analytics-card { background:#fff; border-color:rgba(51,65,85,.13); box-shadow:0 12px 34px rgba(30,41,59,.07); }
 html[data-theme="light"] .fable-analytics-input { background:#fff; color:#172033; border-color:rgba(51,65,85,.16); }
+
+
+/* FABLE Savings & Goals — neon dark mobile dashboard */
+.fable-savings-summary {
+  position:relative;
+  border:1px solid rgba(82,224,181,.34);
+  background:radial-gradient(circle at 92% 4%,rgba(124,58,237,.22),transparent 34%),linear-gradient(145deg,#101d32 0%,#0b1728 55%,#102b32 100%);
+  box-shadow:0 18px 48px rgba(0,0,0,.22),0 0 0 1px rgba(82,224,181,.05) inset;
+}
+.fable-savings-ring {
+  display:grid; width:104px;height:104px; flex:0 0 auto; place-items:center;
+  border-radius:50%; padding:7px; box-shadow:0 0 24px rgba(82,224,181,.12);
+}
+.fable-savings-ring > div {
+  display:flex;width:100%;height:100%;flex-direction:column;align-items:center;justify-content:center;
+  border-radius:50%;background:#101d30;text-align:center;
+}
+.fable-savings-ring strong { color:#f8fffd;font-size:23px;line-height:1.1;font-weight:850; }
+.fable-savings-ring span { margin-top:4px;color:#9aabc1;font-size:7px;line-height:1.35;font-weight:800;letter-spacing:.1em; }
+.fable-savings-goal {
+  border:1px solid rgba(148,163,184,.14);
+  background:linear-gradient(145deg,rgba(18,31,51,.98),rgba(11,21,37,.98));
+  box-shadow:0 12px 32px rgba(0,0,0,.13),0 1px 0 rgba(255,255,255,.025) inset;
+}
+html[data-theme="light"] .fable-savings-summary {
+  background:radial-gradient(circle at 92% 4%,rgba(124,58,237,.2),transparent 34%),linear-gradient(145deg,#15243b,#10283a);
+  border-color:rgba(16,185,129,.34);
+}
+html[data-theme="light"] .fable-savings-goal {
+  background:linear-gradient(145deg,#15243b,#102136);
+  border-color:rgba(148,163,184,.2);
+}
+@media(max-width:380px) {
+  .fable-savings-ring { width:88px;height:88px; }
+  .fable-savings-ring strong { font-size:20px; }
+}
