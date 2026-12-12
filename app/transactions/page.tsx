@@ -79,6 +79,17 @@ export default function TransactionsPage() {
 
 
   useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("quickAdd") === "1") {
+      setForm(blank());
+      setEditingId(null);
+      setShowForm(true);
+      window.history.replaceState({}, "", "/transactions");
+    }
+  }, []);
+
+  useEffect(() => {
     if (!showForm) return;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
