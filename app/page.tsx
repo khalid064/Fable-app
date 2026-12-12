@@ -324,7 +324,7 @@ export default function Home() {
           <div className="mb-3 flex items-center justify-between"><div><h2 className="fable-primary text-[15px] font-bold">Today's Activity</h2><p className="fable-muted mt-0.5 text-[11px]">সব লেনদেন and savings activity</p></div><span className="fable-count-chip rounded-full px-2.5 py-1 text-[10px] font-semibold">{todayActivity.length} activities</span></div>
           <div className="mb-3 grid grid-cols-2 gap-2">
             <div className="fable-soft-tile rounded-xl p-3"><p className="fable-muted text-[10px]">Income today</p><p className="mt-1 text-sm font-bold text-emerald-600 dark:text-emerald-300">{formatMoney(todayআয়)}</p></div>
-            <div className="fable-soft-tile rounded-xl p-3"><p className="fable-muted text-[10px]">ব্যয়s today</p><p className="mt-1 text-sm font-bold text-rose-600 dark:text-rose-300">{formatMoney(todayব্যয়)}</p></div>
+            <div className="fable-soft-tile rounded-xl p-3"><p className="fable-muted text-[10px]">Expenses today</p><p className="mt-1 text-sm font-bold text-rose-600 dark:text-rose-300">{formatMoney(todayব্যয়)}</p></div>
           </div>
           {todayActivity.length ? <div className="divide-y fable-divide">{todayActivity.map((item) => <div key={item.id} className="flex items-center gap-3 py-3">
             <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-[14px] ${item.type === "income" || item.type === "saving" ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-300" : "bg-rose-500/10 text-rose-600 dark:text-rose-300"}`}>{item.type === "income" ? <ArrowDownLeft size={18}/> : item.type === "expense" ? <ArrowUpRight size={18}/> : <PiggyBank size={18}/>}</span>
@@ -334,7 +334,7 @@ export default function Home() {
         </section>
 
         <section className="fable-panel mb-5 rounded-[22px] p-4">
-          <div className="mb-3 flex items-center justify-between"><div><h2 className="fable-primary text-[15px] font-bold">Dashboard</h2><p className="fable-muted mt-0.5 text-[11px]">আপনার সর্বশেষ ৬টি রেকর্ড</p></div><Link href="/transactions" className="fable-link text-[11px] font-bold">সব দেখুন <ChevronRight className="inline" size={14}/></Link></div>
+          <div className="mb-3 flex items-center justify-between"><div><h2 className="fable-primary text-[15px] font-bold">Dashboard</h2><p className="fable-muted mt-0.5 text-[11px]">আপনার সর্বশেষ ৬টি রেকর্ড</p></div><Link href="/transactions" className="fable-link text-[11px] font-bold">View all <ChevronRight className="inline" size={14}/></Link></div>
           {filteredStatement.length ? <div className="divide-y fable-divide">{filteredStatement.map((item) => <div key={item.id} className="flex items-center gap-3 py-3">
             <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${item.type === "income" || item.type === "saving" ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-300" : "bg-rose-500/10 text-rose-600 dark:text-rose-300"}`}>{item.type === "saving" ? <PiggyBank size={16}/> : item.type === "income" ? <ArrowDownLeft size={16}/> : <ArrowUpRight size={16}/>}</span>
             <div className="min-w-0 flex-1"><p className="fable-primary truncate text-[12px] font-semibold">{item.title}</p><p className="fable-muted mt-0.5 text-[10px]">{item.subtitle} · {new Date(item.date + "T00:00:00").toLocaleDateString("en", { day: "numeric", month: "short" })}</p></div>
