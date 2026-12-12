@@ -26,6 +26,7 @@ export default function AppNavigation() {
   const { theme, setTheme } = useThemePreference();
   const [open, setOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [desktopExpanded, setDesktopExpanded] = useState(false);
   const [username, setUsername] = useState(isDemo ? "Demo User" : "Your account");
   const [avatar, setAvatar] = useState("");
   useEffect(() => {
@@ -49,16 +50,17 @@ export default function AppNavigation() {
     router.replace("/login");
   };
   return <>
-    <aside className="fixed inset-y-0 left-0 z-40 hidden w-[76px] flex-col items-center border-r border-slate-200/70 bg-white/90 py-5 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-[#0b1222]/95 lg:flex">
-      <Link href={isDemo ? "/demo" : "/"} aria-label="FABLE home" className="mb-8 grid h-11 w-11 place-items-center rounded-2xl bg-[#52e0b5] text-[#07151a] shadow-lg shadow-[#52e0b5]/20"><Wallet size={22}/></Link>
+    <aside className={`!fixed !left-5 !top-1/2 !z-40 !h-[min(78vh,680px)] !min-h-0 ${desktopExpanded ? "!w-[220px]" : "!w-[68px]"} !-translate-y-1/2 !rounded-[26px] !border-0 !bg-[#0866e8] !py-5 !shadow-xl !shadow-blue-900/25 hidden flex-col items-center transition-[width] duration-300 lg:flex`}>
+      <div className={`mb-6 flex w-full items-center ${desktopExpanded ? "justify-between px-3" : "justify-center"}`}><Link href={isDemo ? "/demo" : "/"} aria-label="FABLE home" className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white/15 text-white"><Wallet size={22}/></Link>{desktopExpanded && <span className="mr-2 text-sm font-bold tracking-[.16em] text-white">FABLE</span>}</div><button onClick={() => setDesktopExpanded(!desktopExpanded)} aria-label={desktopExpanded ? "Collapse sidebar" : "Expand sidebar"} className="absolute -right-3 top-[62px] grid h-7 w-7 place-items-center rounded-full border border-blue-100 bg-white text-[#0866e8] shadow-md">{desktopExpanded ? <X size={14}/> : <Menu size={14}/>}</button>
       <nav className="flex w-full flex-1 flex-col items-center gap-2">
         {items.filter(item => activeHref(item)).map(item => {
           const Icon = item.icon;
-          return <Link key={item.label} href={activeHref(item)!} title={item.label} aria-label={item.label} className={`group relative grid h-11 w-11 place-items-center rounded-xl transition-all ${active(item) ? "bg-[#52e0b5] text-[#07151a] shadow-md shadow-[#52e0b5]/20" : "text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-white"}`}><Icon size={19}/><span className="pointer-events-none absolute left-[62px] z-50 rounded-lg bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-white opacity-0 shadow-lg transition group-hover:opacity-100">{item.label}</span></Link>;
+          return <Link key={item.label} href={activeHref(item)!} title={item.label} aria-label={item.label} className={`group relative flex h-11 ${desktopExpanded ? "w-[190px] justify-start gap-3 px-3" : "w-11 justify-center"} items-center rounded-xl transition-all ${active(item) ? "bg-white text-[#0866e8] shadow-md" : "text-white/85 hover:bg-white/15 hover:text-white"}`}><Icon size={19}/>{desktopExpanded && <span className="text-sm font-medium">{item.label}</span>}<span className={`pointer-events-none absolute left-[62px] z-50 rounded-lg bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-white shadow-lg transition ${desktopExpanded ? "hidden" : "opacity-0 group-hover:opacity-100"}`}>{item.label}</span></Link>;
         })}
       </nav>
-      <div className="flex flex-col items-center gap-2">
-        <button onClick={() => setTheme(theme === "dark" ? "light" : "dark")} title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} className="grid h-11 w-11 place-items-center rounded-xl text-slate-500 transition hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-white/10">{theme === "dark" ? <Sun size={19}/> : <Moon size={19}/>}</button>
+      <div className="flex w-full flex-col items-center gap-2">
+        <button onClick={signOut} title={isDemo ? "Exit demo" : "Sign out"} className={`flex h-11 ${desktopExpanded ? "w-[190px] justify-start gap-3 px-3" : "w-11 justify-center"} items-center rounded-xl text-white/85 transition hover:bg-white/15 hover:text-white`}><LogOut size={19}/>{desktopExpanded && <span className="text-sm font-medium">{isDemo ? "Exit demo" : "Sign out"}</span>}</button>
+        <button onClick={() => setTheme(theme === "dark" ? "light" : "dark")} title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} className={`flex h-11 ${desktopExpanded ? "w-[190px] justify-start gap-3 px-3" : "w-11 justify-center"} items-center rounded-xl text-white/85 transition hover:bg-white/15 hover:text-white`}>{theme === "dark" ? <Sun size={19}/> : <Moon size={19}/>} {desktopExpanded && <span className="text-sm font-medium">{theme === "dark" ? "Light mode" : "Dark mode"}</span>}</button>
       </div>
     </aside>
     <div className="fixed right-4 top-4 z-50 hidden items-center gap-2 lg:flex">
