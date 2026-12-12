@@ -28,9 +28,9 @@ export default function SavingsPage() {
   const [goalForm, setGoalForm] = useState(blankGoal());
   const [entryGoal, setEntryGoal] = useState<Goal | null>(null);
   const [entryলিখুন, setEntryলিখুন] = useState<"deposit" | "withdrawal">("deposit");
-  const [entryপরিমাণ, setEntryপরিমাণ] = useState("");
+  const [entryAmount, setEntryAmount] = useState("");
   const [entryNote, setEntryNote] = useState("");
-  const [entryতারিখ, setEntryতারিখ] = useState(today());
+  const [entryDate, setEntryDate] = useState(today());
   const [deleteTarget, setDeleteTarget] = useState<Goal | null>(null);
   const [deletePhrase, setDeletePhrase] = useState("");
   const [pendingGoalEdit, setPendingGoalEdit] = useState<{id:string;payload:{user_id:string;name:string;target_amount:number;notes:string|null};before:Goal}|null>(null);
@@ -102,14 +102,14 @@ export default function SavingsPage() {
   }
 
   function openEntry(goal: Goal, type: "deposit" | "withdrawal") { if (!rateReady) return;
-    setEntryGoal(goal); setEntryলিখুন(type); setEntryপরিমাণ(""); setEntryNote(""); setEntryতারিখ(today());
+    setEntryGoal(goal); setEntryলিখুন(type); setEntryAmount(""); setEntryNote(""); setEntryDate(today());
   }
 
   async function saveEntry(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setError("");
-    const enteredপরিমাণ = Number(entryপরিমাণ);
-    const amount = toBase(enteredপরিমাণ);
-    if (!entryGoal || !Number.isFinite(enteredপরিমাণ) || enteredপরিমাণ <= 0 || !Number.isFinite(amount) || amount <= 0 || !userId) return;
+    const enteredAmount = Number(entryAmount);
+    const amount = toBase(enteredAmount);
+    if (!entryGoal || !Number.isFinite(enteredAmount) || enteredAmount <= 0 || !Number.isFinite(amount) || amount <= 0 || !userId) return;
     const summary = summaries.find(g => g.id === entryGoal.id);
     if (entryলিখুন === "withdrawal" && amount > (summary?.saved ?? 0)) {
       setError("You cannot withdraw more than the amount currently saved in this goal."); return;
@@ -117,7 +117,7 @@ export default function SavingsPage() {
     try {
       const { error } = await getSupabase().from("savings_entries").insert({
         user_id: userId, goal_id: entryGoal.id, entry_type: entryলিখুন, amount,
-        note: entryNote.trim() || null, entry_date: entryতারিখ,
+        note: entryNote.trim() || null, entry_date: entryDate,
       });
       if (error) throw error;
       setEntryGoal(null); await loadData();
@@ -148,7 +148,7 @@ export default function SavingsPage() {
           <Link href="/" aria-label="Back to Home" className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl border border-white/10 bg-white/[0.04] text-slate-300"><ArrowLeft size={19}/></Link>
           <div className="min-w-0"><h1 className="truncate text-xl font-bold tracking-tight sm:text-2xl">Savings ও লক্ষ্য</h1><p className="mt-0.5 text-[11px] font-semibold tracking-[.16em] text-[#72edc5]">FABLE SMART MONEY MANAGER</p></div>
         </div>
-        <button onClick={openNewGoal} className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#22c99a] to-[#0faeaa] px-3 text-xs font-extrabold text-[#06251c] shadow-lg shadow-emerald-500/15 sm:px-4 sm:text-sm"><CirclePlus size={17}/> লক্ষ্য তৈরি করুন</button>
+        <button onClick={openNewGoal} className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#22c99a] to-[#0faeaa] px-3 text-xs font-extrabold text-[#06251c] shadow-lg shadow-emerald-500/15 sm:px-4 sm:text-sm"><CirclePlus size={17}/> Create Goal</button>
       </header>
 
       <section className="fable-savings-summary mb-5 overflow-hidden rounded-[26px] p-5 sm:p-6">
@@ -191,7 +191,7 @@ export default function SavingsPage() {
 
       {showGoalForm && <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-slate-950/75 p-4 backdrop-blur-sm" onMouseDown={e=>{if(e.target===e.currentTarget)closeGoalForm();}}><form onSubmit={saveGoal} onMouseDown={e=>e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="goal-title" className="finora-card my-auto w-full max-w-xl rounded-2xl border border-white/10 p-5 shadow-2xl sm:p-6"><div className="mb-5 flex items-center justify-between"><div><h2 id="goal-title" className="font-semibold">{editingId ? "Edit savings goal" : "Create savings goal"}</h2><p className="mt-1 text-xs text-slate-500">Set a clear target for your future plans.</p></div><button type="button" onClick={closeGoalForm} aria-label="Close" className="rounded-lg p-2 text-slate-400"><X size={18}/></button></div><div className="space-y-4"><label className="block text-xs text-slate-400">লক্ষ্যের নাম<input required maxLength={100} value={goalForm.name} onChange={e=>setGoalForm({...goalForm,name:e.target.value})} placeholder="e.g. Emergency fund" className="mt-2 w-full rounded-xl border border-white/10 bg-[#0b1222] px-3 py-3 text-sm text-white"/></label><label className="block text-xs text-slate-400">Target amount ({symbol})<input required type="number" min="0.01" step="0.01" value={goalForm.target} onChange={e=>setGoalForm({...goalForm,target:e.target.value})} placeholder="e.g. 20000" className="mt-2 w-full rounded-xl border border-white/10 bg-[#0b1222] px-3 py-3 text-sm text-white"/></label><label className="block text-xs text-slate-400">নোট (ঐচ্ছিক)<textarea maxLength={500} value={goalForm.notes} onChange={e=>setGoalForm({...goalForm,notes:e.target.value})} placeholder="What are you saving for?" className="mt-2 w-full rounded-xl border border-white/10 bg-[#0b1222] px-3 py-3 text-sm text-white"/></label></div><div className="mt-5 flex justify-end gap-2"><button type="button" onClick={closeGoalForm} className="rounded-xl border border-white/10 px-4 py-2.5 text-sm">Cancel</button><button disabled={!ready || rateLoading || !rateReady} className="rounded-xl bg-[#52e0b5] px-5 py-2.5 text-sm font-bold text-[#07151a]">সংরক্ষণ goal</button></div></form></div>}
 
-      {entryGoal && <div className="fixed inset-0 z-[110] flex items-center justify-center overflow-y-auto bg-slate-950/75 p-4 backdrop-blur-sm" onMouseDown={e=>{if(e.target===e.currentTarget)setEntryGoal(null);}}><form onSubmit={saveEntry} onMouseDown={e=>e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="entry-title" className="finora-card my-auto w-full max-w-lg rounded-2xl border border-white/10 p-5 shadow-2xl sm:p-6"><div className="mb-5 flex items-center justify-between"><div><h2 id="entry-title" className="font-semibold">{entryলিখুন === "deposit" ? "Savings যোগ করুন" : "Savings থেকে উত্তোলন"}</h2><p className="mt-1 text-xs text-slate-500">{entryGoal.name}</p></div><button type="button" onClick={()=>setEntryGoal(null)} aria-label="Close" className="rounded-lg p-2 text-slate-400"><X size={18}/></button></div><label className="block text-xs text-slate-400">পরিমাণ ({symbol})<input required type="number" min="0.01" step="0.01" value={entryপরিমাণ} onChange={e=>setEntryপরিমাণ(e.target.value)} placeholder="0.00" className="mt-2 w-full rounded-xl border border-white/10 bg-[#0b1222] px-3 py-3 text-sm text-white"/></label><label className="mt-4 block text-xs text-slate-400">তারিখ<input required type="date" value={entryতারিখ} onChange={e=>setEntryতারিখ(e.target.value)} className="mt-2 w-full rounded-xl border border-white/10 bg-[#0b1222] px-3 py-3 text-sm text-white"/></label><label className="mt-4 block text-xs text-slate-400">Note (optional)<input maxLength={200} value={entryNote} onChange={e=>setEntryNote(e.target.value)} placeholder="Short note" className="mt-2 w-full rounded-xl border border-white/10 bg-[#0b1222] px-3 py-3 text-sm text-white"/></label><div className="mt-5 flex justify-end gap-2"><button type="button" onClick={()=>setEntryGoal(null)} className="rounded-xl border border-white/10 px-4 py-2.5 text-sm">Cancel</button><button disabled={rateLoading || !rateReady} className="rounded-xl bg-[#52e0b5] px-5 py-2.5 text-sm font-bold text-[#07151a] disabled:opacity-50">Save entry</button></div></form></div>}
+      {entryGoal && <div className="fixed inset-0 z-[110] flex items-center justify-center overflow-y-auto bg-slate-950/75 p-4 backdrop-blur-sm" onMouseDown={e=>{if(e.target===e.currentTarget)setEntryGoal(null);}}><form onSubmit={saveEntry} onMouseDown={e=>e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="entry-title" className="finora-card my-auto w-full max-w-lg rounded-2xl border border-white/10 p-5 shadow-2xl sm:p-6"><div className="mb-5 flex items-center justify-between"><div><h2 id="entry-title" className="font-semibold">{entryলিখুন === "deposit" ? "Savings যোগ করুন" : "Savings থেকে উত্তোলন"}</h2><p className="mt-1 text-xs text-slate-500">{entryGoal.name}</p></div><button type="button" onClick={()=>setEntryGoal(null)} aria-label="Close" className="rounded-lg p-2 text-slate-400"><X size={18}/></button></div><label className="block text-xs text-slate-400">Amount ({symbol})<input required type="number" min="0.01" step="0.01" value={entryAmount} onChange={e=>setEntryAmount(e.target.value)} placeholder="0.00" className="mt-2 w-full rounded-xl border border-white/10 bg-[#0b1222] px-3 py-3 text-sm text-white"/></label><label className="mt-4 block text-xs text-slate-400">Date<input required type="date" value={entryDate} onChange={e=>setEntryDate(e.target.value)} className="mt-2 w-full rounded-xl border border-white/10 bg-[#0b1222] px-3 py-3 text-sm text-white"/></label><label className="mt-4 block text-xs text-slate-400">Note (optional)<input maxLength={200} value={entryNote} onChange={e=>setEntryNote(e.target.value)} placeholder="Short note" className="mt-2 w-full rounded-xl border border-white/10 bg-[#0b1222] px-3 py-3 text-sm text-white"/></label><div className="mt-5 flex justify-end gap-2"><button type="button" onClick={()=>setEntryGoal(null)} className="rounded-xl border border-white/10 px-4 py-2.5 text-sm">Cancel</button><button disabled={rateLoading || !rateReady} className="rounded-xl bg-[#52e0b5] px-5 py-2.5 text-sm font-bold text-[#07151a] disabled:opacity-50">Save entry</button></div></form></div>}
     </div></main>
   );
 }
