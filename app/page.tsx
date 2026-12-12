@@ -7,11 +7,12 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { getSupabase } from "@/lib/supabase";
 import PageLoader from "./components/page-loader";
+import SavingsJarIcon from "./components/savings-jar-icon";
 import { useCurrency } from "@/lib/currency-context";
 import {
   ArrowDownLeft, ArrowUpRight, Bell, ChartNoAxesCombined, ChevronDown,
   CircleHelp, LayoutDashboard, Plus, ReceiptText, Search, Settings2,
-  ShieldCheck, Sparkles, Target, Wallet, PiggyBank, Menu, X, Trash2, LogOut, Eye, EyeOff, CalendarDays, ChevronRight,
+  ShieldCheck, Sparkles, Target, Wallet, Menu, X, Trash2, LogOut, Eye, EyeOff, CalendarDays, ChevronRight,
 } from "lucide-react";
 
 type SavingsGoal = { id: string; name: string; target_amount: number };
@@ -218,7 +219,7 @@ export default function Home() {
   const stats = [
     { label: "Total Income", value: formatMoney(totals.income), icon: ArrowDownLeft, tone: "blue" },
     { label: "Total Expense", value: formatMoney(totals.expense), icon: ArrowUpRight, tone: "orange" },
-    { label: "Total savings", value: formatMoney(savingsSummary.totalSavings), icon: PiggyBank, tone: "mint" },
+    { label: "Total savings", value: formatMoney(savingsSummary.totalSavings), icon: SavingsJarIcon, tone: "mint" },
   ];
 
   const localতারিখKey = (date: Date) => {
@@ -315,7 +316,7 @@ export default function Home() {
             <div className="mt-5 grid grid-cols-3 gap-2 border-t border-white/20 pt-4">
               <div className="min-w-0"><div className="flex items-center gap-1.5 text-[10px] opacity-75"><ArrowDownLeft size={13}/> আয়</div><p className="mt-1 truncate text-[13px] font-bold">{ready ? (balanceVisible ? formatMoney(totals.income) : "••••••") : "—"}</p></div>
               <div className="min-w-0 border-l border-white/15 pl-3"><div className="flex items-center gap-1.5 text-[10px] opacity-75"><ArrowUpRight size={13}/> ব্যয়</div><p className="mt-1 truncate text-[13px] font-bold">{ready ? (balanceVisible ? formatMoney(totals.expense) : "••••••") : "—"}</p></div>
-              <div className="min-w-0 border-l border-white/15 pl-3"><div className="flex items-center gap-1.5 text-[10px] opacity-75"><PiggyBank size={13}/> Savings</div><p className="mt-1 truncate text-[13px] font-bold">{savingsReady ? (balanceVisible ? formatMoney(savingsSummary.totalSavings) : "••••••") : "—"}</p></div>
+              <div className="min-w-0 border-l border-white/15 pl-3"><div className="flex items-center gap-1.5 text-[10px] opacity-75"><SavingsJarIcon size={13}/> Savings</div><p className="mt-1 truncate text-[13px] font-bold">{savingsReady ? (balanceVisible ? formatMoney(savingsSummary.totalSavings) : "••••••") : "—"}</p></div>
             </div>
           </div>
         </section>
@@ -327,7 +328,7 @@ export default function Home() {
             <div className="fable-soft-tile rounded-xl p-3"><p className="fable-muted text-[10px]">Expenses today</p><p className="mt-1 text-sm font-bold text-rose-600 dark:text-rose-300">{formatMoney(todayব্যয়)}</p></div>
           </div>
           {todayActivity.length ? <div className="divide-y fable-divide">{todayActivity.map((item) => <div key={item.id} className="flex items-center gap-3 py-3">
-            <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-[14px] ${item.type === "income" || item.type === "saving" ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-300" : "bg-rose-500/10 text-rose-600 dark:text-rose-300"}`}>{item.type === "income" ? <ArrowDownLeft size={18}/> : item.type === "expense" ? <ArrowUpRight size={18}/> : <PiggyBank size={18}/>}</span>
+            <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-[14px] ${item.type === "income" || item.type === "saving" ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-300" : "bg-rose-500/10 text-rose-600 dark:text-rose-300"}`}>{item.type === "income" ? <ArrowDownLeft size={18}/> : item.type === "expense" ? <ArrowUpRight size={18}/> : <SavingsJarIcon size={18}/>}</span>
             <div className="min-w-0 flex-1"><p className="fable-primary truncate text-[13px] font-semibold">{item.title}</p><p className="fable-muted mt-0.5 truncate text-[10px]">{item.subtitle} · {item.kindLabel}</p></div>
             <strong className={`shrink-0 text-[12px] font-bold ${item.type === "income" || item.type === "saving" ? "text-emerald-600 dark:text-emerald-300" : "text-rose-600 dark:text-rose-300"}`}>{item.type === "income" || item.type === "saving" ? "+" : "−"}{formatMoney(item.amount)}</strong>
           </div>)}</div> : <div className="py-7 text-center"><div className="fable-empty-icon mx-auto grid h-11 w-11 place-items-center rounded-2xl"><CalendarDays size={20}/></div><p className="fable-primary mt-3 text-xs font-semibold">আজ এখনো কোনো কার্যক্রম নেই</p><p className="fable-muted mt-1 text-[10px]">আপনার Transactions ও Savings-এর তথ্য এখানে দেখা যাবে।</p></div>}
@@ -336,7 +337,7 @@ export default function Home() {
         <section className="fable-panel mb-5 rounded-[22px] p-4">
           <div className="mb-3 flex items-center justify-between"><div><h2 className="fable-primary fable-card-title">Dashboard</h2><p className="fable-muted mt-0.5 text-[11px]">আপনার সর্বশেষ ৬টি রেকর্ড</p></div><Link href="/transactions" className="fable-link text-[11px] font-bold">View all <ChevronRight className="inline" size={14}/></Link></div>
           {filteredStatement.length ? <div className="divide-y fable-divide">{filteredStatement.map((item) => <div key={item.id} className="flex items-center gap-3 py-3">
-            <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${item.type === "income" || item.type === "saving" ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-300" : "bg-rose-500/10 text-rose-600 dark:text-rose-300"}`}>{item.type === "saving" ? <PiggyBank size={16}/> : item.type === "income" ? <ArrowDownLeft size={16}/> : <ArrowUpRight size={16}/>}</span>
+            <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${item.type === "income" || item.type === "saving" ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-300" : "bg-rose-500/10 text-rose-600 dark:text-rose-300"}`}>{item.type === "saving" ? <SavingsJarIcon size={16}/> : item.type === "income" ? <ArrowDownLeft size={16}/> : <ArrowUpRight size={16}/>}</span>
             <div className="min-w-0 flex-1"><p className="fable-primary truncate text-[12px] font-semibold">{item.title}</p><p className="fable-muted mt-0.5 text-[10px]">{item.subtitle} · {new Date(item.date + "T00:00:00").toLocaleDateString("en", { day: "numeric", month: "short" })}</p></div>
             <strong className={`shrink-0 text-[12px] font-bold ${item.type === "income" || item.type === "saving" ? "text-emerald-600 dark:text-emerald-300" : "fable-primary"}`}>{item.type === "income" || item.type === "saving" ? "+" : "−"}{formatMoney(item.amount)}</strong>
           </div>)}</div> : <p className="fable-muted py-7 text-center text-xs">{searchQuery ? "No matching records found." : "No statement records yet."}</p>}
@@ -351,7 +352,7 @@ export default function Home() {
             <Link href="/budgets" className="fable-link mt-4 inline-flex text-[11px] font-bold">Budget planner <ChevronRight size={14}/></Link>
           </div>
           <div className="fable-panel rounded-[22px] p-4">
-            <div className="mb-3 flex items-center justify-between"><div><h2 className="fable-primary text-sm font-bold">Savings Goals</h2><p className="fable-muted mt-0.5 text-[10px]">এক নজরে আপনার অগ্রগতি</p></div><PiggyBank className="fable-link" size={19}/></div>
+            <div className="mb-3 flex items-center justify-between"><div><h2 className="fable-primary text-sm font-bold">Savings Goals</h2><p className="fable-muted mt-0.5 text-[10px]">এক নজরে আপনার অগ্রগতি</p></div><SavingsJarIcon className="fable-link" size={19}/></div>
             <p className="fable-primary text-2xl font-bold">{savingsReady ? formatMoney(savingsSummary.totalSavings) : "—"}</p><p className="fable-muted mt-1 text-[10px]">মোট Savings so far</p>
             {savingsSummary.goals.slice(0, 2).map((goal) => <div key={goal.id} className="mt-3"><div className="mb-1 flex justify-between gap-2 text-[10px]"><span className="fable-primary truncate">{goal.name}</span><span className="fable-muted">{Math.round(goal.percent)}%</span></div><div className="fable-progress-track h-1.5 overflow-hidden rounded-full"><div className="h-full rounded-full bg-[#22c99a]" style={{width: goal.percent + "%"}}/></div></div>)}
             <Link href="/savings" className="fable-link mt-4 inline-flex text-[11px] font-bold">Savings details <ChevronRight size={14}/></Link>
