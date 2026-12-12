@@ -5,14 +5,14 @@ import AppNavigation from "../components/app-navigation";
 import Link from "next/link";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowDownLeft, ArrowLeft, ArrowUpRight, CirclePlus, Pencil, Trash2, Wallet, Target, X, LogOut, PiggyBank, TrendingUp, CalendarDays, Sparkles, সেটিংস2 } from "lucide-react";
+import { ArrowDownLeft, ArrowLeft, ArrowUpRight, CirclePlus, Pencil, Trash2, Wallet, Target, X, LogOut, PiggyBank, TrendingUp, CalendarDays, Sparkles, Settings2 } from "lucide-react";
 import { getSupabase } from "@/lib/supabase";
 import PageLoader from "../components/page-loader";
 import { useCurrency } from "@/lib/currency-context";
 
 type Goal = { id: string; name: string; target_amount: number; notes: string | null; created_at: string; deleted_at: string | null };
 type Entry = { id: string; goal_id: string; entry_type: "deposit" | "withdrawal"; amount: number; note: string | null; entry_date: string; created_at: string };
-const today = () => { const d = new তারিখ(); return new তারিখ(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0,10); };
+const today = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0,10); };
 const blankGoal = () => ({ name: "", target: "", notes: "" });
 
 export default function SavingsPage() {
@@ -131,7 +131,7 @@ export default function SavingsPage() {
   }
   async function moveGoalToTrash(){
     if(!deleteTarget || deletePhrase!=="DELETE") return;
-    const {error}=await getSupabase().from("savings_goals").update({deleted_at:new তারিখ().toISOString()}).eq("id",deleteTarget.id).eq("user_id",userId);
+    const {error}=await getSupabase().from("savings_goals").update({deleted_at:new Date().toISOString()}).eq("id",deleteTarget.id).eq("user_id",userId);
     if(error)setError(error.message);else{setDeleteTarget(null);setDeletePhrase("");await loadData();}
   }
   async function restoreGoal(id:string){
@@ -162,7 +162,7 @@ export default function SavingsPage() {
         </div>
         <div className="mt-4 grid grid-cols-2 gap-2">
           <button onClick={()=>summaries[0] ? openEntry(summaries[0],"deposit") : openNewGoal()} className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#52e0b5] px-3 text-xs font-extrabold text-[#06251c]"><ArrowDownLeft size={16}/> টাকা জমা দিন</button>
-          <button onClick={()=>document.getElementById("fable-auto-save")?.scrollIntoView({behavior:"smooth",block:"center"})} className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.06] px-3 text-xs font-bold text-slate-100"><সেটিংস2 size={16}/> Auto-সংরক্ষণ সেটিংস</button>
+          <button onClick={()=>document.getElementById("fable-auto-save")?.scrollIntoView({behavior:"smooth",block:"center"})} className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.06] px-3 text-xs font-bold text-slate-100"><Settings2 size={16}/> Auto-সংরক্ষণ সেটিংস</button>
         </div>
       </section>
 
@@ -176,7 +176,7 @@ export default function SavingsPage() {
           <div className="mt-2 flex items-center justify-between text-[11px]"><span className="font-semibold" style={{color:goalColors[index%4]}}>{Math.round(goal.percent)}% complete</span><span className="text-slate-400">{formatMoney(goal.remaining)} left</span></div>
           <div className="mt-4 flex items-center gap-1.5 text-[10px] text-slate-500"><CalendarDays size={13}/> Target date not set</div>
           <div className="mt-4 grid grid-cols-2 gap-2"><button onClick={() => openEntry(goal, "deposit")} className="flex min-h-10 items-center justify-center gap-1.5 rounded-xl bg-[#52e0b5] px-2 text-xs font-extrabold text-[#06251c]"><ArrowDownLeft size={15}/> Deposit</button><button onClick={() => openEntry(goal, "withdrawal")} disabled={goal.saved <= 0} className="flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.035] px-2 text-xs font-semibold text-slate-300 disabled:opacity-40"><ArrowUpRight size={15}/> Withdraw</button></div>
-          {goal.history.length > 0 && <div className="mt-4 border-t border-white/[0.08] pt-3"><p className="mb-2 text-[10px] font-bold tracking-wide text-slate-400">সাম্প্রতিক কার্যক্রম</p><div className="space-y-2">{goal.history.slice(0,3).map(entry => <div key={entry.id} className="flex items-center justify-between gap-3 text-[11px]"><span className="min-w-0 truncate text-slate-400">{entry.entry_type === "deposit" ? "Deposit" : "Withdrawal"} · {new তারিখ(entry.entry_date+"T00:00:00").toLocaleতারিখString("en-GB",{day:"numeric",month:"short"})}{entry.note ? " · "+entry.note : ""}</span><strong className={entry.entry_type === "deposit" ? "text-emerald-300" : "text-orange-300"}>{entry.entry_type === "deposit" ? "+" : "−"}{formatMoney(entry.amount)}</strong></div>)}</div></div>}
+          {goal.history.length > 0 && <div className="mt-4 border-t border-white/[0.08] pt-3"><p className="mb-2 text-[10px] font-bold tracking-wide text-slate-400">সাম্প্রতিক কার্যক্রম</p><div className="space-y-2">{goal.history.slice(0,3).map(entry => <div key={entry.id} className="flex items-center justify-between gap-3 text-[11px]"><span className="min-w-0 truncate text-slate-400">{entry.entry_type === "deposit" ? "Deposit" : "Withdrawal"} · {new Date(entry.entry_date+"T00:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"})}{entry.note ? " · "+entry.note : ""}</span><strong className={entry.entry_type === "deposit" ? "text-emerald-300" : "text-orange-300"}>{entry.entry_type === "deposit" ? "+" : "−"}{formatMoney(entry.amount)}</strong></div>)}</div></div>}
         </article>)}
       </section>}
 
