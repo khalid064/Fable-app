@@ -273,7 +273,7 @@ export default function Home() {
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
                 <div className="flex items-center gap-2 text-sm font-medium text-slate-300"><Wallet size={17} className="text-[#72edc5]"/> Balance overview</div>
-                <p className="mt-1 text-xs text-slate-400">Net recorded balance</p>
+                <p className="mt-1 text-xs text-slate-400">{balancePeriod === "all" ? "Net recorded balance" : "Net cash flow"}</p>
                 <div className="mt-3 flex flex-wrap items-center gap-3">
                   <strong className="break-all text-3xl font-semibold tracking-tight text-white sm:text-4xl">{ready ? (balanceVisible ? formatMoney(balanceSnapshot.net) : "••••••••") : "—"}</strong>
                   <button type="button" onClick={() => setBalanceVisible(!balanceVisible)} aria-label={balanceVisible ? "Hide balance" : "Show balance"} className="grid h-9 w-9 place-items-center rounded-full border border-white/15 bg-white/[0.06] text-slate-300 transition hover:bg-white/10">{balanceVisible ? <Eye size={17}/> : <EyeOff size={17}/>}</button>
