@@ -60,7 +60,168 @@ export default function Home() {
       if (event.key === "Escape") setSidebarOpen(false);
     };
     window.addEventListener("keydown", onKeyDown);
-    const localDateKey = (date: Date) => {
+    return () => {
+      html.style.overflow = previousHtmlOverflow;
+      body.style.overflow = previousBodyOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [sidebarOpen]);
+
+  useEffect(() => {
+    const supabase = getSupabase();
+    let active = true;
+    async function loadTransactions() {
+      const { data: auth, error: authError } = await supabase.auth.getUser();
+      if (authError || !auth.user) { router.replace("/login"); return; }
+      const metadata = auth.user.user_metadata ?? {};
+      setAccountUsername(String(metadata.username || metadata.full_name || auth.user.email?.split("@")[0] || "FABLE User"));
+      setAvatarUrl(String(metadata.avatar_url || metadata.picture || ""));
+      const { data: rows, error } = await supabase
+        .from("transactions")
+        .select("id,category_id,type,amount,description,transaction_date,deleted_at")
+        .is("deleted_at", null)
+        .order("transaction_date", { ascending: false });
+      if (error) {
+        console.error("FABLE transaction load failed:", error.message);
+        if (active) { setReady(true); setSavingsReady(true); }
+        return;
+      }
+      const [goalResult, entryResult] = await Promise.all([
+        supabase.from("savings_goals").select("id,name,target_amount").is("deleted_at", null).order("created_at", { ascending: false }),
+        supabase.from("savings_entries").select("id,goal_id,entry_type,amount,entry_date,note").order("entry_date", { ascending: false }).order("created_at", { ascending: false }),
+      ]);
+      if (!active) return;
+      if (goalResult.error || entryResult.error) {
+        console.error("FABLE savings summary load failed:", goalResult.error?.message, entryResult.error?.message);
+      } else {
+        const activeGoals = goalResult.data ?? [];
+        const activeGoalIds = new Set(activeGoals.map((goal: any) => goal.id));
+        setSavingsGoals(activeGoals.map((goal: any) => ({ ...goal, target_amount: Number(goal.target_amount) })));
+        setSavingsEntries((entryResult.data ?? []).filter((entry: any) => activeGoalIds.has(entry.goal_id)).map((entry: any) => ({ ...entry, amount: Number(entry.amount) })));
+      }
+      setSavingsReady(true);
+      const { data: categories } = await supabase.from("categories").select("id,name");
+      const categoryNames = new Map((categories ?? []).map((category: any) => [category.id, category.name]));
+      if (!active) return;
+      setTransactions((rows ?? []).map((row: any) => ({
+        id: row.id,
+        title: row.description || "Transaction",
+        amount: Number(row.amount),
+        kind: row.type,
+        category: categoryNames.get(row.category_id) ?? "Uncategorized",
+        date: row.transaction_date,
+        note: "",
+      })));
+      setReady(true);
+    }
+    loadTransactions().catch((error) => {
+      console.error("FABLE failed to load:", error);
+      if (active) setReady(true);
+    });
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!session) router.replace("/login");
+    });
+    return () => {
+      active = false;
+      listener.subscription.unsubscribe();
+    };
+  }, [router]);
+
+  const totals = useMemo(() => {
+    const income = transactions.filter((item) => item.kind === "income").reduce((sum, item) => sum + item.amount, 0);
+    const expense = transactions.filter((item) => item.kind === "expense").reduce((sum, item) => sum + item.amount, 0);
+    return { income, expense, balance: income - expense };
+  }, [transactions]);
+
+  const savingsSummary = useMemo(() => {
+    const goals = savingsGoals.map((goal) => {
+      const history = savingsEntries.filter((entry) => entry.goal_id === goal.id);
+      const saved = history.reduce((sum, entry) => sum + (entry.entry_type === "deposit" ? entry.amount : -entry.amount), 0);
+      return { ...goal, saved, percent: goal.target_amount > 0 ? Math.min(100, Math.max(0, saved / goal.target_amount * 100)) : 0 };
+    });
+    return {
+      goals,
+      totalSaved: goals.reduce((sum, goal) => sum + goal.saved, 0),
+      totalTarget: goals.reduce((sum, goal) => sum + goal.target_amount, 0),
+      recent: savingsEntries.slice(0, 3),
+    };
+  }, [savingsGoals, savingsEntries]);
+  const savingsGoalNames = useMemo(() => new Map(savingsGoals.map((goal) => [goal.id, goal.name])), [savingsGoals]);
+
+  const balanceSnapshot = useMemo(() => {
+    const today = new Date();
+    const month = monthKey(today);
+    const year = String(today.getFullYear());
+    const previousMonth = monthKey(new Date(today.getFullYear(), today.getMonth() - 1, 1));
+    const previousYear = String(today.getFullYear() - 1);
+    const inPeriod = (date: string) => balancePeriod === "all" ||
+      (balancePeriod === "month" ? date.slice(0, 7) === month : date.slice(0, 4) === year);
+    const current = transactions.filter((item) => inPeriod(item.date));
+    const income = current.filter((item) => item.kind === "income").reduce((sum, item) => sum + item.amount, 0);
+    const expense = current.filter((item) => item.kind === "expense").reduce((sum, item) => sum + item.amount, 0);
+    const previous = balancePeriod === "month"
+      ? transactions.filter((item) => item.date.slice(0, 7) === previousMonth)
+      : balancePeriod === "year"
+        ? transactions.filter((item) => item.date.slice(0, 4) === previousYear)
+        : [];
+    const previousNet = previous.reduce((sum, item) => sum + (item.kind === "income" ? item.amount : item.kind === "expense" ? -item.amount : 0), 0);
+    return {
+      income,
+      expense,
+      net: income - expense,
+      difference: income - expense - previousNet,
+      comparisonLabel: balancePeriod === "month" ? "vs previous month" : balancePeriod === "year" ? "vs previous year" : "All recorded time",
+      periodLabel: balancePeriod === "all" ? "All time" : balancePeriod === "month" ? "This month" : "This year",
+    };
+  }, [transactions, balancePeriod]);
+
+  const monthlyFlow = useMemo(() => {
+    const now = new Date();
+    return Array.from({ length: 7 }, (_, index) => {
+      const date = new Date(now.getFullYear(), now.getMonth() - 6 + index, 1);
+      const key = monthKey(date);
+      const monthItems = transactions.filter((item) => item.date.slice(0, 7) === key);
+      return {
+        month: date.toLocaleDateString("en", { month: "short" }),
+        income: monthItems.filter((item) => item.kind === "income").reduce((sum, item) => sum + item.amount, 0),
+        expense: monthItems.filter((item) => item.kind === "expense").reduce((sum, item) => sum + item.amount, 0),
+      };
+    });
+  }, [transactions]);
+
+  const recentTransactions = useMemo(
+    () => [...transactions].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5),
+    [transactions],
+  );
+  const maxFlow = Math.max(1, ...monthlyFlow.flatMap((item) => [item.income, item.expense]));
+  const now = new Date();
+  const currentMonth = monthKey(now);
+  const previousMonth = monthKey(new Date(now.getFullYear(), now.getMonth() - 1, 1));
+  const monthlyExpenseSummary = useMemo(() => {
+    const currentExpenses = transactions.filter((item) => item.kind === "expense" && item.date.slice(0, 7) === currentMonth);
+    const previousExpenses = transactions.filter((item) => item.kind === "expense" && item.date.slice(0, 7) === previousMonth);
+    const total = currentExpenses.reduce((sum, item) => sum + item.amount, 0);
+    const previousTotal = previousExpenses.reduce((sum, item) => sum + item.amount, 0);
+    const byCategory = new Map<string, number>();
+    currentExpenses.forEach((item) => byCategory.set(item.category, (byCategory.get(item.category) ?? 0) + item.amount));
+    return {
+      total,
+      previousTotal,
+      change: previousTotal > 0 ? ((total - previousTotal) / previousTotal) * 100 : null,
+      categories: [...byCategory.entries()].map(([name, amount]) => ({ name, amount })).sort((a, b) => b.amount - a.amount),
+      recent: [...currentExpenses].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3),
+    };
+  }, [transactions, currentMonth, previousMonth]);
+  const maxExpenseCategory = Math.max(1, ...monthlyExpenseSummary.categories.map((item) => item.amount));
+  const todayLabel = now.toLocaleDateString("en", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+
+  const stats = [
+    { label: "Total income", value: formatMoney(totals.income), icon: ArrowDownLeft, tone: "blue" },
+    { label: "Total expenses", value: formatMoney(totals.expense), icon: ArrowUpRight, tone: "orange" },
+    { label: "Total savings", value: formatMoney(savingsSummary.totalSaved), icon: PiggyBank, tone: "mint" },
+  ];
+
+  const localDateKey = (date: Date) => {
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, "0");
     const day = String(date.getDate()).padStart(2, "0");
