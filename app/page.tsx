@@ -11,7 +11,7 @@ import { useCurrency } from "@/lib/currency-context";
 import {
   ArrowDownLeft, ArrowUpRight, Bell, ChartNoAxesCombined, ChevronDown,
   CircleHelp, LayoutDashboard, Plus, ReceiptText, Search, Settings2,
-  ShieldCheck, Sparkles, Target, Wallet, PiggyBank, Menu, X, Trash2, LogOut, Eye, EyeOff, CalendarDays, ChevronRight,
+  ShieldCheck, Sparkles, Target, Wallet, PiggyBank, Menu, X, Trash2, LogOut, Eye, EyeOff,
 } from "lucide-react";
 
 type SavingsGoal = { id: string; name: string; target_amount: number };
@@ -100,8 +100,7 @@ export default function Home() {
   );
   const todayIncome = todayActivity.filter((item) => item.type === "income").reduce((sum, item) => sum + item.amount, 0);
   const todayExpense = todayActivity.filter((item) => item.type === "expense").reduce((sum, item) => sum + item.amount, 0);
-  const initials = accountUsername.trim().split(/\\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase() || "F";
-  const todayLabel = new Date().toLocaleDateString("en", { weekday: "long", month: "short", day: "numeric" });
+  const initials = accountUsername.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase() || "F";
 
   return (
     <main className="min-h-screen lg:flex lg:pl-24">
