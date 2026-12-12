@@ -831,3 +831,58 @@ body { line-height: 1.45; }
 .fable-balance-hero { font-size: clamp(28px, 8vw, 32px); font-weight: 700; line-height: 1.25; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .fable-safe-text { min-width: 0; overflow-wrap: anywhere; }
 .fable-safe-button { min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; line-height: 1.35; }
+
+
+/* Minimal luxury FABLE identity and splash loader */
+.fable-luxury-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: 28px 20px;
+  color: #102b2a;
+  background: radial-gradient(circle at 50% 42%, rgba(48, 202, 157, .12), transparent 19rem), #f7fbf9;
+  animation: fableLuxuryFade .35s ease-out both;
+}
+.fable-luxury-loader-content { display: flex; width: min(100%, 340px); flex-direction: column; align-items: center; }
+.fable-luxury-logo-ring {
+  position: relative;
+  display: grid;
+  width: 154px;
+  height: 154px;
+  place-items: center;
+  border-radius: 50%;
+  background: conic-gradient(from 20deg, rgba(18, 157, 119, .08), #2fc99a 72%, rgba(18, 157, 119, .08));
+  animation: fableLuxuryRing 2.8s linear infinite;
+}
+.fable-luxury-logo-ring::before {
+  position: absolute;
+  inset: 7px;
+  content: "";
+  border-radius: inherit;
+  background: #f7fbf9;
+}
+.fable-luxury-logo-ring svg { position: relative; z-index: 1; filter: drop-shadow(0 7px 12px rgba(5, 95, 91, .12)); }
+.fable-luxury-wordmark { margin-top: 24px; color: #102f32; font-size: 32px; font-weight: 800; letter-spacing: .13em; line-height: 1; }
+.fable-luxury-tagline { margin-top: 9px; color: #718783; font-size: 10px; font-weight: 600; letter-spacing: .2em; }
+.fable-luxury-loading-row { display: flex; align-items: center; gap: 10px; margin-top: 42px; color: #55716b; font-size: 13px; font-weight: 500; }
+.fable-luxury-spinner { width: 15px; height: 15px; border: 2px solid rgba(13, 148, 108, .18); border-top-color: #07966d; border-radius: 50%; animation: fableLuxurySpin .8s linear infinite; }
+.fable-luxury-track { width: 164px; height: 3px; margin-top: 17px; overflow: hidden; border-radius: 99px; background: rgba(13, 148, 108, .12); }
+.fable-luxury-track span { display: block; width: 38%; height: 100%; border-radius: inherit; background: #0c9b70; animation: fableLuxuryProgress 1.8s ease-in-out infinite; }
+.fable-luxury-footer { position: absolute; bottom: max(25px, env(safe-area-inset-bottom)); color: #9aaca7; font-size: 9px; font-weight: 600; letter-spacing: .2em; }
+.fable-auth-mark { display: grid; place-items: center; }
+@keyframes fableLuxuryFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fableLuxuryRing { to { transform: rotate(360deg); } }
+@keyframes fableLuxurySpin { to { transform: rotate(360deg); } }
+@keyframes fableLuxuryProgress { 0% { transform: translateX(-110%); } 100% { transform: translateX(370%); } }
+html[data-theme="dark"] .fable-luxury-loader { color: #e7f4ef; background: radial-gradient(circle at 50% 42%, rgba(48, 202, 157, .13), transparent 19rem), #090e1b; }
+html[data-theme="dark"] .fable-luxury-logo-ring::before { background: #090e1b; }
+html[data-theme="dark"] .fable-luxury-wordmark { color: #ecfaf5; }
+html[data-theme="dark"] .fable-luxury-tagline { color: #91aaa2; }
+html[data-theme="dark"] .fable-luxury-loading-row { color: #b5c9c2; }
+html[data-theme="dark"] .fable-luxury-footer { color: #647a74; }
+@media (prefers-reduced-motion: reduce) {
+  .fable-luxury-loader, .fable-luxury-logo-ring, .fable-luxury-spinner, .fable-luxury-track span { animation: none !important; }
+}
