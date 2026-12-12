@@ -412,3 +412,49 @@ html[data-theme="light"] .finora-loading-screen { color: #172033; }
   html { scroll-behavior: auto; }
   .fable-more-sheet { animation: none; }
 }
+
+
+/* FABLE Home — adaptive mobile banking dashboard */
+.fable-home {
+  --fable-home-bg: #f4f7fb;
+  --fable-home-surface: #ffffff;
+  --fable-home-text: #172033;
+  --fable-home-muted: #718096;
+  --fable-home-line: rgba(51,65,85,.11);
+  --fable-home-soft: #f1f5f9;
+  color: var(--fable-home-text);
+}
+html[data-theme="dark"] .fable-home {
+  --fable-home-bg: #0a1220;
+  --fable-home-surface: #111d30;
+  --fable-home-text: #f3f7ff;
+  --fable-home-muted: #93a2ba;
+  --fable-home-line: rgba(148,163,184,.13);
+  --fable-home-soft: rgba(255,255,255,.045);
+}
+.fable-primary { color: var(--fable-home-text); }
+.fable-muted { color: var(--fable-home-muted); }
+.fable-panel { border: 1px solid var(--fable-home-line); background: var(--fable-home-surface); box-shadow: 0 8px 26px rgba(15,23,42,.045); }
+html[data-theme="dark"] .fable-panel { box-shadow: 0 12px 30px rgba(0,0,0,.14); }
+.fable-avatar { background: linear-gradient(145deg,#b8f5df,#65d8b3); color: #075c47; box-shadow: 0 3px 12px rgba(34,201,154,.18); }
+.fable-icon-button { border: 1px solid var(--fable-home-line); background: var(--fable-home-surface); color: var(--fable-home-text); box-shadow: 0 3px 12px rgba(15,23,42,.04); }
+.fable-search-input { color: var(--fable-home-text); }
+.fable-search-input::placeholder { color: var(--fable-home-muted); }
+.fable-quick-add { background: #1fbd91; color: #06291f; }
+.fable-balance-card { color: #f8fffd; background: linear-gradient(135deg,#087c68 0%,#075c61 48%,#172f52 100%); box-shadow: 0 16px 38px rgba(4,70,65,.2); }
+html[data-theme="dark"] .fable-balance-card { background: linear-gradient(135deg,#0d655b 0%,#104b58 48%,#172746 100%); box-shadow: 0 18px 42px rgba(0,0,0,.28); }
+.fable-card-orb { position:absolute; border-radius:999px; pointer-events:none; background:rgba(255,255,255,.075); filter:blur(1px); }
+.fable-card-orb-one { width:190px;height:190px;right:-65px;top:-105px; }
+.fable-card-orb-two { width:125px;height:125px;right:75px;bottom:-100px;background:rgba(255,255,255,.045); }
+.fable-count-chip { color:#07815f; background:rgba(34,201,154,.12); }
+html[data-theme="dark"] .fable-count-chip { color:#72edc5; }
+.fable-soft-tile { background:var(--fable-home-soft); }
+.fable-divide > :not([hidden]) ~ :not([hidden]) { border-color:var(--fable-home-line); }
+.fable-link { color:#07815f; }
+html[data-theme="dark"] .fable-link { color:#72edc5; }
+.fable-empty-icon { color:var(--fable-home-muted); background:var(--fable-home-soft); }
+.fable-progress-track { background:var(--fable-home-soft); }
+@media (max-width: 639px) {
+  .fable-home { padding-top: max(16px, env(safe-area-inset-top)); }
+  .fable-balance-card { border-radius:24px; }
+}
