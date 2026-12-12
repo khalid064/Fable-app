@@ -127,10 +127,10 @@ export default function SettingsPage() {
       .is("deleted_at", null).order("transaction_date", { ascending: false });
     if (exportError) { setError("Could not export transactions: " + exportError.message); return; }
     const rows = [["Date", "Type", "Amount (BDT)", "Description"], ...(data || []).map((r: any) => [
-      r.transaction_date || "", r.type || "", String(r.amount ?? ""), String(r.description || "").replace(/[
-]+/g, " "),
+      r.transaction_date || "", r.type || "", String(r.amount ?? ""),
+      String(r.description || "").replaceAll(String.fromCharCode(13), " ").replaceAll(String.fromCharCode(10), " "),
     ])];
-    const csv = rows.map(row => row.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(",")).join("\r\n");
+    const csv = rows.map(row => row.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(",")).join("\\r\\n");
     const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob); const a = document.createElement("a");
     a.href = url; a.download = "fable-financial-data.csv"; a.click(); URL.revokeObjectURL(url);
