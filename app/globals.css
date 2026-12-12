@@ -1005,3 +1005,27 @@ html[data-theme="light"] .fable-analytics .fable-analytics-card [class*="text-sl
   }
   html[data-theme="dark"] .fable-mobile-nav-item.fable-quick-add { color: #8af0d0; }
 }
+
+
+/* Budget Planner: readable surfaces in light theme; keep the teal-navy summary card dark. */
+:root[data-theme="light"] .budget-planner-page .finora-card {
+  color: #172033;
+  border-color: #e2e8f0;
+  background: linear-gradient(145deg, #ffffff, #f8fafc);
+  box-shadow: 0 12px 32px rgba(15, 23, 42, .07);
+}
+:root[data-theme="light"] .budget-planner-page .finora-card .text-slate-400,
+:root[data-theme="light"] .budget-planner-page .finora-card .text-slate-500 { color: #64748b; }
+:root[data-theme="light"] .budget-planner-page .finora-card .text-slate-300 { color: #475569; }
+:root[data-theme="light"] .budget-planner-page .finora-card .border-white\/10,
+:root[data-theme="light"] .budget-planner-page .finora-card .border-white\/\[0\.07\] { border-color: #e2e8f0; }
+:root[data-theme="light"] .budget-planner-page .finora-card .bg-white\/\[0\.04\],
+:root[data-theme="light"] .budget-planner-page .finora-card .bg-white\/\[0\.07\] { background-color: #f1f5f9; }
+:root[data-theme="light"] .budget-planner-page .finora-card .bg-white\/10 { background-color: #e2e8f0; }
+:root[data-theme="light"] .budget-planner-page .finora-card input,
+:root[data-theme="light"] .budget-planner-page .finora-card select {
+  color: #172033;
+  border-color: #cbd5e1;
+  background-color: #f8fafc;
+}
+:root[data-theme="light"] .budget-planner-page .finora-card input::placeholder { color: #94a3b8; }
