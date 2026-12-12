@@ -61,10 +61,10 @@ export default function SavingsPage() {
 
   const summaries = useMemo(() => goals.map(goal => {
     const related = entries.filter(entry => entry.goal_id === goal.id);
-    const জমা হয়েছে = related.reduce((sum, entry) => sum + (entry.entry_type === "deposit" ? entry.amount : -entry.amount), 0);
-    return { ...goal, জমা হয়েছে, remaining: Math.max(0, goal.target_amount - জমা হয়েছে), percent: Math.min(100, Math.max(0, জমা হয়েছে / goal.target_amount * 100)), history: related };
+    const saved = related.reduce((sum, entry) => sum + (entry.entry_type === "deposit" ? entry.amount : -entry.amount), 0);
+    return { ...goal, saved, remaining: Math.max(0, goal.target_amount - saved), percent: Math.min(100, Math.max(0, saved / goal.target_amount * 100)), history: related };
   }), [goals, entries]);
-  const totalSavings = summaries.reduce((sum, goal) => sum + goal.জমা হয়েছে, 0);
+  const totalSavings = summaries.reduce((sum, goal) => sum + goal.saved, 0);
   const totalTarget = goals.reduce((sum, goal) => sum + goal.target_amount, 0);
   const monthKey = today().slice(0,7);
   const monthlyGrowth = entries.filter(entry => entry.entry_date.startsWith(monthKey)).reduce((sum, entry) => sum + (entry.entry_type === "deposit" ? entry.amount : -entry.amount), 0);
@@ -111,8 +111,8 @@ export default function SavingsPage() {
     const amount = toBase(enteredAmount);
     if (!entryGoal || !Number.isFinite(enteredAmount) || enteredAmount <= 0 || !Number.isFinite(amount) || amount <= 0 || !userId) return;
     const summary = summaries.find(g => g.id === entryGoal.id);
-    if (entryলিখুন === "withdrawal" && amount > (summary?.জমা হয়েছে ?? 0)) {
-      setError("You cannot withdraw more than the amount currently জমা হয়েছে in this goal."); return;
+    if (entryলিখুন === "withdrawal" && amount > (summary?.saved ?? 0)) {
+      setError("You cannot withdraw more than the amount এই Goal-এ বর্তমানে জমা থাকা অর্থের."); return;
     }
     try {
       const { error } = await getSupabase().from("savings_entries").insert({
