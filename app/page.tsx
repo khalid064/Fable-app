@@ -11,7 +11,7 @@ import { useCurrency } from "@/lib/currency-context";
 import {
   ArrowDownLeft, ArrowUpRight, Bell, ChartNoAxesCombined, ChevronDown,
   CircleHelp, LayoutDashboard, Plus, ReceiptText, Search, Settings2,
-  ShieldCheck, Sparkles, Target, Wallet, PiggyBank, Menu, X, Trash2, LogOut,
+  ShieldCheck, Sparkles, Target, Wallet, PiggyBank, Menu, X, Trash2, LogOut, Eye, EyeOff,
 } from "lucide-react";
 
 type SavingsGoal = { id: string; name: string; target_amount: number };
@@ -41,6 +41,8 @@ export default function Home() {
   const [ready, setReady] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [accountUsername, setAccountUsername] = useState("Your username");
+  const [balanceVisible, setBalanceVisible] = useState(true);
+  const [balancePeriod, setBalancePeriod] = useState<"all" | "month" | "year">("all");
 
   useEffect(() => {
     if (!sidebarOpen) return;
@@ -141,6 +143,33 @@ export default function Home() {
   }, [savingsGoals, savingsEntries]);
   const savingsGoalNames = useMemo(() => new Map(savingsGoals.map((goal) => [goal.id, goal.name])), [savingsGoals]);
 
+  const balanceSnapshot = useMemo(() => {
+    const today = new Date();
+    const month = monthKey(today);
+    const year = String(today.getFullYear());
+    const previousMonth = monthKey(new Date(today.getFullYear(), today.getMonth() - 1, 1));
+    const previousYear = String(today.getFullYear() - 1);
+    const inPeriod = (date: string) => balancePeriod === "all" ||
+      (balancePeriod === "month" ? date.slice(0, 7) === month : date.slice(0, 4) === year);
+    const current = transactions.filter((item) => inPeriod(item.date));
+    const income = current.filter((item) => item.kind === "income").reduce((sum, item) => sum + item.amount, 0);
+    const expense = current.filter((item) => item.kind === "expense").reduce((sum, item) => sum + item.amount, 0);
+    const previous = balancePeriod === "month"
+      ? transactions.filter((item) => item.date.slice(0, 7) === previousMonth)
+      : balancePeriod === "year"
+        ? transactions.filter((item) => item.date.slice(0, 4) === previousYear)
+        : [];
+    const previousNet = previous.reduce((sum, item) => sum + (item.kind === "income" ? item.amount : item.kind === "expense" ? -item.amount : 0), 0);
+    return {
+      income,
+      expense,
+      net: income - expense,
+      difference: income - expense - previousNet,
+      comparisonLabel: balancePeriod === "month" ? "vs previous month" : balancePeriod === "year" ? "vs previous year" : "All recorded time",
+      periodLabel: balancePeriod === "all" ? "All time" : balancePeriod === "month" ? "This month" : "This year",
+    };
+  }, [transactions, balancePeriod]);
+
   const monthlyFlow = useMemo(() => {
     const now = new Date();
     return Array.from({ length: 7 }, (_, index) => {
@@ -182,10 +211,9 @@ export default function Home() {
   const todayLabel = now.toLocaleDateString("en", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
 
   const stats = [
-    { label: "Total balance", value: formatMoney(totals.balance), icon: Wallet, tone: "mint" },
     { label: "Total income", value: formatMoney(totals.income), icon: ArrowDownLeft, tone: "blue" },
     { label: "Total expenses", value: formatMoney(totals.expense), icon: ArrowUpRight, tone: "orange" },
-    { label: "Net cash flow", value: formatMoney(totals.balance), icon: Target, tone: "purple" },
+    { label: "Total savings", value: formatMoney(savingsSummary.totalSaved), icon: PiggyBank, tone: "mint" },
   ];
 
   return (
@@ -239,12 +267,37 @@ export default function Home() {
           <div className="flex flex-wrap gap-2"><Link href="/budgets" className="flex items-center gap-2 rounded-xl border border-white/10 px-3 py-2.5 text-sm font-semibold text-[#72edc5]"><ChartNoAxesCombined size={16} /> Budgets</Link><Link href="/transactions" className="flex items-center gap-2 rounded-xl bg-[#52e0b5] px-4 py-2.5 text-sm font-bold text-[#07151a] shadow-lg shadow-[#52e0b5]/10"><Plus size={17} /> Add transaction</Link></div>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-4">
+        <section className="relative mb-5 overflow-hidden rounded-3xl border border-[#52e0b5]/15 bg-gradient-to-br from-[#123b45] via-[#102a3a] to-[#111a30] p-5 shadow-xl shadow-black/10 sm:p-7">
+          <div className="pointer-events-none absolute -right-12 -top-20 h-56 w-56 rounded-full bg-[#52e0b5]/10 blur-3xl"/>
+          <div className="relative">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <div className="flex items-center gap-2 text-sm font-medium text-slate-300"><Wallet size={17} className="text-[#72edc5]"/> Balance overview</div>
+                <p className="mt-1 text-xs text-slate-400">Net recorded balance</p>
+                <div className="mt-3 flex flex-wrap items-center gap-3">
+                  <strong className="break-all text-3xl font-semibold tracking-tight text-white sm:text-4xl">{ready ? (balanceVisible ? formatMoney(balanceSnapshot.net) : "••••••••") : "—"}</strong>
+                  <button type="button" onClick={() => setBalanceVisible(!balanceVisible)} aria-label={balanceVisible ? "Hide balance" : "Show balance"} className="grid h-9 w-9 place-items-center rounded-full border border-white/15 bg-white/[0.06] text-slate-300 transition hover:bg-white/10">{balanceVisible ? <Eye size={17}/> : <EyeOff size={17}/>}</button>
+                </div>
+                <p className="mt-2 text-[11px] text-slate-400">Income minus expenses from transactions saved in FABLE. This is not a live bank-account balance.</p>
+              </div>
+              <div className="flex rounded-xl border border-white/10 bg-black/10 p-1">
+                {(["all","month","year"] as const).map((period) => <button key={period} type="button" onClick={() => setBalancePeriod(period)} className={`rounded-lg px-3 py-2 text-xs font-medium transition ${balancePeriod === period ? "bg-[#52e0b5] text-[#07151a]" : "text-slate-300 hover:bg-white/10"}`}>{period === "all" ? "All time" : period === "month" ? "Month" : "Year"}</button>)}
+              </div>
+            </div>
+            <div className="mt-6 grid gap-3 border-t border-white/10 pt-5 sm:grid-cols-3">
+              <div><p className="text-xs text-slate-400">Income · {balanceSnapshot.periodLabel}</p><p className="mt-1 text-lg font-semibold text-[#72edc5]">{ready ? (balanceVisible ? formatMoney(balanceSnapshot.income) : "••••••") : "—"}</p></div>
+              <div><p className="text-xs text-slate-400">Expenses · {balanceSnapshot.periodLabel}</p><p className="mt-1 text-lg font-semibold text-white">{ready ? (balanceVisible ? formatMoney(balanceSnapshot.expense) : "••••••") : "—"}</p></div>
+              <div><p className="text-xs text-slate-400">Net change · {balanceSnapshot.comparisonLabel}</p><p className={`mt-1 text-lg font-semibold ${balanceSnapshot.difference >= 0 ? "text-[#72edc5]" : "text-orange-200"}`}>{ready ? (balancePeriod === "all" ? "—" : `${balanceSnapshot.difference >= 0 ? "+" : "−"}${balanceVisible ? formatMoney(Math.abs(balanceSnapshot.difference)) : "••••••"}`) : "—"}</p></div>
+            </div>
+          </div>
+        </section>
+
+        <div className="mb-6 grid gap-4 sm:grid-cols-3">
           {stats.map(({ label, value, icon: Icon, tone }) => (
             <div key={label} className="finora-card rounded-2xl p-5">
-              <div className="flex items-center justify-between"><span className="text-sm text-slate-400">{label}</span><span className={`grid h-9 w-9 place-items-center rounded-xl ${tone === "mint" ? "bg-[#52e0b5]/10 text-[#52e0b5]" : tone === "blue" ? "bg-blue-400/10 text-blue-300" : tone === "orange" ? "bg-orange-400/10 text-orange-300" : "bg-purple-400/10 text-purple-300"}`}><Icon size={18} /></span></div>
-              <div className="mt-4"><strong className="text-2xl font-semibold tracking-tight">{ready ? value : "—"}</strong></div>
-              <p className="mt-2 text-[11px] text-slate-500">Calculated from all saved entries</p>
+              <div className="flex items-center justify-between"><span className="text-sm text-slate-400">{label}</span><span className={`grid h-9 w-9 place-items-center rounded-xl ${tone === "mint" ? "bg-[#52e0b5]/10 text-[#52e0b5]" : tone === "blue" ? "bg-blue-400/10 text-blue-300" : "bg-orange-400/10 text-orange-300"}`}><Icon size={18} /></span></div>
+              <div className="mt-4"><strong className="text-2xl font-semibold tracking-tight">{ready ? (balanceVisible ? value : "••••••") : "—"}</strong></div>
+              <p className="mt-2 text-[11px] text-slate-500">Calculated from your saved records</p>
             </div>
           ))}
         </div>
