@@ -172,7 +172,7 @@ export default function Home() {
           </div>
           <div className="mb-3 px-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500">ওয়ার্কস্পেস</div>
           <nav className="space-y-1">
-            <Link onClick={()=>setSidebarOpen(false)} href="/demo" className="flex items-center gap-3 rounded-xl bg-[#52e0b5]/10 px-3 py-3 text-sm font-semibold text-[#72edc5]"><LayoutDashboard size={18}/> সারসংক্ষেপ</Link>
+            <Link onClick={()=>setSidebarOpen(false)} href="/demo" className="flex items-center gap-3 rounded-xl bg-[#52e0b5]/10 px-3 py-3 text-sm font-semibold text-[#72edc5]"><LayoutDashboard size={18}/> Dashboard</Link>
             <Link onClick={()=>setSidebarOpen(false)} href="/demo/transactions" className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-300 hover:bg-white/[0.05]"><ReceiptText size={18}/> Transactions</Link>
             <Link onClick={()=>setSidebarOpen(false)} href="/demo/budgets" className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-300 hover:bg-white/[0.05]"><ChartNoAxesCombined size={18}/> Budget পরিকল্পনা</Link>
             <Link onClick={()=>setSidebarOpen(false)} href="/demo/savings" className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-300 hover:bg-white/[0.05]"><Target size={18}/> Savings Goals</Link>
@@ -195,7 +195,7 @@ export default function Home() {
       <section className="min-w-0 flex-1 px-4 py-5 sm:px-7 lg:px-10 lg:py-8">
         <header className="mb-9 flex items-center justify-between gap-4">
           <button type="button" onClick={()=>setSidebarOpen(true)} aria-label="Open FABLE navigation" aria-expanded={sidebarOpen} className="flex items-center gap-3 rounded-xl px-1 py-1 text-left hover:opacity-90"><span className="grid h-10 w-10 place-items-center rounded-xl bg-[#52e0b5] text-[#07151a] shadow-lg shadow-[#52e0b5]/10"><Wallet size={21}/></span><span><span className="block font-bold tracking-[0.16em]">FABLE</span><span className="block text-[9px] tracking-[0.2em] text-slate-500">MENU</span></span><Menu size={17} className="ml-1 text-slate-400"/></button>
-          <div className="hidden sm:block"><p className="text-sm text-slate-400">{todayLabel}</p><h1 className="mt-1 text-2xl font-semibold tracking-tight">আর্থিক সারসংক্ষেপ</h1></div>
+          <div className="hidden sm:block"><p className="text-sm text-slate-400">{todayLabel}</p><h1 className="mt-1 text-2xl font-semibold tracking-tight">আর্থিক Dashboard</h1></div>
           <div className="ml-auto flex items-center gap-2 sm:gap-3">
             <button aria-label="Search" className="grid h-10 w-10 place-items-center rounded-xl border border-white/10 text-slate-300"><Search size={18} /></button>
             <button aria-label="Notifications" className="relative grid h-10 w-10 place-items-center rounded-xl border border-white/10 text-slate-300"><Bell size={18} /></button>
@@ -203,7 +203,7 @@ export default function Home() {
           </div>
         </header>
 
-        <div className="mb-7 sm:hidden"><p className="text-xs text-slate-400">{todayLabel}</p><h1 className="mt-1 text-2xl font-semibold">আর্থিক সারসংক্ষেপ</h1></div>
+        <div className="mb-7 sm:hidden"><p className="text-xs text-slate-400">{todayLabel}</p><h1 className="mt-1 text-2xl font-semibold">আর্থিক Dashboard</h1></div>
 
         <div className="mb-5 rounded-2xl border border-amber-300/20 bg-amber-300/[.06] p-4 text-sm text-amber-100"><div className="font-semibold">ডেমো মোড · নমুনা ওয়ার্কস্পেস</div><p className="mt-1 text-xs text-amber-100/70">Explore the FABLE dashboard with sample data. Nothing here is saved to your real account.</p></div>
         <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
@@ -233,7 +233,7 @@ export default function Home() {
                 ))}
               </div>
             )}
-            <div className="mt-5 flex gap-5 border-t border-white/[0.07] pt-4 text-xs text-slate-400"><span><i className="mr-2 inline-block h-2 w-2 rounded-full bg-[#52e0b5]" />আয়</span><span><i className="mr-2 inline-block h-2 w-2 rounded-full bg-[#6c8cff]" />Expenses</span></div>
+            <div className="mt-5 flex gap-5 border-t border-white/[0.07] pt-4 text-xs text-slate-400"><span><i className="mr-2 inline-block h-2 w-2 rounded-full bg-[#52e0b5]" />Income</span><span><i className="mr-2 inline-block h-2 w-2 rounded-full bg-[#6c8cff]" />Expenses</span></div>
           </div>
 
           <div className="finora-card rounded-2xl p-5 sm:p-6">
