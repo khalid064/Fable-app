@@ -1,6 +1,6 @@
 "use client";
 
-import AppNavigation from "../components/app-navigation";
+import AppNavigation from "../../components/app-navigation";
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
