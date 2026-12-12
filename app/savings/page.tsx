@@ -3,10 +3,9 @@
 import AppNavigation from "../components/app-navigation";
 import SavingsJarIcon from "../components/savings-jar-icon";
 
-import Link from "next/link";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowDownLeft, ArrowLeft, ArrowUpRight, CirclePlus, Pencil, Trash2, Wallet, Target, X, LogOut, TrendingUp, CalendarDays, Sparkles, Settings2 } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, CirclePlus, Pencil, Trash2, Wallet, Target, X, LogOut, TrendingUp, CalendarDays, Sparkles, Settings2 } from "lucide-react";
 import { getSupabase } from "@/lib/supabase";
 import PageLoader from "../components/page-loader";
 import { useCurrency } from "@/lib/currency-context";
@@ -146,7 +145,6 @@ export default function SavingsPage() {
       <AppNavigation />{!ready && <PageLoader />}<div className="mx-auto max-w-6xl">
       <header className="mb-6 flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
-          <Link href="/" aria-label="Back" title="Back" className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-emerald-400/40 dark:hover:bg-emerald-400/10 dark:hover:text-emerald-300"><ArrowLeft size={18}/></Link>
           <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#52e0b5]/15 text-[#20b98b]"><SavingsJarIcon size={23}/></div><div className="min-w-0"><h1 className="truncate text-xl font-bold tracking-tight sm:text-2xl">Savings ও লক্ষ্য</h1><p className="mt-0.5 text-[11px] font-semibold tracking-[.16em] text-[#72edc5]">FABLE SMART MONEY MANAGER</p></div>
         </div>
         <button onClick={openNewGoal} className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#22c99a] to-[#0faeaa] px-3 text-xs font-extrabold text-[#06251c] shadow-lg shadow-emerald-500/15 sm:px-4 sm:text-sm"><CirclePlus size={17}/> Create Goal</button>
