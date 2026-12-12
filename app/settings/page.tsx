@@ -153,7 +153,7 @@ export default function SettingsPage() {
   const memberSince = createdAt ? new Date(createdAt).toLocaleDateString("en-US", { month: "short", year: "numeric" }) : "—";
   const themeLabel = theme === "system" ? "Light Mode (Auto)" : theme === "light" ? "Light Mode" : "Dark Mode";
 
-  return <main className="min-h-screen bg-[#f6f7f8] px-3 pb-28 pt-4 text-slate-800 sm:px-6 sm:pt-7 lg:pl-24">
+  return <main className="fable-settings-page min-h-screen bg-[#f6f7f8] px-3 pb-28 pt-4 text-slate-800 sm:px-6 sm:pt-7 lg:pl-24">
     <AppNavigation/>
     {!ready && <PageLoader/>}
     <div className="mx-auto max-w-2xl">
