@@ -15,7 +15,7 @@ export default function DemoAnalyticsPage(){
         <LockKeyhole className="mx-auto text-[#52e0b5]" size={22}/>
         <p className="mt-3 text-sm font-semibold">ব্যক্তিগত Analytics দেখতে অ্যাকাউন্ট তৈরি করুন</p>
         <p className="mt-2 text-xs leading-5 text-slate-500">Sign in to explore spending trends, category breakdowns, budgets, income and your recorded net balance. FABLE uses your own saved records rather than example figures.</p>
-        <Link href="/login" className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#52e0b5] px-4 py-3 text-sm font-bold text-[#07151a]"><ArrowLeft size={15}/> Sign In / Create Account</Link>
+        <Link href="/login" aria-label="Back" title="Back" className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-emerald-400/40 dark:hover:bg-emerald-400/10 dark:hover:text-emerald-300"><ArrowLeft size={18}/></Link>
       </div>
     </section>
   </main>;
