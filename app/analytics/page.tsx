@@ -20,8 +20,8 @@ import { useCurrency } from "@/lib/currency-context";
 type Transaction = { id:string; category_id:string|null; type:"income"|"expense"|"transfer"; amount:number; transaction_date:string };
 type বিভাগ = { id:string; name:string; type:string };
 type Budget = { id:string; category_id:string|null; amount:number; budget_month:string };
-type Tab = "Overview"|"ব্যয়s"|"আয়"|"Net Worth";
-const monthKey=(d:তারিখ)=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`;
+type Tab = "Overview"|"ব্যয়"|"আয়"|"Net Worth";
+const monthKey=(d:Date)=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`;
 const monthStart=(m:string)=>m+"-01";
 const COLORS=["#52e0b5","#7796ff","#f5b85b","#b28aff","#f08e9a","#5bb9d8","#9ca3af"];
 
@@ -31,7 +31,7 @@ export default function বিশ্লেষণPage(){
   const [transactions,setলেনদেন]=useState<Transaction[]>([]);
   const [categories,setCategories]=useState<বিভাগ[]>([]);
   const [budgets,setBudgets]=useState<Budget[]>([]);
-  const [month,setMonth]=useState(monthKey(new তারিখ()));
+  const [month,setMonth]=useState(monthKey(new Date()));
   const [tab,setTab]=useState<Tab>("Overview");
   const [ready,setReady]=useState(false);
   const [error,setError]=useState("");
@@ -64,11 +64,11 @@ export default function বিশ্লেষণPage(){
     return ()=>{active=false;listener.subscription.unsubscribe();};
   },[month,router]);
 
-  const selectedতারিখ=new তারিখ(Number(month.slice(0,4)),Number(month.slice(5,7))-1,1);
-  const monthLabel=selectedতারিখ.toLocaleতারিখString("en",{month:"long",year:"numeric"});
-  const nextMonth=monthKey(new তারিখ(selectedতারিখ.getFullYear(),selectedতারিখ.getMonth()+1,1));
+  const selectedতারিখ=new Date(Number(month.slice(0,4)),Number(month.slice(5,7))-1,1);
+  const monthLabel=selectedতারিখ.toLocaleDateString("en",{month:"long",year:"numeric"});
+  const nextMonth=monthKey(new Date(selectedতারিখ.getFullYear(),selectedতারিখ.getMonth()+1,1));
   const monthEnd=monthStart(nextMonth);
-  const previousMonth=monthKey(new তারিখ(selectedতারিখ.getFullYear(),selectedতারিখ.getMonth()-1,1));
+  const previousMonth=monthKey(new Date(selectedতারিখ.getFullYear(),selectedতারিখ.getMonth()-1,1));
   const previousEnd=monthStart(month);
   const currentItems=useMemo(()=>transactions.filter(t=>t.transaction_date>=monthStart(month)&&t.transaction_date<monthEnd),[transactions,month,monthEnd]);
   const previousItems=useMemo(()=>transactions.filter(t=>t.transaction_date>=monthStart(previousMonth)&&t.transaction_date<previousEnd),[transactions,previousMonth,month,previousEnd]);
@@ -77,9 +77,9 @@ export default function বিশ্লেষণPage(){
   const totalSpent=monthব্যয়s.reduce((s,t)=>s+t.amount,0);
   const previousSpent=previousItems.filter(t=>t.type==="expense").reduce((s,t)=>s+t.amount,0);
   const change=previousSpent>0?((totalSpent-previousSpent)/previousSpent)*100:null;
-  const daysInMonth=new তারিখ(selectedতারিখ.getFullYear(),selectedতারিখ.getMonth()+1,0).getতারিখ();
-  const now=new তারিখ();
-  const elapsedDays=month===monthKey(now)?now.getতারিখ():daysInMonth;
+  const daysInMonth=new Date(selectedতারিখ.getFullYear(),selectedতারিখ.getMonth()+1,0).getDate();
+  const now=new Date();
+  const elapsedDays=month===monthKey(now)?now.getDate():daysInMonth;
   const dailyAverage=elapsedDays?totalSpent/elapsedDays:0;
   const highestDay=useMemo(()=>{
     const byDay=new Map<string,number>();
@@ -115,7 +115,7 @@ export default function বিশ্লেষণPage(){
     if(!list.length)list.push("Add a few transactions to unlock personalized spending insights.");
     return list.slice(0,3);
   },[highestবিভাগ,change,totalBudget,budgetPercent,formatMoney]);
-  const formatDay=(day:string)=>new তারিখ(day+"T00:00:00").toLocaleতারিখString("en",{month:"short",day:"2-digit"});
+  const formatDay=(day:string)=>new Date(day+"T00:00:00").toLocaleDateString("en",{month:"short",day:"2-digit"});
 
   function exportCsv(){
     const rows=[["তারিখ","লিখুন","বিভাগ","পরিমাণ"],...currentItems.map(t=>[t.transaction_date,t.type,categories.find(c=>c.id===t.category_id)?.name??"Uncategorized",String(t.amount)])];
@@ -142,10 +142,10 @@ export default function বিশ্লেষণPage(){
       </header>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2 text-sm font-semibold"><CalendarDays size={16} className="text-[#52e0b5]"/>{monthLabel}</div>
-        <input aria-label="Select analytics month" type="month" value={month} max={monthKey(new তারিখ())} onChange={e=>setMonth(e.target.value)} className="fable-analytics-input rounded-xl px-3 py-2 text-sm"/>
+        <input aria-label="Select analytics month" type="month" value={month} max={monthKey(new Date())} onChange={e=>setMonth(e.target.value)} className="fable-analytics-input rounded-xl px-3 py-2 text-sm"/>
       </div>
       <div className="mb-6 grid grid-cols-4 gap-1 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-1">
-        {(["Overview","ব্যয়s","আয়","Net Worth"] as Tab[]).map(name=><button key={name} onClick={()=>setTab(name)} aria-selected={tab===name} className="fable-analytics-tab min-w-0 rounded-xl border border-transparent px-1 py-2.5 text-[10px] font-semibold transition sm:text-xs">{name}</button>)}
+        {(["Overview","ব্যয়","আয়","Net Worth"] as Tab[]).map(name=><button key={name} onClick={()=>setTab(name)} aria-selected={tab===name} className="fable-analytics-tab min-w-0 rounded-xl border border-transparent px-1 py-2.5 text-[10px] font-semibold transition sm:text-xs">{name}</button>)}
       </div>
       {error&&<div className="mb-5 rounded-xl border border-red-400/20 bg-red-400/10 p-3 text-sm text-red-500">{error}</div>}
       {notice&&<button onClick={()=>setNotice("")} className="mb-4 text-xs text-[#0a9b73]">{notice} · dismiss</button>}
@@ -171,7 +171,7 @@ export default function বিশ্লেষণPage(){
           {totalBudget===0?<div className="py-3"><p className="fable-analytics-muted text-sm">No budget set for {monthLabel}.</p><Link href="/budgets" className="mt-3 inline-flex items-center gap-2 text-xs font-semibold text-[#0a9b73]">বাজেট তৈরি করুন <Plus size={14}/></Link></div>:<><div className="flex items-end justify-between gap-3"><strong className="text-2xl">{formatMoney(totalSpent)} <span className="fable-analytics-muted text-xs font-normal">of {formatMoney(totalBudget)}</span></strong><span className="text-sm font-bold">{budgetPercent.toFixed(1)}%</span></div><div className="mt-3 h-3 overflow-hidden rounded-full bg-slate-300/25"><div className={`h-full rounded-full ${budgetPercent>100?"bg-orange-400":"bg-[#52e0b5]"}`} style={{width:Math.min(100,budgetPercent)+"%"}}/></div><p className="fable-analytics-muted mt-2 text-xs">Remaining: {formatMoney(remaining)}</p><Link href="/budgets" className="mt-3 inline-flex text-xs font-semibold text-[#0a9b73]">Manage budgets →</Link></>}
         </section>
       </>}
-      {tab==="ব্যয়s"&&<section className="fable-analytics-card rounded-2xl p-5"><h2 className="font-semibold">ব্যয় analysis</h2><p className="fable-analytics-muted mt-1 text-xs">{monthLabel} · {monthব্যয়s.length} expense records</p><p className="mt-5 text-3xl font-bold">{formatMoney(totalSpent)}</p><div className="mt-5 space-y-4">{categoryRows.map(row=><div key={row.id}><div className="mb-1 flex justify-between gap-3 text-sm"><span>{row.name}</span><strong>{formatMoney(row.amount)}</strong></div><div className="h-2 overflow-hidden rounded-full bg-slate-300/25"><div className="h-full rounded-full bg-[#52e0b5]" style={{width:row.percent+"%"}}/></div><p className="fable-analytics-muted mt-1 text-[10px]">{row.percent.toFixed(1)}% of expenses · {row.budget?row.budgetPercent.toFixed(1)+"% budget used":"No budget"}</p></div>)}</div></section>}
+      {tab==="ব্যয়"&&<section className="fable-analytics-card rounded-2xl p-5"><h2 className="font-semibold">ব্যয় বিশ্লেষণ</h2><p className="fable-analytics-muted mt-1 text-xs">{monthLabel} · {monthব্যয়s.length} ব্যয়ের রেকর্ড</p><p className="mt-5 text-3xl font-bold">{formatMoney(totalSpent)}</p><div className="mt-5 space-y-4">{categoryRows.map(row=><div key={row.id}><div className="mb-1 flex justify-between gap-3 text-sm"><span>{row.name}</span><strong>{formatMoney(row.amount)}</strong></div><div className="h-2 overflow-hidden rounded-full bg-slate-300/25"><div className="h-full rounded-full bg-[#52e0b5]" style={{width:row.percent+"%"}}/></div><p className="fable-analytics-muted mt-1 text-[10px]">{row.percent.toFixed(1)}% of expenses · {row.budget?row.budgetPercent.toFixed(1)+"% budget used":"No budget"}</p></div>)}</div></section>}
       {tab==="আয়"&&<section className="fable-analytics-card rounded-2xl p-5"><div className="flex items-center gap-2"><ArrowDownLeft className="text-[#52e0b5]"/><h2 className="font-semibold">আয় analysis</h2></div><p className="fable-analytics-muted mt-1 text-xs">{monthLabel}</p><p className="mt-5 text-3xl font-bold">{formatMoney(monthআয়.reduce((s,t)=>s+t.amount,0))}</p><p className="fable-analytics-muted mt-1 text-xs">{monthআয়.length} income records</p><div className="mt-5 space-y-3">{monthআয়.map(t=><div key={t.id} className="flex items-center justify-between gap-3 border-b border-[var(--line)] py-3 text-sm"><span>{categories.find(c=>c.id===t.category_id)?.name??"আয়"} · {formatDay(t.transaction_date)}</span><strong className="text-[#0a9b73]">+{formatMoney(t.amount)}</strong></div>)}</div>{monthআয়.length===0&&<p className="fable-analytics-muted py-8 text-center text-sm">এই মাসে কোনো আয় রেকর্ড হয়নি।</p>}</section>}
       {tab==="Net Worth"&&<section className="fable-analytics-card rounded-2xl p-5"><div className="flex items-center gap-2"><Wallet className="text-[#52e0b5]"/><h2 className="font-semibold">রেকর্ড করা নিট ব্যালেন্স</h2></div><p className="fable-analytics-muted mt-1 text-xs">Cumulative income minus expenses up to {monthLabel}</p><p className="mt-5 break-all text-3xl font-bold">{formatMoney(netTotal)}</p><p className="fable-analytics-muted mt-3 text-xs leading-5">This estimate uses only transactions recorded in FABLE. It does not include bank accounts, cash assets, loans, investments, or other liabilities unless you record them as transactions.</p><div className="mt-5 grid grid-cols-2 gap-3"><div className="rounded-xl bg-[#52e0b5]/10 p-3"><p className="fable-analytics-muted text-xs">আয় to date</p><strong className="mt-1 block">{formatMoney(transactions.filter(t=>t.transaction_date<monthEnd&&t.type==="income").reduce((s,t)=>s+t.amount,0))}</strong></div><div className="rounded-xl bg-slate-400/10 p-3"><p className="fable-analytics-muted text-xs">ব্যয়s to date</p><strong className="mt-1 block">{formatMoney(transactions.filter(t=>t.transaction_date<monthEnd&&t.type==="expense").reduce((s,t)=>s+t.amount,0))}</strong></div></div></section>}
       <div className="mt-5 flex items-center justify-between gap-3"><Link href="/transactions" className="flex items-center gap-2 rounded-xl bg-[#52e0b5] px-4 py-3 text-sm font-bold text-[#07151a]"><Plus size={16}/> লেনদেন যোগ করুন</Link><Link href="/budgets" className="fable-analytics-muted text-xs font-semibold">Open বাজেট পরিকল্পনা →</Link></div>
