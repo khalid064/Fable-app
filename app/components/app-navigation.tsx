@@ -54,7 +54,7 @@ export default function AppNavigation() {
       <nav className="flex w-full flex-1 flex-col items-center gap-2">
         {items.filter(item => activeHref(item)).map(item => {
           const Icon = item.icon;
-          return <Link key={item.label} href={activeHref(item)!} title={item.label} aria-label={item.label} className={`group relative grid h-11 w-11 place-items-center rounded-xl transition-all ${active(item) ? "bg-[#52e0b5] text-[#07151a] shadow-md shadow-[#52e0b5]/20" : "text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-white"}`}><Icon size={19}/><span className="pointer-events-none absolute left-[62px] z-50 rounded-lg bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-white opacity-0 shadow-lg transition group-hover:opacity-100">{item.label}</span></Link>;
+          return <Link key={item.label} href={activeHref(item)!} title={item.label} aria-label={item.label} className={`group relative grid h-11 w-11 place-items-center rounded-xl transition-all ${active(item) ? "bg-white text-[#0866e8] shadow-md" : "text-white/80 hover:bg-white/15 hover:text-white"}`}><Icon size={19}/><span className="pointer-events-none absolute left-[62px] z-50 rounded-lg bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-white opacity-0 shadow-lg transition group-hover:opacity-100">{item.label}</span></Link>;
         })}
       </nav>
       <div className="flex flex-col items-center gap-2">
