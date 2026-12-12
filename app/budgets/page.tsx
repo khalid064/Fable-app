@@ -5,7 +5,7 @@ import AppNavigation from "../components/app-navigation";
 import Link from "next/link";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, CirclePlus, Pencil, Trash2, Wallet, Target, TrendingUp, AlertCircle, X, ChartNoAxesCombined } from "lucide-react";
+import { ArrowLeft, CirclePlus, Pencil, Trash2, Wallet, Target, AlertCircle, X, ChartNoAxesCombined } from "lucide-react";
 import { getSupabase } from "@/lib/supabase";
 import PageLoader from "../components/page-loader";
 import { useCurrency } from "@/lib/currency-context";
