@@ -1,9 +1,8 @@
 "use client";
 import AppNavigation from "../components/app-navigation";
-import Link from "next/link";
 import { ChangeEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, BadgeCheck, Bell, Camera, Check, Eye, EyeOff, Globe2, Languages, LockKeyhole, LogOut, Mail, MonitorSmartphone, Palette, ShieldCheck, UserRound, Clock3, AlertTriangle } from "lucide-react";
+import { BadgeCheck, Bell, Camera, Check, Eye, EyeOff, Globe2, Languages, LockKeyhole, LogOut, Mail, MonitorSmartphone, Palette, ShieldCheck, UserRound, Clock3, AlertTriangle } from "lucide-react";
 import { getSupabase } from "@/lib/supabase";
 import PageLoader from "../components/page-loader";
 import { useCurrency, type CurrencyCode } from "@/lib/currency-context";
@@ -110,7 +109,7 @@ export default function SettingsPage() {
  return <main className="fable-settings-page min-h-screen bg-[#f4f7fb] px-3 pb-28 pt-4 text-slate-800 dark:bg-[#080f1c] dark:text-slate-100 sm:px-5 sm:pt-6 lg:pl-24">
   <AppNavigation/>{!ready&&<PageLoader/>}
   <div className="mx-auto max-w-3xl">
-   <header className="mb-5 flex items-center gap-3"><Link href="/" aria-label="Back" title="Back" className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-emerald-400/40 dark:hover:bg-emerald-400/10 dark:hover:text-emerald-300"><ArrowLeft size={18}/></Link><div className="min-w-0 flex-1"><h1 className="fable-page-title tracking-tight text-slate-900 dark:text-white">Settings &amp; Profile</h1><p className="mt-0.5 text-[10px] font-medium tracking-[.14em] text-slate-400">FABLE SMART MONEY MANAGER</p></div><span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-300">Account</span></header>
+   <header className="mb-5 flex items-center gap-3"><div className="min-w-0 flex-1"><h1 className="fable-page-title tracking-tight text-slate-900 dark:text-white">Settings &amp; Profile</h1><p className="mt-0.5 text-[10px] font-medium tracking-[.14em] text-slate-400">FABLE SMART MONEY MANAGER</p></div><span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-300">Account</span></header>
    {error&&<div role="alert" className="mb-4 flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-3 text-xs text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-200"><AlertTriangle size={15}/>{error}</div>}
    {message&&<div role="status" className="mb-4 flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-3 text-xs text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200"><Check size={15}/>{message}</div>}
    <section className="mb-4 overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
