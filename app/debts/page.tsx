@@ -7,7 +7,7 @@ import { useCurrency } from "@/lib/currency-context";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { ArrowDownLeft, ArrowUpRight, ArrowLeft, Plus, Search, CheckCircle2, Wallet, X, Pencil } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, ArrowLeft, Plus, CheckCircle2, Wallet, X, Pencil } from "lucide-react";
 
 type Debt = { id: string; record_type: "receivable" | "payable"; person_name: string; amount: number; due_date: string | null; notes: string | null; created_at: string };
 type Payment = { id: string; debt_id: string; amount: number; payment_date: string; note: string | null };
@@ -30,7 +30,6 @@ export default function DebtsPage() {
   const [ready, setReady] = useState(false);
   const [demoMode, setDemoMode] = useState(false);
   const [tab, setTab] = useState<"all" | "receivable" | "payable" | "settled">("all");
-  const [search, setSearch] = useState("");
   const [showForm, setShowForm] = useState(false);
   const [editingDebt, setEditingDebt] = useState<DebtView | null>(null);
   const [showPayment, setShowPayment] = useState<DebtView | null>(null);
@@ -80,7 +79,7 @@ export default function DebtsPage() {
   const totalPayable = items.filter((item) => item.record_type === "payable").reduce((sum, item) => sum + item.remaining, 0);
   const filtered = items.filter((item) => {
     const matchesTab = tab === "all" || (tab === "settled" ? item.status === "settled" : item.record_type === tab);
-    return matchesTab && item.person_name.toLowerCase().includes(search.toLowerCase());
+    return matchesTab;
   });
 
   function openAdd(type: "receivable" | "payable" = "receivable") {
@@ -169,7 +168,7 @@ export default function DebtsPage() {
         </div>
 
         <section className="fable-panel rounded-[22px] p-4 sm:p-5">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3"><div><h2 className="fable-primary text-base font-bold">সকল লেনদেন ও হিসাব</h2><p className="fable-muted mt-0.5 text-[11px]">ঋণ ও পাওনার বিস্তারিত তালিকা</p></div><label className="fable-icon-button flex h-9 min-w-0 items-center gap-2 rounded-xl px-3"><Search size={15}/><input value={search} onChange={(e)=>setSearch(e.target.value)} placeholder="নাম খুঁজুন" className="w-28 bg-transparent text-xs fable-primary outline-none placeholder:text-slate-500 sm:w-40"/></label></div>
+          <div className="mb-4"><h2 className="fable-primary text-base font-bold">সকল লেনদেন ও হিসাব</h2><p className="fable-muted mt-0.5 text-[11px]">ঋণ ও পাওনার বিস্তারিত তালিকা</p></div>
           {error && <p role="alert" className="mb-4 rounded-xl border border-red-400/20 bg-red-400/10 p-3 text-xs text-red-500">{error}</p>}
           {!ready ? <div className="py-10 text-center text-sm text-slate-500">লোড হচ্ছে…</div> : filtered.length === 0 ? <div className="py-12 text-center"><Wallet className="mx-auto text-slate-400" size={28}/><p className="fable-primary mt-3 text-sm font-semibold">এখনো কোনো হিসাব যোগ করা হয়নি</p><p className="fable-muted mt-1 text-xs">নতুন ঋণ বা পাওনা যোগ করে শুরু করুন।</p></div> : <div className="space-y-3">{filtered.map((item) => <article key={item.id} className="rounded-2xl border border-[var(--fable-line)] bg-white/[0.025] p-4">
             <div className="flex items-start justify-between gap-3"><div className="flex min-w-0 items-center gap-3"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-slate-500/10 text-sm font-bold text-slate-500">{item.person_name.trim().slice(0,1)}</span><div className="min-w-0"><h3 className="fable-primary truncate text-sm font-bold">{item.person_name}</h3><p className="fable-muted mt-0.5 text-[10px]">{item.record_type === "receivable" ? "পাওনা" : "ঋণ"} · {item.due_date ? new Date(item.due_date + "T00:00:00").toLocaleDateString("bn-BD",{day:"numeric",month:"long",year:"numeric"}) : new Date(item.created_at).toLocaleDateString("bn-BD",{day:"numeric",month:"long",year:"numeric"})} {item.status === "settled" ? "· সম্পূর্ণ পরিশোধিত" : "· বাকি আছে"}</p></div></div><strong className="fable-primary shrink-0 text-sm font-extrabold">{formatMoney(item.remaining)}</strong></div>
