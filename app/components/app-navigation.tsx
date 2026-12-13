@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { Capacitor } from "@capacitor/core";
 import { getSupabase } from "@/lib/supabase";
 import FableLogo from "./fable-logo";
 import SavingsJarIcon from "./savings-jar-icon";
@@ -27,6 +28,11 @@ export default function AppNavigation() {
   const [moreOpen, setMoreOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [username, setUsername] = useState(isDemo ? "Demo User" : "Your Account");
+  const [showAppDownload, setShowAppDownload] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    setShowAppDownload(!Capacitor.isNativePlatform());
+  }, []);
 
   useEffect(() => {
     if (isDemo) return;
@@ -79,7 +85,7 @@ export default function AppNavigation() {
         </button>
         {profileOpen && <div className="absolute right-0 mt-2 w-52 rounded-xl border border-slate-200 bg-white p-2 shadow-xl dark:border-white/10 dark:bg-[#111b2d]">
           <p className="truncate px-3 py-2 text-sm font-semibold text-slate-800 dark:text-white">{username}</p>
-          <a href="https://github.com/khalid064/Fable-app/releases/download/latest-apk/app-debug.apk" className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-emerald-700 hover:bg-emerald-50 dark:text-emerald-300 dark:hover:bg-emerald-500/10"><Download size={16}/> Download App</a>
+          {showAppDownload && <a href="https://github.com/khalid064/Fable-app/releases/download/latest-apk/app-debug.apk" className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-emerald-700 hover:bg-emerald-50 dark:text-emerald-300 dark:hover:bg-emerald-500/10"><Download size={16}/> Download App</a>}
           <Link href={isDemo ? "/login" : "/settings"} onClick={() => setProfileOpen(false)} className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/5"><Settings2 size={16}/> Settings</Link>
           <Link href={isDemo ? "/login" : "/trash"} onClick={() => setProfileOpen(false)} className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/5"><Trash2 size={16}/> ট্র্যাশ ও পুনরুদ্ধার</Link>
           <button onClick={signOut} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-red-500 hover:bg-red-50 dark:hover:bg-red-500/10"><LogOut size={16}/>{isDemo ? "ডেমো থেকে বের হন" : "সাইন আউট"}</button>
@@ -122,7 +128,7 @@ export default function AppNavigation() {
         <Link href={isDemo ? "/login" : "/budgets"} onClick={() => setMoreOpen(false)} className="fable-more-row"><ChartNoAxesCombined size={19}/><span>বাজেট পরিকল্পনা</span></Link>
         <Link href={isDemo ? "/login" : "/trash"} onClick={() => setMoreOpen(false)} className="fable-more-row"><Trash2 size={19}/><span>Trash & recovery</span></Link>
         <Link href={isDemo ? "/login" : "/settings"} onClick={() => setMoreOpen(false)} className="fable-more-row"><Settings2 size={19}/><span>Settings</span></Link>
-        <a href="https://github.com/khalid064/Fable-app/releases/download/latest-apk/app-debug.apk" className="fable-more-row"><Download size={19}/><span>Download App</span></a>
+        {showAppDownload && <a href="https://github.com/khalid064/Fable-app/releases/download/latest-apk/app-debug.apk" className="fable-more-row"><Download size={19}/><span>Download App</span></a>}
         <button onClick={() => setTheme(theme === "dark" ? "light" : "dark")} className="fable-more-row"><span className="grid h-5 w-5 place-items-center">{theme === "dark" ? <Sun size={19}/> : <Moon size={19}/>}</span><span>{theme === "dark" ? "লাইট" : "ডার্ক"} মোড চালু করুন</span></button>
         <button onClick={signOut} className="fable-more-row is-danger"><LogOut size={19}/><span>{isDemo ? "ডেমো থেকে বের হন" : "সাইন আউট"}</span></button>
       </section>
