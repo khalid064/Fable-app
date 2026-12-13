@@ -252,6 +252,14 @@ export default function Home() {
           </div>
         </div>
 
+        <div className="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="finora-card rounded-2xl p-5 sm:p-6">
+            <div className="mb-4 flex items-center justify-between"><div><h2 className="font-semibold">ঋণ ও পাওনা</h2><p className="mt-1 text-xs text-slate-500">আদায় ও পরিশোধের সংক্ষিপ্ত হিসাব</p></div><Wallet className="text-[#52e0b5]" size={20}/></div>
+            <div className="grid grid-cols-2 gap-3"><div className="rounded-xl bg-emerald-500/[0.08] p-3"><p className="text-[11px] text-emerald-300">মোট পাওনা</p><p className="mt-1 text-sm font-bold">{money(118000)}</p></div><div className="rounded-xl bg-orange-500/[0.08] p-3"><p className="text-[11px] text-orange-300">মোট ঋণ</p><p className="mt-1 text-sm font-bold">{money(63500)}</p></div></div>
+            <Link href="/debts?demo=1" className="mt-4 inline-flex text-xs font-semibold text-[#72edc5]">ঋণ ও পাওনার বিস্তারিত →</Link>
+          </div>
+        </div>
+
         <div className="mt-6 grid gap-5 xl:grid-cols-[1.55fr_1fr]">
           <div className="finora-card rounded-2xl p-5 sm:p-6">
             <div className="mb-5 flex items-center justify-between"><div><h2 className="font-semibold">সাম্প্রতিক Transactions</h2><p className="mt-1 text-xs text-slate-500">Your latest money activity</p></div><Link href="/transactions" className="text-xs font-semibold text-[#72edc5]">View all</Link></div>
