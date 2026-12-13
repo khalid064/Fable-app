@@ -3,7 +3,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { getSupabase } from "@/lib/supabase";
+import { getSupabase, setRememberMe } from "@/lib/supabase";\nimport { Preferences } from "@capacitor/preferences";
 import FableLogo from "../components/fable-logo";
 import { ArrowRight, Eye, EyeOff, Fingerprint, LockKeyhole, Mail, ShieldCheck } from "lucide-react";
 
@@ -31,7 +31,7 @@ export default function LoginPage() {
         if (error) throw error;
         setMessage("পাসওয়ার্ড পরিবর্তনের লিংক আপনার ইমেইলে পাঠানো হয়েছে।");
       } else {
-        const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+        await setRememberMe(remember);\n        const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
         if (error) throw error;
         router.replace("/");
       }
@@ -75,7 +75,7 @@ export default function LoginPage() {
           {!resetMode && <label className="fable-auth-label">পাসওয়ার্ড
             <span className="fable-auth-input-wrap"><LockKeyhole size={18}/><input type={showপাসওয়ার্ড?"text":"password"} required autoComplete="current-password" value={password} onChange={e=>setপাসওয়ার্ড(e.target.value)} placeholder="পাসওয়ার্ড লিখুন"/><button type="button" className="fable-auth-eye" onClick={()=>setShowপাসওয়ার্ড(v=>!v)} aria-label={showপাসওয়ার্ড?"পাসওয়ার্ড লুকান":"পাসওয়ার্ড দেখুন"}>{showপাসওয়ার্ড?<EyeOff size={18}/>:<Eye size={18}/>}</button></span>
           </label>}
-          {!resetMode && <div className="fable-auth-options"><label className="fable-auth-check"><input type="checkbox" checked={remember} onChange={e=>setRemember(e.target.checked)}/><span/>Remember me</label><button type="button" className="fable-auth-text-link" onClick={()=>{setResetMode(true);setMessage("");}}>Forgot Password?</button></div>}
+          {!resetMode && <div className="fable-auth-options"><label className="fable-auth-check"><input type="checkbox" checked={remember} onChange={e=>setRemember(e.target.checked)}/><span/>Remember me <small className="fable-auth-hint">এই ডিভাইসে লগইন রাখা হবে</small></label><button type="button" className="fable-auth-text-link" onClick={()=>{setResetMode(true);setMessage("");}}>Forgot Password?</button></div>}
           {message && <p role="status" className={messageError?"fable-auth-message is-error":"fable-auth-message"}>{message}</p>}
           <button disabled={busy} className="fable-auth-primary">{busy ? "অপেক্ষা করুন…" : resetMode ? "রিসেট লিংক পাঠান" : "Sign In"} <ArrowRight size={18}/></button>
           {resetMode && <button type="button" className="fable-auth-back" onClick={()=>{setResetMode(false);setMessage("");}}>Sign In-এ ফিরে যান</button>}
