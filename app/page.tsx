@@ -54,8 +54,6 @@ export default function Home() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [accountUsername, setAccountUsername] = useState("Your username");
   const [avatarUrl, setAvatarUrl] = useState("");
-  const [searchOpen, setSearchOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [balanceVisible, setBalanceVisible] = useState(true);
   const [balancePeriod, setBalancePeriod] = useState<"all" | "month" | "year">("all");
@@ -318,9 +316,6 @@ export default function Home() {
     }));
     return [...tx, ...savings].sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id)).slice(0, 5);
   }, [transactions, savingsEntries, savingsGoalNames]);
-  const filteredStatement = miniStatement.filter((item) =>
-    (item.title + " " + item.subtitle + " " + item.kindLabel).toLowerCase().includes(searchQuery.toLowerCase())
-  );
   const todayআয় = todayActivity.filter((item) => item.type === "income").reduce((sum, item) => sum + item.amount, 0);
   const todayব্যয় = todayActivity.filter((item) => item.type === "expense").reduce((sum, item) => sum + item.amount, 0);
   const initials = accountUsername.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase() || "F";
@@ -341,18 +336,11 @@ export default function Home() {
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-2">
-            <button type="button" onClick={() => { setSearchOpen((value) => !value); setSearchQuery(""); }} aria-label="Search activity" className="fable-icon-button grid h-10 w-10 place-items-center rounded-full"><Search size={19}/></button>
             <button type="button" onClick={() => setNotificationsOpen((value) => !value)} aria-label="Notifications" aria-expanded={notificationsOpen} className="fable-icon-button relative grid h-10 w-10 place-items-center rounded-full">
               <Bell size={19}/>{unreadNotifications.length > 0 && <span className="absolute -right-0.5 -top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-rose-500 px-1 text-[9px] font-bold text-white ring-2 ring-[var(--fable-home-surface)]">{unreadNotifications.length > 9 ? "9+" : unreadNotifications.length}</span>}
             </button>
           </div>
         </header>
-
-        {searchOpen && <div className="fable-panel mb-4 flex items-center gap-3 rounded-2xl px-4 py-3">
-          <Search size={17} className="fable-muted shrink-0"/>
-          <input autoFocus value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Search transactions and savings…" className="fable-search-input min-w-0 flex-1 bg-transparent text-sm outline-none"/>
-          <button onClick={() => { setSearchOpen(false); setSearchQuery(""); }} aria-label="Close search" className="fable-muted"><X size={17}/></button>
-        </div>}
 
         {notificationsOpen && <div className="fable-notification-backdrop fixed inset-0 z-[120] flex justify-end bg-slate-950/45 backdrop-blur-[3px]" onClick={() => setNotificationsOpen(false)} role="presentation">
           <section className="fable-notification-panel flex h-full w-full max-w-[460px] flex-col border-l border-[var(--fable-line)] bg-[var(--fable-home-surface)] shadow-2xl" onClick={(event) => event.stopPropagation()} role="dialog" aria-modal="true" aria-label="Notifications">
@@ -399,11 +387,11 @@ export default function Home() {
 
         <section className="fable-panel mb-5 rounded-[22px] p-4">
           <div className="mb-3 flex items-center justify-between gap-3"><div><h2 className="fable-primary fable-card-title">Recent Transactions</h2><p className="fable-muted mt-0.5 text-[11px]">আপনার সর্বশেষ ৫টি রেকর্ড</p></div><Link href="/transactions" className="fable-link shrink-0 text-[11px] font-bold">View all <ChevronRight className="inline" size={14}/></Link></div>
-          {filteredStatement.length ? <div className="divide-y fable-divide">{filteredStatement.map((item) => <div key={item.id} className="flex items-center gap-3 py-3">
+          {miniStatement.length ? <div className="divide-y fable-divide">{miniStatement.map((item) => <div key={item.id} className="flex items-center gap-3 py-3">
             <span className={"grid h-9 w-9 shrink-0 place-items-center rounded-xl " + (item.type === "income" || item.type === "saving" ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-300" : "bg-rose-500/10 text-rose-600 dark:text-rose-300")}>{item.type === "saving" || item.type === "withdrawal" ? <SavingsJarIcon size={16}/> : item.type === "income" ? <ArrowDownLeft size={16}/> : <ArrowUpRight size={16}/>}</span>
             <div className="min-w-0 flex-1"><p className="fable-primary truncate text-[12px] font-semibold">{item.title}</p><p className="fable-muted mt-0.5 text-[10px]">{item.subtitle} · {item.kindLabel} · {new Date(item.date + "T00:00:00").toLocaleDateString("en", { day: "numeric", month: "short" })}</p></div>
             <strong className={"shrink-0 text-[12px] font-bold " + (item.type === "income" || item.type === "saving" ? "text-emerald-600 dark:text-emerald-300" : "fable-primary")}>{item.type === "income" || item.type === "saving" ? "+" : "−"}{formatMoney(item.amount)}</strong>
-          </div>)}</div> : <p className="fable-muted py-7 text-center text-xs">{searchQuery ? "No matching records found." : "No statement records yet."}</p>}
+          </div>)}</div> : <p className="fable-muted py-7 text-center text-xs">No statement records yet.</p>}
         </section>
 
         <div className="grid gap-4 sm:grid-cols-2">
