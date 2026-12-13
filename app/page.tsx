@@ -18,6 +18,7 @@ import {
 type SavingsGoal = { id: string; name: string; target_amount: number };
 type SavingsEntry = { id: string; goal_id: string; entry_type: "deposit" | "withdrawal"; amount: number; entry_date: string; note: string | null };
 type Budget = { id: string; category_id: string; amount: number; budget_month: string };
+type DebtTotals = { receivable: number; payable: number };
 type NotificationItem = { id: string; title: string; detail: string; date: string; amount?: number; kind: "income" | "expense" | "saving" | "withdrawal" | "budget"; href: string };
 type Transaction = {
   id: string;
@@ -43,6 +44,7 @@ export default function Home() {
   const [savingsGoals, setSavingsGoals] = useState<SavingsGoal[]>([]);
   const [savingsEntries, setSavingsEntries] = useState<SavingsEntry[]>([]);
   const [budgets, setBudgets] = useState<Budget[]>([]);
+  const [debtTotals, setDebtTotals] = useState<DebtTotals>({ receivable: 0, payable: 0 });
   const [userId, setUserId] = useState("");
   const [readNotificationIds, setReadNotificationIds] = useState<string[]>([]);
   const [readStateLoadedFor, setReadStateLoadedFor] = useState("");
@@ -100,13 +102,28 @@ export default function Home() {
       const firstOfMonth = new Date();
       firstOfMonth.setDate(1);
       const budgetMonth = firstOfMonth.getFullYear() + "-" + String(firstOfMonth.getMonth() + 1).padStart(2, "0") + "-01";
-      const [goalResult, entryResult, budgetResult] = await Promise.all([
+      const [goalResult, entryResult, budgetResult, debtResult, debtPaymentResult] = await Promise.all([
         supabase.from("savings_goals").select("id,name,target_amount").is("deleted_at", null).order("created_at", { ascending: false }),
         supabase.from("savings_entries").select("id,goal_id,entry_type,amount,entry_date,note").order("entry_date", { ascending: false }).order("created_at", { ascending: false }),
         supabase.from("budgets").select("id,category_id,amount,budget_month").eq("budget_month", budgetMonth).is("deleted_at", null),
+        supabase.from("fable_debts").select("id,record_type,amount"),
+        supabase.from("fable_debt_payments").select("debt_id,amount"),
       ]);
       if (!active) return;
       if (!budgetResult.error) setBudgets((budgetResult.data ?? []).map((item: any) => ({ ...item, amount: Number(item.amount) })));
+      if (!debtResult.error && !debtPaymentResult.error) {
+        const paidByDebt = new Map<string, number>();
+        (debtPaymentResult.data ?? []).forEach((payment: any) => paidByDebt.set(payment.debt_id, (paidByDebt.get(payment.debt_id) ?? 0) + Number(payment.amount)));
+        const totals = (debtResult.data ?? []).reduce((sum: DebtTotals, debt: any) => {
+          const remaining = Math.max(0, Number(debt.amount) - (paidByDebt.get(debt.id) ?? 0));
+          if (debt.record_type === "receivable") sum.receivable += remaining;
+          else if (debt.record_type === "payable") sum.payable += remaining;
+          return sum;
+        }, { receivable: 0, payable: 0 });
+        setDebtTotals(totals);
+      } else {
+        console.warn("FABLE debts summary unavailable:", debtResult.error?.message ?? debtPaymentResult.error?.message);
+      }
       if (goalResult.error || entryResult.error) {
         console.error("FABLE savings summary load failed:", goalResult.error?.message, entryResult.error?.message);
       } else {
@@ -402,6 +419,14 @@ export default function Home() {
             <p className="fable-primary text-2xl font-bold">{savingsReady ? formatMoney(savingsSummary.totalSavings) : "—"}</p><p className="fable-muted mt-1 text-[10px]">মোট Savings so far</p>
             {savingsSummary.goals.slice(0, 2).map((goal) => <div key={goal.id} className="mt-3"><div className="mb-1 flex justify-between gap-2 text-[10px]"><span className="fable-primary truncate">{goal.name}</span><span className="fable-muted">{Math.round(goal.percent)}%</span></div><div className="fable-progress-track h-1.5 overflow-hidden rounded-full"><div className="h-full rounded-full bg-[#22c99a]" style={{width: goal.percent + "%"}}/></div></div>)}
             <Link href="/savings" className="fable-link mt-4 inline-flex text-[11px] font-bold">Savings details <ChevronRight size={14}/></Link>
+          </div>
+          <div className="fable-panel rounded-[22px] p-4">
+            <div className="mb-3 flex items-center justify-between"><div><h2 className="fable-primary text-sm font-bold">ঋণ ও পাওনা</h2><p className="fable-muted mt-0.5 text-[10px]">আদায় ও পরিশোধের সংক্ষিপ্ত হিসাব</p></div><Wallet className="fable-link" size={19}/></div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="rounded-xl bg-emerald-500/[0.08] p-3"><p className="text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">মোট পাওনা</p><p className="fable-primary mt-1 text-sm font-extrabold">{ready ? formatMoney(debtTotals.receivable) : "—"}</p></div>
+              <div className="rounded-xl bg-orange-500/[0.08] p-3"><p className="text-[10px] font-semibold text-orange-700 dark:text-orange-300">মোট ঋণ</p><p className="fable-primary mt-1 text-sm font-extrabold">{ready ? formatMoney(debtTotals.payable) : "—"}</p></div>
+            </div>
+            <Link href="/debts" className="fable-link mt-4 inline-flex text-[11px] font-bold">ঋণ ও পাওনার বিস্তারিত <ChevronRight size={14}/></Link>
           </div>
         </div>
         <footer className="fable-muted py-7 text-center text-[10px]">FABLE · Smart money, clearer decisions</footer>
