@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getSupabase } from "@/lib/supabase";
 import FableLogo from "../components/fable-logo";
-import { ArrowRight, Check, Eye, EyeOff, LockKeyhole, Mail, UserRound } from "lucide-react";
+import { ArrowRight, Check, Download, Eye, EyeOff, LockKeyhole, Mail, UserRound } from "lucide-react";
 
 export default function SignupPage() {
   const router = useRouter();
@@ -71,6 +71,7 @@ export default function SignupPage() {
           <button disabled={busy} className="fable-auth-primary">{busy?"অ্যাকাউন্ট তৈরি হচ্ছে…":"অ্যাকাউন্ট তৈরি করুন"} <ArrowRight size={18}/></button>
         </form>
         <p className="fable-auth-switch">আগে থেকেই Account আছে? <Link href="/login">সাইন ইন</Link></p>
+        <a href="https://github.com/khalid064/Fable-app/releases/download/latest-apk/app-debug.apk" className="fable-auth-demo"><Download size={14}/> Download App</a>
         <p className="fable-auth-footnote"><Check size={13}/> আপনার Account নিরাপদ Sign-in ব্যবস্থায় সুরক্ষিত।</p>
       </section>
     </main>
