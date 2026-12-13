@@ -1020,3 +1020,16 @@ html[data-theme="light"] .budget-planner-page .budget-summary-card [class*="text
 @keyframes fableNotificationFade { from { opacity:0; } to { opacity:1; } }
 @keyframes fableNotificationSlide { from { transform:translateX(28px); opacity:.75; } to { transform:translateX(0); opacity:1; } }
 @media (prefers-reduced-motion:reduce) { .fable-notification-backdrop,.fable-notification-panel { animation:none !important; } }
+
+/* Signup status messages: strong contrast on light theme. */
+html[data-theme="light"] .fable-signup-page .fable-auth-message {
+  color: #166534 !important;
+  background: #ecfdf3 !important;
+  border-color: #86d6a5 !important;
+  font-weight: 700;
+}
+html[data-theme="light"] .fable-signup-page .fable-auth-message.is-error {
+  color: #b42318 !important;
+  background: #fff1f0 !important;
+  border-color: #f2a6a0 !important;
+}
