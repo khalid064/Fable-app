@@ -53,6 +53,9 @@ jobs:
       - name: Generate Android project
         run: npx cap add android
 
+      - name: Generate FABLE Android launcher icon
+        run: npx capacitor-assets generate --android
+
       - name: Copy web app into Android project
         run: npx cap sync android
 
