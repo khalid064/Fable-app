@@ -4,7 +4,7 @@ const config: CapacitorConfig = {
   appId: "com.khalid064.fable",
   appName: "FABLE",
   webDir: "out",
-  android: {
+  server: {
     // Keep the app on the secure HTTPS origin used by Capacitor's local server.
     androidScheme: "https",
   },
