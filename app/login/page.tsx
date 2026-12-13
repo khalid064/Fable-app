@@ -90,7 +90,7 @@ export default function LoginPage() {
           <div className="fable-auth-divider"><span/>অথবা এভাবে চালিয়ে যান<span/></div>
           <div className="fable-auth-social"><button type="button" disabled={busy} onClick={()=>social("google")}><b className="fable-google-g">G</b>Google</button><button type="button" disabled={busy} onClick={()=>social("apple")}><b className="fable-apple">●</b>Apple</button></div>
           <p className="fable-auth-switch">অ্যাকাউন্ট নেই? <Link href="/signup">Sign Up</Link></p>
-          <div className="flex flex-wrap items-center justify-center gap-4"><Link href="/demo" className="fable-auth-demo">Demo Mode-এ FABLE দেখুন <ArrowRight size={14}/></Link>{showAppDownload && <a href="https://github.com/khalid064/Fable-app/releases/download/latest-apk/app-debug.apk" className="fable-auth-demo"><Download size={14}/> Download App</a>}</div>
+          <div className="flex flex-wrap items-center justify-center gap-4"><Link href="/demo" className="fable-auth-demo">Demo Mode-এ FABLE দেখুন <ArrowRight size={14}/></Link>{showAppDownload && <a href="https://github.com/khalid064/Fable-app/releases/download/latest-apk/app-debug.apk" className="fable-auth-download"><Download size={17}/> <span><strong>Download FABLE App</strong><small>Get the Android app · APK</small></span><ArrowRight size={17}/></a>}</div>
         </>}
         <p className="fable-auth-footnote"><ShieldCheck size={13}/> আপনার আর্থিক তথ্য Account-এ সুরক্ষিত থাকে।</p>
       </section>
