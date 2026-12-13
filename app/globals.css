@@ -1033,3 +1033,46 @@ html[data-theme="light"] .fable-signup-page .fable-auth-message.is-error {
   background: #fff1f0 !important;
   border-color: #f2a6a0 !important;
 }
+
+/* FABLE page-aware shimmer loading */
+.fable-page-loading {
+  min-height:100vh; width:100%; padding:clamp(18px,3vw,34px);
+  background:var(--background); color:var(--text);
+  display:flex; justify-content:center; align-items:flex-start;
+}
+.fable-page-loading-inner { width:100%; max-width:1040px; margin:0 auto; }
+.fable-shimmer-brand { display:flex; align-items:center; gap:10px; margin-bottom:30px; }
+.fable-shimmer-logo { display:grid; place-items:center; width:34px; height:34px; border-radius:11px; color:#063b34; font-weight:900; background:linear-gradient(135deg,#63e6c1,#42b8df); }
+.fable-shimmer-block { display:block; position:relative; overflow:hidden; border-radius:8px; background:rgba(148,163,184,.17); }
+.fable-shimmer-block::after { content:""; position:absolute; inset:0; transform:translateX(-110%); background:linear-gradient(90deg,transparent,rgba(255,255,255,.42),transparent); animation:fableContentShimmer 1.45s ease-in-out infinite; }
+.fable-shimmer-header { display:flex; justify-content:space-between; align-items:center; margin:8px 0 22px; }
+.fable-shimmer-card { min-width:0; padding:17px; border:1px solid rgba(148,163,184,.15); border-radius:17px; background:rgba(148,163,184,.045); }
+.fable-shimmer-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:18px 0; }
+.fable-shimmer-stats-2 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.fable-shimmer-chart { margin:14px 0; }
+.fable-shimmer-chart-bars { height:150px; display:flex; align-items:flex-end; gap:clamp(5px,1.2vw,12px); padding:18px 4px 0; margin-top:12px; border-bottom:1px solid rgba(148,163,184,.13); }
+.fable-shimmer-chart-bars>span { flex:1; display:flex; align-items:flex-end; min-width:0; height:100%; }
+.fable-shimmer-chart-bars .fable-shimmer-block { width:100%; height:100%; border-radius:5px 5px 0 0; }
+.fable-shimmer-filters { display:flex; gap:9px; overflow:hidden; margin:16px 0; }
+.fable-shimmer-rows { margin-top:14px; padding:4px 16px; }
+.fable-shimmer-row { display:flex; align-items:center; gap:13px; padding:14px 0; border-bottom:1px solid rgba(148,163,184,.11); }
+.fable-shimmer-row:last-child { border-bottom:0; }
+.fable-shimmer-auth { width:100%; max-width:560px; margin:6vh auto 0; padding:clamp(20px,5vw,40px); border:1px solid rgba(148,163,184,.15); border-radius:24px; background:rgba(148,163,184,.045); }
+.fable-shimmer-loading-label { display:flex; align-items:center; justify-content:center; gap:9px; margin:24px auto 0; color:#8292a9; font-size:12px; }
+.fable-shimmer-pulse { width:7px; height:7px; border-radius:50%; background:#36c6a0; box-shadow:0 0 0 0 rgba(54,198,160,.35); animation:fableShimmerPulse 1.6s ease-out infinite; }
+html[data-theme="light"] .fable-shimmer-card, html[data-theme="light"] .fable-shimmer-auth { background:rgba(255,255,255,.82); border-color:rgba(51,65,85,.12); }
+html[data-theme="light"] .fable-shimmer-block { background:rgba(71,85,105,.12); }
+html[data-theme="light"] .fable-shimmer-block::after { background:linear-gradient(90deg,transparent,rgba(255,255,255,.8),transparent); }
+@keyframes fableContentShimmer { 100% { transform:translateX(110%); } }
+@keyframes fableShimmerPulse { 70% { box-shadow:0 0 0 7px rgba(54,198,160,0); } 100% { box-shadow:0 0 0 0 rgba(54,198,160,0); } }
+@media(max-width:640px) {
+ .fable-page-loading { padding:16px 14px 28px; }
+ .fable-shimmer-brand { margin-bottom:24px; }
+ .fable-shimmer-stats { gap:8px; }
+ .fable-shimmer-card { padding:12px; border-radius:14px; }
+ .fable-shimmer-chart-bars { height:116px; }
+ .fable-shimmer-row { gap:10px; padding:12px 0; }
+}
+@media(prefers-reduced-motion:reduce) {
+ .fable-shimmer-block::after,.fable-shimmer-pulse { animation:none!important; }
+}
