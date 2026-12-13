@@ -87,7 +87,7 @@ export default function AppNavigation() {
     </div>
 
     <nav aria-label="Main navigation" className="fable-mobile-nav lg:hidden">
-      {primaryItems.map(item => {
+      {primaryItems.slice(0, 2).map(item => {
         const href = hrefFor(item)!;
         const Icon = item.icon;
         const active = isActive(href);
@@ -97,8 +97,17 @@ export default function AppNavigation() {
         </Link>;
       })}
       <Link href={isDemo ? "/demo/transactions" : "/transactions?quickAdd=1"} className="fable-mobile-nav-item fable-quick-add" aria-label="Quick add transaction">
-        <span className="fable-quick-add-icon"><Plus size={22}/></span><span>যোগ</span>
+        <span className="fable-quick-add-icon"><Plus size={22}/></span>
       </Link>
+      {primaryItems.slice(2).map(item => {
+        const href = hrefFor(item)!;
+        const Icon = item.icon;
+        const active = isActive(href);
+        return <Link key={item.label} href={href} aria-current={active ? "page" : undefined} className={`fable-mobile-nav-item ${active ? "is-active" : ""}`}>
+          <span className="fable-mobile-nav-icon"><Icon size={20} strokeWidth={active ? 2.4 : 1.9}/></span>
+          <span className="fable-nav-label">{item.label}</span>
+        </Link>;
+      })}
     </nav>
 
     {moreOpen && <div className="fable-more-overlay lg:hidden" role="presentation">
