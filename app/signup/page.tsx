@@ -1,9 +1,10 @@
 "use client";
 
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getSupabase } from "@/lib/supabase";
+import { Capacitor } from "@capacitor/core";
 import FableLogo from "../components/fable-logo";
 import { ArrowRight, Check, Download, Eye, EyeOff, LockKeyhole, Mail, UserRound } from "lucide-react";
 
@@ -20,6 +21,11 @@ export default function SignupPage() {
   const [busy,setBusy] = useState(false);
   const [message,setMessage] = useState("");
   const [errorMessage,setErrorMessage] = useState(false);
+  const [showAppDownload,setShowAppDownload] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    setShowAppDownload(!Capacitor.isNativePlatform());
+  }, []);
   const strength = useMemo(() => {
     let score = 0;
     if (password.length >= 8) score++;
@@ -71,7 +77,7 @@ export default function SignupPage() {
           <button disabled={busy} className="fable-auth-primary">{busy?"অ্যাকাউন্ট তৈরি হচ্ছে…":"অ্যাকাউন্ট তৈরি করুন"} <ArrowRight size={18}/></button>
         </form>
         <p className="fable-auth-switch">আগে থেকেই Account আছে? <Link href="/login">সাইন ইন</Link></p>
-        <a href="https://github.com/khalid064/Fable-app/releases/download/latest-apk/app-debug.apk" className="fable-auth-demo"><Download size={14}/> Download App</a>
+        {showAppDownload && <a href="https://github.com/khalid064/Fable-app/releases/download/latest-apk/app-debug.apk" className="fable-auth-demo"><Download size={14}/> Download App</a>}
         <p className="fable-auth-footnote"><Check size={13}/> আপনার Account নিরাপদ Sign-in ব্যবস্থায় সুরক্ষিত।</p>
       </section>
     </main>
