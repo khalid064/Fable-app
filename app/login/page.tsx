@@ -3,7 +3,8 @@
 import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { getSupabase, setRememberMe } from "@/lib/supabase";\nimport { Preferences } from "@capacitor/preferences";
+import { getSupabase, setRememberMe } from "@/lib/supabase";
+import { Preferences } from "@capacitor/preferences";
 import FableLogo from "../components/fable-logo";
 import { ArrowRight, Eye, EyeOff, Fingerprint, LockKeyhole, Mail, ShieldCheck } from "lucide-react";
 
