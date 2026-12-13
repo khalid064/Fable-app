@@ -45,6 +45,7 @@ export default function Home() {
   const [budgets, setBudgets] = useState<Budget[]>([]);
   const [userId, setUserId] = useState("");
   const [readNotificationIds, setReadNotificationIds] = useState<string[]>([]);
+  const [readStateLoadedFor, setReadStateLoadedFor] = useState("");
   const [notificationTab, setNotificationTab] = useState<"all" | "unread">("all");
   const [savingsReady, setSavingsReady] = useState(false);
   const [ready, setReady] = useState(false);
@@ -148,13 +149,14 @@ export default function Home() {
     if (!userId) return;
     try { const saved = window.localStorage.getItem("fable-notifications-read-v1:" + userId); setReadNotificationIds(saved ? JSON.parse(saved) : []); }
     catch { setReadNotificationIds([]); }
+    setReadStateLoadedFor(userId);
   }, [userId]);
 
   useEffect(() => {
-    if (!userId) return;
+    if (!userId || readStateLoadedFor !== userId) return;
     try { window.localStorage.setItem("fable-notifications-read-v1:" + userId, JSON.stringify(readNotificationIds)); }
     catch (error) { console.warn("FABLE notification read state could not be saved:", error); }
-  }, [userId, readNotificationIds]);
+  }, [userId, readNotificationIds, readStateLoadedFor]);
 
   const totals = useMemo(() => {
     const income = transactions.filter((item) => item.kind === "income").reduce((sum, item) => sum + item.amount, 0);
@@ -178,7 +180,7 @@ export default function Home() {
   const savingsGoalNames = useMemo(() => new Map(savingsGoals.map((goal) => [goal.id, goal.name])), [savingsGoals]);
   const notifications = useMemo<NotificationItem[]>(() => {
     const txItems: NotificationItem[] = transactions.map((item) => ({ id: "tx-" + item.id, title: item.kind === "income" ? "নতুন আয় যোগ হয়েছে" : "নতুন ব্যয় যোগ হয়েছে", detail: item.title + " · " + item.category, date: item.date, amount: item.amount, kind: item.kind, href: "/transactions" }));
-    const savingItems: NotificationItem[] = savingsEntries.map((entry) => ({ id: "sv-" + entry.id, title: entry.entry_type === "deposit" ? "Savings-এ টাকা জমা হয়েছে" : "Savings থেকে টাকা তোলা হয়েছে", detail: (savingsGoalNames.get(entry.goal_id) || "Savings goal") + (entry.note ? " · " + entry.note : ""), date: entry.entry_date, amount: entry.amount, kind: entry.entry_type, href: "/savings" }));
+    const savingItems: NotificationItem[] = savingsEntries.map((entry) => ({ id: "sv-" + entry.id, title: entry.entry_type === "deposit" ? "Savings-এ টাকা জমা হয়েছে" : "Savings থেকে টাকা তোলা হয়েছে", detail: (savingsGoalNames.get(entry.goal_id) || "Savings goal") + (entry.note ? " · " + entry.note : ""), date: entry.entry_date, amount: entry.amount, kind: entry.entry_type === "deposit" ? "saving" : "withdrawal", href: "/savings" }));
     const month = monthKey(new Date());
     const budgetItems: NotificationItem[] = budgets.flatMap((budget) => {
       const spent = transactions.filter((item) => item.kind === "expense" && item.categoryId === budget.category_id && item.date.slice(0, 7) === month).reduce((sum, item) => sum + item.amount, 0);
