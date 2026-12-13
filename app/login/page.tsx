@@ -32,7 +32,8 @@ export default function LoginPage() {
         if (error) throw error;
         setMessage("পাসওয়ার্ড পরিবর্তনের লিংক আপনার ইমেইলে পাঠানো হয়েছে।");
       } else {
-        await setRememberMe(remember);\n        const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+        await setRememberMe(remember);
+        const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
         if (error) throw error;
         router.replace("/");
       }
