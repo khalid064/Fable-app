@@ -121,7 +121,6 @@ export default function Home() {
       if (!active) return;
       setলেনদেন((rows ?? []).map((row: any) => ({
         id: row.id,
-        categoryId: row.category_id,
         title: transactionTitle(row.description || "Transaction"),
         amount: Number(row.amount),
         kind: row.type,
