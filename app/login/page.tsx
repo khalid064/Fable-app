@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getSupabase, setRememberMe } from "@/lib/supabase";
 import { Preferences } from "@capacitor/preferences";
+import { Capacitor } from "@capacitor/core";
 import FableLogo from "../components/fable-logo";
 import { ArrowRight, Download, Eye, EyeOff, Fingerprint, LockKeyhole, Mail, ShieldCheck } from "lucide-react";
 
@@ -18,8 +19,10 @@ export default function LoginPage() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [messageError, setMessageError] = useState(false);
+  const [showAppDownload, setShowAppDownload] = useState<boolean | null>(null);
 
   useEffect(() => {
+    setShowAppDownload(!Capacitor.isNativePlatform());
     getSupabase().auth.getSession().then(({ data }) => { if (data.session) router.replace("/"); });
   }, [router]);
 
@@ -87,7 +90,7 @@ export default function LoginPage() {
           <div className="fable-auth-divider"><span/>অথবা এভাবে চালিয়ে যান<span/></div>
           <div className="fable-auth-social"><button type="button" disabled={busy} onClick={()=>social("google")}><b className="fable-google-g">G</b>Google</button><button type="button" disabled={busy} onClick={()=>social("apple")}><b className="fable-apple">●</b>Apple</button></div>
           <p className="fable-auth-switch">অ্যাকাউন্ট নেই? <Link href="/signup">Sign Up</Link></p>
-          <div className="flex flex-wrap items-center justify-center gap-4"><Link href="/demo" className="fable-auth-demo">Demo Mode-এ FABLE দেখুন <ArrowRight size={14}/></Link><a href="https://github.com/khalid064/Fable-app/releases/download/latest-apk/app-debug.apk" className="fable-auth-demo"><Download size={14}/> Download App</a></div>
+          <div className="flex flex-wrap items-center justify-center gap-4"><Link href="/demo" className="fable-auth-demo">Demo Mode-এ FABLE দেখুন <ArrowRight size={14}/></Link>{showAppDownload && <a href="https://github.com/khalid064/Fable-app/releases/download/latest-apk/app-debug.apk" className="fable-auth-demo"><Download size={14}/> Download App</a>}</div>
         </>}
         <p className="fable-auth-footnote"><ShieldCheck size={13}/> আপনার আর্থিক তথ্য Account-এ সুরক্ষিত থাকে।</p>
       </section>
