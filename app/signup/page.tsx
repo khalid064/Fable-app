@@ -77,7 +77,7 @@ export default function SignupPage() {
           <button disabled={busy} className="fable-auth-primary">{busy?"অ্যাকাউন্ট তৈরি হচ্ছে…":"অ্যাকাউন্ট তৈরি করুন"} <ArrowRight size={18}/></button>
         </form>
         <p className="fable-auth-switch">আগে থেকেই Account আছে? <Link href="/login">সাইন ইন</Link></p>
-        {showAppDownload && <a href="https://github.com/khalid064/Fable-app/releases/download/latest-apk/app-debug.apk" className="fable-auth-demo"><Download size={14}/> Download App</a>}
+        {showAppDownload && <a href="https://github.com/khalid064/Fable-app/releases/download/latest-apk/app-debug.apk" className="fable-auth-download"><Download size={17}/> <span><strong>Download FABLE App</strong><small>Get the Android app · APK</small></span><ArrowRight size={17}/></a>}
         <p className="fable-auth-footnote"><Check size={13}/> আপনার Account নিরাপদ Sign-in ব্যবস্থায় সুরক্ষিত।</p>
       </section>
     </main>
