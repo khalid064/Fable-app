@@ -1035,3 +1035,11 @@ html[data-theme="light"] .budget-planner-page .budget-summary-card {
 html[data-theme="light"] .budget-planner-page .budget-summary-card [class*="text-white"] {
   color: #ffffff !important;
 }
+
+
+/* FABLE notification drawer entrance */
+.fable-notification-backdrop { animation: fableNotificationFade .18s ease-out both; }
+.fable-notification-panel { animation: fableNotificationSlide .26s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes fableNotificationFade { from { opacity:0; } to { opacity:1; } }
+@keyframes fableNotificationSlide { from { transform:translateX(28px); opacity:.75; } to { transform:translateX(0); opacity:1; } }
+@media (prefers-reduced-motion:reduce) { .fable-notification-backdrop,.fable-notification-panel { animation:none !important; } }
