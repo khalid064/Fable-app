@@ -956,53 +956,30 @@ html[data-theme="light"] .fable-analytics .fable-analytics-card [class*="text-sl
 }
 
 
-/* FABLE quick-add: minimal emerald rounded-square, no outer border or glow ring. */
+/* FABLE mobile navigation: balanced raised circular center action. */
 .fable-mobile-nav-item.fable-quick-add,
 .fable-mobile-nav-item.fable-quick-add:focus,
 .fable-mobile-nav-item.fable-quick-add:focus-visible {
-  outline: none;
-  box-shadow: none;
-  -webkit-tap-highlight-color: transparent;
+  display:flex; align-self:center; justify-self:center;
+  width:58px; height:58px; min-width:58px; padding:0; margin-top:-19px;
+  align-items:center; justify-content:center; border:0; border-radius:50%;
+  outline:none; background:transparent; box-shadow:none; color:#fff;
+  -webkit-tap-highlight-color:transparent;
 }
-
-@media (max-width: 1023px) {
-  .fable-mobile-nav { min-height: 72px; }
-  .fable-mobile-nav-item.fable-quick-add {
-    align-self: stretch;
-    justify-content: center;
-    gap: 2px;
-    color: #087b5d;
-    font-size: 9px;
-    font-weight: 700;
-    transform: translateY(-13px);
-  }
-  .fable-quick-add-icon {
-    display: grid;
-    width: 56px;
-    height: 56px;
-    place-items: center;
-    border: 0;
-    border-radius: 18px;
-    background: #07966f;
-    color: #ffffff;
-    box-shadow: 0 5px 12px rgba(15, 23, 42, .12);
-    transition: transform .18s ease, background-color .18s ease;
-  }
-  .fable-quick-add-icon::before { content: none; }
-  .fable-quick-add-icon svg { width: 25px; height: 25px; stroke-width: 2.5; }
-  .fable-quick-add:active .fable-quick-add-icon {
-    transform: scale(.94);
-    background: #07835f;
-  }
-  html[data-theme="dark"] .fable-quick-add-icon {
-    border: 0;
-    background: #0a9873;
-    color: #ffffff;
-    box-shadow: 0 5px 12px rgba(0, 0, 0, .22);
-  }
-  html[data-theme="dark"] .fable-mobile-nav-item.fable-quick-add { color: #8af0d0; }
+.fable-quick-add-icon {
+  display:grid; width:56px; height:56px; place-items:center;
+  border:4px solid #fff; border-radius:50%;
+  background:linear-gradient(145deg,#159eaa 0%,#167f91 100%);
+  color:#fff;
+  box-shadow:0 5px 13px rgba(18,105,121,.22),0 1px 3px rgba(15,23,42,.08);
+  transition:transform .18s ease,box-shadow .18s ease,background .18s ease;
 }
-
+.fable-quick-add-icon svg { width:23px; height:23px; stroke-width:2.2; }
+.fable-quick-add:active .fable-quick-add-icon { transform:scale(.94); box-shadow:0 2px 7px rgba(18,105,121,.2); }
+html[data-theme="dark"] .fable-quick-add-icon {
+  border-color:#111827; background:linear-gradient(145deg,#1aa5b1 0%,#14798c 100%);
+  box-shadow:0 5px 14px rgba(0,0,0,.32);
+}
 
 /* Budget Planner: readable surfaces in light theme; keep the teal-navy summary card dark. */
 :root[data-theme="light"] .budget-planner-page .finora-card {
