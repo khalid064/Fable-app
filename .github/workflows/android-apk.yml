@@ -53,6 +53,9 @@ jobs:
       - name: Generate Android project
         run: npx cap add android
 
+      - name: Add Firebase Android configuration
+        run: cp app/google-services.json android/app/google-services.json
+
       - name: Prepare FABLE adaptive launcher icon layers
         run: |
           # Reuse the exact approved Leaf-F artwork for Android's adaptive foreground.
