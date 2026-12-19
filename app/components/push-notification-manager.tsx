@@ -11,18 +11,30 @@ export default function PushNotificationManager() {
     if (!Capacitor.isNativePlatform() || Capacitor.getPlatform() !== "android") return;
     let active = true;
     let registered = false;
+    let latestToken: Token | null = null;
 
     const saveToken = async (token: Token) => {
       if (!active) return;
+      latestToken = token;
       const supabase = getSupabase();
       const { data: { user }, error } = await supabase.auth.getUser();
-      if (error || !user) return;
+      if (error || !user || !active) return;
       const { error: saveError } = await supabase.from("push_devices").upsert({
         user_id: user.id, token: token.value, platform: "android",
         updated_at: new Date().toISOString(),
       }, { onConflict: "user_id,token" });
       if (saveError) console.error("FABLE push token save failed:", saveError.message);
     };
+
+    const supabase = getSupabase();
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+      // Keep the FCM token if registration happens before sign-in, then save it
+      // as soon as the user session becomes available.
+      if ((event === "SIGNED_IN" || event === "INITIAL_SESSION") && latestToken) {
+        const token = latestToken;
+        queueMicrotask(() => { void saveToken(token); });
+      }
+    });
 
     const register = async () => {
       if (registered) return;
@@ -47,6 +59,7 @@ export default function PushNotificationManager() {
     void register().catch((error) => console.error("FABLE push setup failed:", error));
     return () => {
       active = false;
+      subscription.unsubscribe();
       void Promise.all(listeners.map((listener) => listener.then((handle) => handle.remove())));
     };
   }, []);
