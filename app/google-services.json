@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "164846824101",
+    "project_id": "fable-smart-money-manager",
+    "storage_bucket": "fable-smart-money-manager.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:164846824101:android:a85002de406dcb98afbb4c",
+        "android_client_info": {
+          "package_name": "com.khalid064.fable"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDMcnDEUoVkZAow97pNGocnp_M3h_UVh0A"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
