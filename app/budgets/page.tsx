@@ -9,6 +9,7 @@ import { ArrowLeft, CirclePlus, Pencil, Trash2, Wallet, Target, AlertCircle, X, 
 import { getSupabase } from "@/lib/supabase";
 import PageLoader from "../components/page-loader";
 import { useCurrency } from "@/lib/currency-context";
+import { sendFableNotification } from "@/lib/push-notifications";
 
 type বিভাগ = { id: string; name: string };
 type Budget = { id: string; category_id: string | null; amount: number; budget_month: string; deleted_at: string | null };
@@ -107,6 +108,12 @@ export default function BudgetsPage() {
       }
       const result=await supabase.from("budgets").insert(payload);
       if(result.error)throw result.error;
+      const categoryName = categories.find(c=>c.id===categoryId)?.name ?? "Your category";
+      void sendFableNotification(
+        "Budget created",
+        `${categoryName} · ${formatMoney(value)}`,
+        "/budgets",
+      );
       closeForm();await loadData(month);
     }catch(e){setError(e instanceof Error?e.message:"Could not save this budget.");}
   }

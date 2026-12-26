@@ -9,6 +9,7 @@ import { ArrowDownLeft, ArrowLeft, ArrowLeftRight, ArrowUpRight, CirclePlus, Pen
 import { getSupabase } from "@/lib/supabase";
 import PageLoader from "../components/page-loader";
 import { useCurrency } from "@/lib/currency-context";
+import { sendFableNotification } from "@/lib/push-notifications";
 
 type Kind = "income" | "expense" | "transfer";
 type Category = { id: string; name: string; type: Kind };
@@ -159,6 +160,31 @@ export default function লেনদেনPage() {
       } else {
         const { error } = await supabase.from("transactions").insert(payload);
         if (error) throw error;
+        const transactionLabel = form.kind === "income" ? "Income added" : form.kind === "expense" ? "Expense added" : "Transfer recorded";
+        void sendFableNotification(
+          transactionLabel,
+          `${form.title.trim()} · ${formatMoney(amount)}`,
+          "/transactions",
+        );
+        if (form.kind === "expense") {
+          const [year, monthNumber] = form.date.split("-").map(Number);
+          const budgetMonth = `${form.date.slice(0, 7)}-01`;
+          const nextMonth = new Date(year, monthNumber, 1).toISOString().slice(0, 10);
+          const [{ data: budget }, { data: monthExpenses }] = await Promise.all([
+            supabase.from("budgets").select("amount").eq("category_id", category.id).eq("budget_month", budgetMonth).is("deleted_at", null).maybeSingle(),
+            supabase.from("transactions").select("amount").eq("category_id", category.id).eq("type", "expense").is("deleted_at", null).gte("transaction_date", budgetMonth).lt("transaction_date", nextMonth),
+          ]);
+          if (budget && monthExpenses) {
+            const spent = monthExpenses.reduce((sum, item) => sum + Number(item.amount), 0);
+            if (spent > Number(budget.amount) && spent - amount <= Number(budget.amount)) {
+              void sendFableNotification(
+                "Budget limit exceeded",
+                `${form.category} budget has been exceeded.`,
+                "/budgets",
+              );
+            }
+          }
+        }
       }
       closeForm(); await loadData();
     } catch (e) { setError(e instanceof Error ? e.message : "Could not save this transaction."); }
