@@ -9,6 +9,7 @@ import { ArrowDownLeft, ArrowUpRight, CirclePlus, Pencil, Trash2, Wallet, Target
 import { getSupabase } from "@/lib/supabase";
 import PageLoader from "../components/page-loader";
 import { useCurrency } from "@/lib/currency-context";
+import { sendFableNotification } from "@/lib/push-notifications";
 
 type Goal = { id: string; name: string; target_amount: number; notes: string | null; created_at: string; deleted_at: string | null };
 type Entry = { id: string; goal_id: string; entry_type: "deposit" | "withdrawal"; amount: number; note: string | null; entry_date: string; created_at: string };
@@ -120,6 +121,11 @@ export default function SavingsPage() {
         note: entryNote.trim() || null, entry_date: entryDate,
       });
       if (error) throw error;
+      void sendFableNotification(
+        entryলিখুন === "deposit" ? "Savings deposit added" : "Savings withdrawal recorded",
+        `${formatMoney(amount)} · ${entryGoal.name}`,
+        "/savings",
+      );
       setEntryGoal(null); await loadData();
     } catch (e) { const detail = e && typeof e === "object" && "message" in e ? String((e as { message: unknown }).message) : String(e); setError(detail || "Could not save this savings entry."); }
   }
