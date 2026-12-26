@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { Capacitor } from "@capacitor/core";
 import { PushNotifications, type Token, type ActionPerformed } from "@capacitor/push-notifications";
+import { LocalNotifications } from "@capacitor/local-notifications";
 import { getSupabase } from "@/lib/supabase";
 
 /** Registers Android devices for remote push notifications. No-op on the website. */
@@ -47,8 +48,34 @@ export default function PushNotificationManager() {
     const listeners = [
       PushNotifications.addListener("registration", saveToken),
       PushNotifications.addListener("registrationError", (error) => console.error("FABLE push registration failed:", error)),
-      PushNotifications.addListener("pushNotificationReceived", (notification) => {
+      PushNotifications.addListener("pushNotificationReceived", async (notification) => {
         window.dispatchEvent(new CustomEvent("fable-push-received", { detail: notification }));
+        try {
+          const permission = await LocalNotifications.checkPermissions();
+          const granted = permission.display === "granted" ||
+            (await LocalNotifications.requestPermissions()).display === "granted";
+          if (!active || !granted) return;
+          await LocalNotifications.createChannel({
+            id: "fable_push",
+            name: "FABLE Notifications",
+            description: "FABLE account alerts and reminders",
+            importance: 5,
+            visibility: 1,
+            vibration: true,
+          });
+          await LocalNotifications.schedule({
+            notifications: [{
+              id: Math.floor(Date.now() % 2147483647),
+              title: notification.title || "FABLE",
+              body: notification.body || "You have a new notification.",
+              channelId: "fable_push",
+              schedule: { at: new Date(Date.now() + 500) },
+              extra: notification.data || {},
+            }],
+          });
+        } catch (error) {
+          console.error("FABLE foreground notification display failed:", error);
+        }
       }),
       PushNotifications.addListener("pushNotificationActionPerformed", (action: ActionPerformed) => {
         const target = action.notification.data?.url;
