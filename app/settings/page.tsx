@@ -43,7 +43,7 @@ export default function SettingsPage() {
  const [notices,setNotices]=useState<NoticePrefs>(defaults),[device,setDevice]=useState("Current browser");
  const [newPassword,setNewPassword]=useState(""),[confirmPassword,setConfirmPassword]=useState(""),[showPassword,setShowPassword]=useState(false);
  const [mfaId,setMfaId]=useState(""),[mfaQr,setMfaQr]=useState(""),[mfaSecret,setMfaSecret]=useState(""),[mfaCode,setMfaCode]=useState(""),[mfaEnabled,setMfaEnabled]=useState(false);
- const [avatarBusy,setAvatarBusy]=useState(false);
+ const [avatarBusy,setAvatarBusy]=useState(false),[pushTestBusy,setPushTestBusy]=useState(false);
  useEffect(()=>{
   let active=true;
   async function load(){
@@ -99,6 +99,7 @@ export default function SettingsPage() {
   if(e)notice(e.message,true);else{setMfaEnabled(true);setMfaId("");setMfaQr("");setMfaSecret("");setMfaCode("");notice("Two-Factor Authentication চালু হয়েছে।");}setBusy(false);
  }
  function saveNotices(next:NoticePrefs){setNotices(next);try{localStorage.setItem("fable-notification-preferences-v2",JSON.stringify(next));}catch{}}
+ async function sendPushTest(){setPushTestBusy(true);notice("");try{const {data,error:e}=await getSupabase().functions.invoke("send-push-notification",{body:{title:"FABLE Test 🔔",body:"Push notification successfully received!",path:"/"}});if(e)throw e;if(data?.sent>0)notice("Test notification পাঠানো হয়েছে। ফোনের notification tray দেখুন।");else if(data?.sent===0)notice("কোনো notification পাঠানো যায়নি। Registered device নেই বা FCM configuration পরীক্ষা করতে হবে।",true);else notice("Push response: "+JSON.stringify(data));}catch(e){notice(e instanceof Error?e.message:"Test notification পাঠানো যায়নি।",true);}finally{setPushTestBusy(false);}}
  async function saveCurrency(){
   setBusy(true);notice("");const {data,error:e}=await getSupabase().from("profiles").update({currency}).eq("id",userId).select("id").maybeSingle();
   if(e||!data)notice(e?.message||"Profile row পাওয়া যায়নি।",true);else{setGlobalCurrency(currency);notice("Currency preference সংরক্ষণ হয়েছে।");}setBusy(false);
@@ -149,7 +150,7 @@ export default function SettingsPage() {
    {tab==="notifications"&&<>
     <Panel title="Push Notification Preferences" subtitle="কোন ধরনের Alert পেতে চান তা বেছে নিন।">
      {([["transaction","Transaction Alerts","নতুন Income বা Expense যোগ হলে"],["weekly","Weekly Financial Digest","প্রতি রবিবার সপ্তাহের সারাংশ"],["budget","Budget Threshold Warning","Budget 80% অতিক্রম করলে"],["savings","Savings Milestone","Savings Goal পূরণ হলে"]] as [keyof NoticePrefs,string,string][]).map(([key,title,sub])=><PrefRow key={key} icon={Bell} title={title} subtitle={sub} right={<Toggle label={title} checked={Boolean(notices[key])} onChange={v=>saveNotices({...notices,[key]:v})}/>}/>)}
-     <p className="mt-2 text-[10px] text-amber-600">Preferences এই Device-এ সংরক্ষিত হচ্ছে; Push delivery service এখনো সংযুক্ত নয়।</p>
+     <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3 dark:border-emerald-900 dark:bg-emerald-950/30"><p className="text-xs font-semibold text-emerald-800 dark:text-emerald-200">Push Notification Test</p><p className="mt-1 text-[10px] leading-4 text-emerald-700 dark:text-emerald-300">Login session ব্যবহার করে test notification পাঠান। Access Token আলাদা করে দিতে হবে না।</p><button type="button" onClick={sendPushTest} disabled={pushTestBusy} className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 text-xs font-bold text-white disabled:opacity-50"><Bell size={15}/>{pushTestBusy?"Sending...":"Send Test Notification"}</button></div>
     </Panel>
     <Panel title="Email Notifications"><PrefRow icon={Mail} title="Monthly Financial Report" subtitle="মাসিক রিপোর্ট Email-এ পেতে চান" right={<Toggle label="Monthly report email" checked={notices.monthlyEmail} onChange={v=>saveNotices({...notices,monthlyEmail:v})}/>}/><PrefRow icon={ShieldCheck} title="Security Login Alerts" subtitle="নতুন Login সম্পর্কে Email alert" right={<Toggle label="Security login email" checked={notices.securityEmail} onChange={v=>saveNotices({...notices,securityEmail:v})}/>}/><p className="mt-2 text-[10px] text-slate-400">Email delivery backend চালু হলে এই পছন্দগুলো কার্যকর হবে।</p></Panel>
     <Panel title="Daily Reminder" subtitle="প্রতিদিন হিসাব যোগ করার কথা মনে করিয়ে দিতে।"><PrefRow icon={Clock3} title="Daily Finance Reminder" subtitle="নির্দিষ্ট সময়ে Reminder" right={<Toggle label="Daily finance reminder" checked={notices.dailyReminder} onChange={v=>saveNotices({...notices,dailyReminder:v})}/>}/><label className="mt-3 flex items-center justify-between gap-3 text-xs font-semibold text-slate-600 dark:text-slate-300">Reminder Time<input type="time" value={notices.reminderTime} onChange={e=>saveNotices({...notices,reminderTime:e.target.value})} className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"/></label><p className="mt-2 text-[10px] text-slate-400">সময় সংরক্ষিত হবে; Background reminder পাঠানোর ব্যবস্থা এখনো নেই।</p></Panel>
